@@ -1,0 +1,334 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Enums ----------
+
+enum Status {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETE
+  BLOCKED
+  NA
+}
+
+enum WarrantyStatus {
+  UNKNOWN
+  IN_WARRANTY
+  EXPIRED
+  VENDOR_SUPPORT
+  END_OF_SUPPORT
+  END_OF_SERVICE_LIFE
+}
+
+enum Criticality {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum RiskRating {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+  NA
+}
+
+enum MigrationStatus {
+  NOT_CHECKED
+  READY
+  IN_PROGRESS
+  ISSUE_FOUND
+  REMEDIATION_REQUIRED
+  NA
+}
+
+enum PhysicalVirtual {
+  PHYSICAL
+  VIRTUAL
+}
+
+enum DeploymentModel {
+  CLOUD
+  ON_PREM
+  HYBRID
+}
+
+enum NetworkAssetType {
+  CORE_SWITCH
+  EDGE_SWITCH
+  FIREWALL
+  WIFI_AP
+}
+
+enum ProjectPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ProjectStatus {
+  PLANNED
+  ACTIVE
+  ON_HOLD
+  COMPLETE
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum AssetCategory {
+  DATA_INFRA
+  NETWORK
+  CLIENT_COMPUTE
+  SOFTWARE
+  CYBER
+  MIGRATION
+}
+
+// ---------- Core ----------
+
+model Client {
+  id        String    @id @default(cuid())
+  name      String
+  contact   String?
+  auditDate DateTime?
+  auditor   String?
+  notes     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  dataInfraAssets     DataInfraAsset[]
+  networkAssets       NetworkAsset[]
+  clientComputeAssets ClientComputeAsset[]
+  softwareAssets      SoftwareAsset[]
+  cyberControls       CyberControl[]
+  migrationItems      MigrationReadinessItem[]
+  projects            Project[]
+}
+
+// ---------- Asset categories ----------
+
+model DataInfraAsset {
+  id               String           @id @default(cuid())
+  assetId          String?
+  serverName       String
+  physicalVirtual  PhysicalVirtual?
+  manufacturer     String?
+  model            String?
+  serialNumber     String?
+  osHypervisor     String?
+  roleWorkload     String?
+  location         String?
+  warrantyStatus   WarrantyStatus   @default(UNKNOWN)
+  warrantyExpiry   DateTime?
+  endOfSupport     DateTime?
+  endOfServiceLife DateTime?
+  currentHardwareCost Float?
+  currentSoftwareCost Float?
+  currentMonthlyCost  Float?
+  flagged          Boolean          @default(false)
+  flagReasons      String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+}
+
+model NetworkAsset {
+  id               String           @id @default(cuid())
+  assetId          String?
+  assetType        NetworkAssetType @default(EDGE_SWITCH)
+  name             String
+  manufacturer     String?
+  model            String?
+  serialNumber     String?
+  firmwareVersion  String?
+  portCount        Int?
+  poe              Boolean?
+  location         String?
+  warrantyStatus   WarrantyStatus   @default(UNKNOWN)
+  warrantyExpiry   DateTime?
+  endOfSupport     DateTime?
+  endOfServiceLife DateTime?
+  currentHardwareCost Float?
+  currentSoftwareCost Float?
+  currentMonthlyCost  Float?
+  flagged          Boolean          @default(false)
+  flagReasons      String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+}
+
+model ClientComputeAsset {
+  id                  String         @id @default(cuid())
+  deviceCategory      String
+  manufacturer        String?
+  model               String?
+  operatingSystem     String?
+  quantity            Int            @default(1)
+  ownerDepartment     String?
+  location            String?
+  assetTag            String?
+  serialNumber        String?
+  warrantyStatus      WarrantyStatus @default(UNKNOWN)
+  warrantyExpiry      DateTime?
+  replacementPriority Criticality    @default(LOW)
+  currentHardwareCost Float?
+  currentSoftwareCost Float?
+  currentMonthlyCost  Float?
+  notes               String?
+  flagged             Boolean        @default(false)
+  flagReasons         String?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+}
+
+model SoftwareAsset {
+  id                  String          @id @default(cuid())
+  softwareSystem      String
+  category            String?
+  supplier            String?
+  purpose             String?
+  deploymentModel     DeploymentModel @default(ON_PREM)
+  usersLicences       String?
+  owner               String?
+  contractRenewalDate DateTime?
+  supportStatus       Status          @default(NOT_STARTED)
+  currentHardwareCost Float?
+  currentSoftwareCost Float?
+  currentMonthlyCost  Float?
+  dataHeld            String?
+  integrationNotes    String?
+  risksActions        String?
+  flagged             Boolean         @default(false)
+  flagReasons         String?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+}
+
+model CyberControl {
+  id                 String     @id @default(cuid())
+  controlArea        String
+  installed          Boolean    @default(false)
+  solutionSupplier   String?
+  coverage           String?
+  mfaEnabled         Boolean?
+  adminOwner         String?
+  lastTestedReviewed DateTime?
+  renewalExpiryDate  DateTime?
+  status             Status     @default(NOT_STARTED)
+  riskRating         RiskRating @default(NA)
+  currentHardwareCost Float?
+  currentSoftwareCost Float?
+  currentMonthlyCost  Float?
+  evidenceNotes      String?
+  actionsRequired    String?
+  flagged            Boolean    @default(false)
+  flagReasons        String?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+}
+
+model MigrationReadinessItem {
+  id                  String          @id @default(cuid())
+  area                String
+  checkName           String?
+  sourcePlatform      String?
+  requiredEvidence    String?
+  owner               String?
+  status              MigrationStatus @default(NOT_CHECKED)
+  riskRating          RiskRating      @default(NA)
+  issueFinding        String?
+  remediationRequired String?
+  targetDate          DateTime?
+  completedDate       DateTime?
+  currentHardwareCost Float?
+  currentSoftwareCost Float?
+  currentMonthlyCost  Float?
+  notes               String?
+  flagged             Boolean         @default(false)
+  flagReasons         String?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Projects ----------
+
+model Project {
+  id          String          @id @default(cuid())
+  name        String
+  description String?
+  priority    ProjectPriority @default(MEDIUM)
+  status      ProjectStatus   @default(PLANNED)
+  startDate   DateTime?
+  endDate     DateTime?
+  capExCost            Float?
+  monthlyCost          Float?
+  contractLengthMonths Int?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  clientId String?
+  client   Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  tasks ProjectTask[]
+}
+
+model ProjectTask {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  status      TaskStatus @default(TODO)
+  startDate   DateTime?
+  dueDate     DateTime?
+  notes       String?
+  order       Int        @default(0)
+  oldHardwareCost Float?
+  oldSoftwareCost Float?
+  oldMonthlyCost  Float?
+  newHardwareCost Float?
+  newSoftwareCost Float?
+  newMonthlyCost  Float?
+  contractStartDate DateTime?
+  contractEndDate   DateTime?
+
+  sourceCategory AssetCategory?
+  sourceItemId   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
