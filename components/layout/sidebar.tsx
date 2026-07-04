@@ -12,7 +12,6 @@ import {
   AppWindow,
   ShieldCheck,
   ArrowRightLeft,
-  ClipboardList,
   FolderKanban,
   CalendarRange,
   ShieldAlert,
@@ -40,7 +39,6 @@ const NAV_SECTIONS = [
   {
     title: null,
     items: [
-      { href: "/assessments", label: "Assessments", icon: ClipboardList },
       { href: "/projects", label: "Projects", icon: FolderKanban },
       { href: "/roadmap", label: "Roadmap", icon: CalendarRange },
     ],

@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { EditableCell } from "@/components/assets/editable-cell";
 import { AddRowDialog } from "@/components/assets/add-row-dialog";
 import { ImportDialog } from "@/components/assets/import-dialog";
+import { AddToProjectDialog, type ProjectOption } from "@/components/assets/add-to-project-dialog";
 import type { AssetCategoryConfig } from "@/lib/asset-config";
 
 export interface AssetRow {
@@ -31,10 +32,12 @@ export function AssetTable({
   config,
   clientId,
   initialRows,
+  projects,
 }: {
   config: AssetCategoryConfig;
   clientId: string;
   initialRows: AssetRow[];
+  projects: ProjectOption[];
 }) {
   const router = useRouter();
   const [rows, setRows] = React.useState<AssetRow[]>(initialRows);
@@ -125,7 +128,7 @@ export function AssetTable({
                   {field.label}
                 </TableHead>
               ))}
-              <TableHead className="w-10"></TableHead>
+              <TableHead className="w-20"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -160,9 +163,18 @@ export function AssetTable({
                   </TableCell>
                 ))}
                 <TableCell>
-                  <Button variant="ghost" size="icon" onClick={() => handleDelete(row.id)}>
-                    <Trash2 className="size-4 text-destructive" />
-                  </Button>
+                  <div className="flex items-center">
+                    <AddToProjectDialog
+                      itemTitle={String(row[config.titleField] ?? "Untitled item")}
+                      itemId={row.id}
+                      sourceCategory={config.assessCategory}
+                      clientId={clientId}
+                      projects={projects}
+                    />
+                    <Button variant="ghost" size="icon" onClick={() => handleDelete(row.id)}>
+                      <Trash2 className="size-4 text-destructive" />
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
@@ -173,7 +185,7 @@ export function AssetTable({
         <div className="flex items-center gap-2">
           <Badge variant="destructive">{flaggedCount} flagged</Badge>
           <span className="text-xs text-muted-foreground">
-            Flagged items automatically appear in the Assessments view for project conversion.
+            Flagged items need attention — use the project icon on a row to add it to a project.
           </span>
         </div>
       )}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { getCurrentClient } from "@/lib/current-client";
 import { listAssets } from "@/lib/asset-db";
+import { prisma } from "@/lib/prisma";
 import { ASSET_CATEGORIES, type AssetCategorySlug } from "@/lib/asset-config";
 import { AssetTable, type AssetRow } from "@/components/assets/asset-table";
 
@@ -29,13 +30,21 @@ export async function AssetCategoryPage({ slug }: { slug: AssetCategorySlug }) {
     );
   }
 
-  const rows = await listAssets(slug, client.id);
+  const [rows, projects] = await Promise.all([
+    listAssets(slug, client.id),
+    prisma.project.findMany({
+      where: { clientId: client.id },
+      select: { id: true, name: true },
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
 
   return (
     <AssetTable
       config={config}
       clientId={client.id}
       initialRows={rows.map(serializeRow)}
+      projects={projects}
     />
   );
 }

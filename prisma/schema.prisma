@@ -47,6 +47,7 @@ enum RiskRating {
 enum MigrationStatus {
   NOT_CHECKED
   READY
+  IN_PROGRESS
   ISSUE_FOUND
   REMEDIATION_REQUIRED
   NA

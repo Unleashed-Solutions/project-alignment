@@ -185,7 +185,7 @@ export function ProjectsManager({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {projects.length === 0 && (
           <p className="text-sm text-muted-foreground col-span-full text-center py-12">
-            No projects yet. Convert flagged items from the Assessments view, or create one here.
+            No projects yet. Create one here, then add asset items to it from any Assets tab.
           </p>
         )}
         {projects.map((project) => (

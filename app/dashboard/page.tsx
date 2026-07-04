@@ -55,9 +55,6 @@ export default async function DashboardPage() {
           <h2 className="text-sm font-medium flex items-center gap-2">
             <AlertTriangle className="size-4 text-amber-500" /> Most recent flagged items
           </h2>
-          <Button variant="link" render={<Link href="/assessments" />} className="h-auto p-0">
-            View all flagged items →
-          </Button>
         </div>
         {flaggedItems.length === 0 ? (
           <p className="text-sm text-muted-foreground">No items are currently flagged. 🎉</p>
@@ -66,10 +63,10 @@ export default async function DashboardPage() {
             {flaggedItems.slice(0, 8).map((item) => (
               <li key={`${item.category}-${item.id}`} className="py-2 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
+                  <Link href={`/assets/${item.category}`} className="flex items-center gap-2 hover:underline">
                     <span className="font-medium truncate">{item.title}</span>
                     <Badge variant="secondary">{item.categoryLabel}</Badge>
-                  </div>
+                  </Link>
                   <p className="text-xs text-muted-foreground truncate">{item.reasons.join(", ")}</p>
                 </div>
               </li>

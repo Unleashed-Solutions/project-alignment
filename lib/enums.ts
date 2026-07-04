@@ -35,6 +35,7 @@ export const RISK_RATING_OPTIONS = [
 export const MIGRATION_STATUS_OPTIONS = [
   { value: "NOT_CHECKED", label: "Not Checked" },
   { value: "READY", label: "Ready" },
+  { value: "IN_PROGRESS", label: "In Progress" },
   { value: "ISSUE_FOUND", label: "Issue Found" },
   { value: "REMEDIATION_REQUIRED", label: "Remediation Required" },
   { value: "NA", label: "N/A" },
