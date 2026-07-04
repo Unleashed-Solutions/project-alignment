@@ -138,6 +138,9 @@ model DataInfraAsset {
   warrantyExpiry   DateTime?
   endOfSupport     DateTime?
   endOfServiceLife DateTime?
+  currentHardwareCost Float?
+  currentSoftwareCost Float?
+  currentMonthlyCost  Float?
   flagged          Boolean          @default(false)
   flagReasons      String?
   createdAt        DateTime         @default(now())
@@ -163,6 +166,9 @@ model NetworkAsset {
   warrantyExpiry   DateTime?
   endOfSupport     DateTime?
   endOfServiceLife DateTime?
+  currentHardwareCost Float?
+  currentSoftwareCost Float?
+  currentMonthlyCost  Float?
   flagged          Boolean          @default(false)
   flagReasons      String?
   createdAt        DateTime         @default(now())
@@ -186,6 +192,9 @@ model ClientComputeAsset {
   warrantyStatus      WarrantyStatus @default(UNKNOWN)
   warrantyExpiry      DateTime?
   replacementPriority Criticality    @default(LOW)
+  currentHardwareCost Float?
+  currentSoftwareCost Float?
+  currentMonthlyCost  Float?
   notes               String?
   flagged             Boolean        @default(false)
   flagReasons         String?
@@ -207,6 +216,9 @@ model SoftwareAsset {
   owner               String?
   contractRenewalDate DateTime?
   supportStatus       Status          @default(NOT_STARTED)
+  currentHardwareCost Float?
+  currentSoftwareCost Float?
+  currentMonthlyCost  Float?
   dataHeld            String?
   integrationNotes    String?
   risksActions        String?
@@ -231,6 +243,9 @@ model CyberControl {
   renewalExpiryDate  DateTime?
   status             Status     @default(NOT_STARTED)
   riskRating         RiskRating @default(NA)
+  currentHardwareCost Float?
+  currentSoftwareCost Float?
+  currentMonthlyCost  Float?
   evidenceNotes      String?
   actionsRequired    String?
   flagged            Boolean    @default(false)
@@ -255,6 +270,9 @@ model MigrationReadinessItem {
   remediationRequired String?
   targetDate          DateTime?
   completedDate       DateTime?
+  currentHardwareCost Float?
+  currentSoftwareCost Float?
+  currentMonthlyCost  Float?
   notes               String?
   flagged             Boolean         @default(false)
   flagReasons         String?
@@ -275,6 +293,9 @@ model Project {
   status      ProjectStatus   @default(PLANNED)
   startDate   DateTime?
   endDate     DateTime?
+  capExCost            Float?
+  monthlyCost          Float?
+  contractLengthMonths Int?
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 
@@ -293,6 +314,14 @@ model ProjectTask {
   dueDate     DateTime?
   notes       String?
   order       Int        @default(0)
+  oldHardwareCost Float?
+  oldSoftwareCost Float?
+  oldMonthlyCost  Float?
+  newHardwareCost Float?
+  newSoftwareCost Float?
+  newMonthlyCost  Float?
+  contractStartDate DateTime?
+  contractEndDate   DateTime?
 
   sourceCategory AssetCategory?
   sourceItemId   String?

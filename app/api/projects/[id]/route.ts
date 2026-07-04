@@ -33,6 +33,23 @@ export async function PATCH(
       ...(body.endDate !== undefined
         ? { endDate: body.endDate ? new Date(body.endDate) : null }
         : {}),
+      ...(body.capExCost !== undefined
+        ? { capExCost: body.capExCost === null || body.capExCost === "" ? null : Number(body.capExCost) }
+        : {}),
+      ...(body.monthlyCost !== undefined
+        ? {
+            monthlyCost:
+              body.monthlyCost === null || body.monthlyCost === "" ? null : Number(body.monthlyCost),
+          }
+        : {}),
+      ...(body.contractLengthMonths !== undefined
+        ? {
+            contractLengthMonths:
+              body.contractLengthMonths === null || body.contractLengthMonths === ""
+                ? null
+                : Number(body.contractLengthMonths),
+          }
+        : {}),
     },
     include: { tasks: { orderBy: { order: "asc" } }, client: true },
   });

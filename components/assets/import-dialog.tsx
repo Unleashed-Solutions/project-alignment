@@ -79,23 +79,38 @@ export function ImportDialog({ clientId }: { clientId: string }) {
             className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-sm"
           />
           {summary && (
-            <div className="rounded-md border divide-y text-sm max-h-64 overflow-y-auto">
-              {summary.map((s) => (
-                <div key={s.sheetName} className="p-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium">{s.sheetName}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {categoryLabel(s.matchedCategory)}
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {s.rowsImported} imported, {s.rowsSkipped} skipped
-                  </p>
-                  {s.errors.length > 0 && (
-                    <p className="text-xs text-destructive">{s.errors[0]}</p>
-                  )}
-                </div>
-              ))}
+            <div className="space-y-2">
+              <div className="rounded-md border divide-y text-sm max-h-64 overflow-y-auto">
+                {summary
+                  .filter((s) => s.matchedCategory !== null)
+                  .map((s, i) => (
+                    <div key={`${s.sheetName}-${s.sectionTitle ?? ""}-${i}`} className="p-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium truncate">
+                          {s.sheetName}
+                          {s.sectionTitle && (
+                            <span className="text-muted-foreground"> — {s.sectionTitle}</span>
+                          )}
+                        </span>
+                        <span className="text-xs text-muted-foreground shrink-0">
+                          {categoryLabel(s.matchedCategory)}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {s.rowsImported} imported{s.rowsSkipped > 0 ? `, ${s.rowsSkipped} skipped` : ""}
+                      </p>
+                      {s.errors.length > 0 && (
+                        <p className="text-xs text-destructive">{s.errors[0]}</p>
+                      )}
+                    </div>
+                  ))}
+              </div>
+              {summary.some((s) => s.matchedCategory === null) && (
+                <p className="text-xs text-muted-foreground">
+                  {summary.filter((s) => s.matchedCategory === null).length} sheet(s) didn&apos;t
+                  match a known asset category and were skipped (e.g. dashboard/summary tabs).
+                </p>
+              )}
             </div>
           )}
         </div>

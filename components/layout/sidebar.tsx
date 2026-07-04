@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/layout/logo";
 import {
   LayoutDashboard,
   Building2,
@@ -14,7 +15,6 @@ import {
   ArrowRightLeft,
   FolderKanban,
   CalendarRange,
-  ShieldAlert,
 } from "lucide-react";
 
 const NAV_SECTIONS = [
@@ -50,9 +50,9 @@ export function Sidebar() {
 
   return (
     <aside className="hidden md:flex md:w-64 md:flex-col border-r bg-sidebar text-sidebar-foreground">
-      <div className="flex items-center gap-2 px-4 h-14 border-b">
-        <ShieldAlert className="size-5 text-primary" />
-        <span className="font-semibold tracking-tight">Project Alignment</span>
+      <div className="flex flex-col justify-center gap-0.5 px-4 py-3 border-b border-sidebar-border">
+        <Logo className="h-9 w-auto" />
+        <span className="text-[11px] text-sidebar-foreground/60 tracking-wide">Project Alignment</span>
       </div>
       <nav className="flex-1 overflow-y-auto px-2 py-4 space-y-6">
         {NAV_SECTIONS.map((section, idx) => (

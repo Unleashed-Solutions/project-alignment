@@ -25,6 +25,9 @@ export default async function ProjectPage({
         status: project.status,
         startDate: project.startDate ? project.startDate.toISOString() : null,
         endDate: project.endDate ? project.endDate.toISOString() : null,
+        capExCost: project.capExCost,
+        monthlyCost: project.monthlyCost,
+        contractLengthMonths: project.contractLengthMonths,
         clientName: project.client?.name ?? null,
         tasks: project.tasks.map((t) => ({
           id: t.id,
@@ -34,6 +37,14 @@ export default async function ProjectPage({
           dueDate: t.dueDate ? t.dueDate.toISOString() : null,
           notes: t.notes,
           sourceCategory: t.sourceCategory,
+          oldHardwareCost: t.oldHardwareCost,
+          oldSoftwareCost: t.oldSoftwareCost,
+          oldMonthlyCost: t.oldMonthlyCost,
+          newHardwareCost: t.newHardwareCost,
+          newSoftwareCost: t.newSoftwareCost,
+          newMonthlyCost: t.newMonthlyCost,
+          contractStartDate: t.contractStartDate ? t.contractStartDate.toISOString() : null,
+          contractEndDate: t.contractEndDate ? t.contractEndDate.toISOString() : null,
         })),
       }}
     />

@@ -16,7 +16,27 @@ export interface TaskItem {
   dueDate: string | null;
   notes: string | null;
   sourceCategory: string | null;
+  oldHardwareCost: number | null;
+  oldSoftwareCost: number | null;
+  oldMonthlyCost: number | null;
+  newHardwareCost: number | null;
+  newSoftwareCost: number | null;
+  newMonthlyCost: number | null;
+  contractStartDate: string | null;
+  contractEndDate: string | null;
 }
+
+export type TaskCostFields = Pick<
+  TaskItem,
+  | "oldHardwareCost"
+  | "oldSoftwareCost"
+  | "oldMonthlyCost"
+  | "newHardwareCost"
+  | "newSoftwareCost"
+  | "newMonthlyCost"
+  | "contractStartDate"
+  | "contractEndDate"
+>;
 
 export function KanbanBoard({
   projectId,
@@ -65,6 +85,21 @@ export function KanbanBoard({
     }
   }
 
+  async function handleUpdateCost(id: string, costs: Partial<TaskCostFields>) {
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...costs } : t)));
+    const res = await fetch(`/api/tasks/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(costs),
+    });
+    if (!res.ok) {
+      toast.error("Failed to update cost");
+      router.refresh();
+    } else {
+      router.refresh();
+    }
+  }
+
   async function handleAddTask(values: { title: string; description: string; dueDate: string }) {
     const res = await fetch("/api/tasks", {
       method: "POST",
@@ -95,6 +130,7 @@ export function KanbanBoard({
               label={col.label}
               tasks={tasks.filter((t) => t.status === col.value)}
               onDeleteTask={handleDeleteTask}
+              onUpdateCost={handleUpdateCost}
             />
           ))}
         </div>

@@ -1,5 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getSourceAssetSnapshot } from "@/lib/asset-db";
+
+function numOrNull(v: unknown): number | null {
+  if (v === undefined || v === null || v === "") return null;
+  const n = Number(v);
+  return Number.isNaN(n) ? null : n;
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -22,6 +29,9 @@ export async function POST(request: Request) {
       status: body.status || "PLANNED",
       startDate: body.startDate ? new Date(body.startDate) : null,
       endDate: body.endDate ? new Date(body.endDate) : null,
+      capExCost: numOrNull(body.capExCost),
+      monthlyCost: numOrNull(body.monthlyCost),
+      contractLengthMonths: numOrNull(body.contractLengthMonths),
       clientId: body.clientId || null,
     },
     include: { tasks: true },
@@ -29,16 +39,33 @@ export async function POST(request: Request) {
 
   // Optionally seed the project with tasks converted from flagged items.
   if (Array.isArray(body.tasks) && body.tasks.length > 0) {
-    await prisma.projectTask.createMany({
-      data: body.tasks.map((t: Record<string, unknown>, index: number) => ({
-        projectId: project.id,
-        title: String(t.title ?? "Untitled task"),
-        description: (t.description as string) ?? null,
-        sourceCategory: (t.sourceCategory as string) ?? null,
-        sourceItemId: (t.sourceItemId as string) ?? null,
-        order: index,
-      })),
-    });
+    const taskData = await Promise.all(
+      body.tasks.map(async (t: Record<string, unknown>, index: number) => {
+        const snapshot = await getSourceAssetSnapshot(
+          t.sourceCategory as string | undefined,
+          t.sourceItemId as string | undefined
+        );
+        return {
+          projectId: project.id,
+          title: String(t.title ?? "Untitled task"),
+          description: (t.description as string) ?? null,
+          sourceCategory: (t.sourceCategory as string) ?? null,
+          sourceItemId: (t.sourceItemId as string) ?? null,
+          oldHardwareCost: t.oldHardwareCost !== undefined ? numOrNull(t.oldHardwareCost) : snapshot?.hardwareCost ?? null,
+          oldSoftwareCost: t.oldSoftwareCost !== undefined ? numOrNull(t.oldSoftwareCost) : snapshot?.softwareCost ?? null,
+          oldMonthlyCost: t.oldMonthlyCost !== undefined ? numOrNull(t.oldMonthlyCost) : snapshot?.monthlyCost ?? null,
+          newHardwareCost: numOrNull(t.newHardwareCost),
+          newSoftwareCost: numOrNull(t.newSoftwareCost),
+          newMonthlyCost: numOrNull(t.newMonthlyCost),
+          contractStartDate: t.contractStartDate ? new Date(t.contractStartDate as string) : null,
+          contractEndDate: t.contractEndDate
+            ? new Date(t.contractEndDate as string)
+            : snapshot?.expiryDate ?? null,
+          order: index,
+        };
+      })
+    );
+    await prisma.projectTask.createMany({ data: taskData });
   }
 
   const withTasks = await prisma.project.findUnique({

@@ -11,9 +11,9 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex h-full min-h-screen">
       <Sidebar />
       <div className="flex flex-1 flex-col min-w-0">
-        <header className="flex h-14 items-center justify-between border-b px-4 gap-4">
+        <header className="flex h-14 items-center justify-between border-b border-primary/20 bg-primary px-4 gap-4 text-primary-foreground">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="text-sm font-medium text-muted-foreground whitespace-nowrap hidden sm:inline">
+            <span className="text-sm font-medium text-primary-foreground/80 whitespace-nowrap hidden sm:inline">
               Active Client:
             </span>
             <ClientSelector clients={clients} currentClientId={currentClient?.id ?? null} />

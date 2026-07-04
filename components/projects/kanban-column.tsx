@@ -3,18 +3,20 @@
 import { useDroppable } from "@dnd-kit/core";
 import { cn } from "@/lib/utils";
 import { TaskCard } from "@/components/projects/task-card";
-import type { TaskItem } from "@/components/projects/kanban-board";
+import type { TaskItem, TaskCostFields } from "@/components/projects/kanban-board";
 
 export function KanbanColumn({
   status,
   label,
   tasks,
   onDeleteTask,
+  onUpdateCost,
 }: {
   status: string;
   label: string;
   tasks: TaskItem[];
   onDeleteTask: (id: string) => void;
+  onUpdateCost: (id: string, costs: Partial<TaskCostFields>) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
 
@@ -32,7 +34,7 @@ export function KanbanColumn({
       </div>
       <div className="flex-1 p-2 space-y-2 overflow-y-auto">
         {tasks.map((task) => (
-          <TaskCard key={task.id} task={task} onDelete={onDeleteTask} />
+          <TaskCard key={task.id} task={task} onDelete={onDeleteTask} onUpdateCost={onUpdateCost} />
         ))}
         {tasks.length === 0 && (
           <p className="text-xs text-muted-foreground text-center py-6">Drop tasks here</p>

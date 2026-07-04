@@ -133,6 +133,9 @@ export function assessMigrationItem(
   if (item.status === "ISSUE_FOUND" || item.status === "REMEDIATION_REQUIRED") {
     reasons.push("Migration issue or remediation required");
   }
+  if (item.status === "IN_PROGRESS") {
+    reasons.push("Migration in progress - not yet ready");
+  }
   if (item.riskRating === "HIGH" || item.riskRating === "CRITICAL") {
     reasons.push(`Risk rating is ${item.riskRating === "CRITICAL" ? "Critical" : "High"}`);
   }

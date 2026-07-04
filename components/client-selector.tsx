@@ -47,7 +47,7 @@ export function ClientSelector({
       onValueChange={handleChange}
       disabled={pending}
     >
-      <SelectTrigger className="w-[220px]" size="sm">
+      <SelectTrigger className="w-[220px] border-white/25 bg-white/10 text-white hover:bg-white/15 [&_svg]:text-white/70" size="sm">
         <SelectValue placeholder="Select a client/site" />
       </SelectTrigger>
       <SelectContent>
