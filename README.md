@@ -20,18 +20,28 @@ Project Alignment is a lifecycle management & cybersecurity assessment tool for 
    npm install
    ```
 
-2. Copy the environment file and adjust if needed:
+2. Create a local `.env` file containing the SQLite connection:
 
-   ```bash
-   cp .env.example .env
+   ```dotenv
+   DATABASE_URL="file:./dev.db"
    ```
 
-3. Set up the database (creates `prisma/dev.db`, runs migrations, and seeds sample data):
+   Keep environment files and databases out of Git. A recovered source checkout
+   does not include customer databases, backups, or the original environment file.
+
+3. Generate the Prisma client and initialize a new, empty local database from the current schema:
 
    ```bash
-   npx prisma migrate dev
-   npx prisma db seed
+   npx prisma generate
+   npx prisma db push
    ```
+
+   This creates an empty `prisma/dev.db`. The historical migrations do not fully
+   reproduce the current schema (including `UserProfile`), so migration deployment
+   alone is insufficient for a fresh checkout. Use this initialization only for
+   a new local database; do not point it at the original or a customer database.
+   Sample data is optional:
+   `npx prisma db seed` deletes existing data, so run it only against a disposable database.
 
 4. Run the development server:
 
@@ -40,6 +50,9 @@ Project Alignment is a lifecycle management & cybersecurity assessment tool for 
    ```
 
 5. Open [http://localhost:3000](http://localhost:3000).
+
+   If another checkout already runs on port 3000, leave it running and use
+   `npm run dev -- --port 3001`, then open `http://localhost:3001`.
 
 ## Data Model
 
