@@ -1,0 +1,3542 @@
+{
+  "sourceFile": "7fdca2bb-8c2f-4492-9a3f-4e8d644234fe-CE 2026 Danzell Question Set (1).xlsx",
+  "sheet": "Question Set",
+  "range": "A1:N186",
+  "columnCount": 14,
+  "rows": [
+    {
+      "rowNumber": 1,
+      "cells": [
+        "",
+        "",
+        "Cyber Essentials Danzell Question Set 2026",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 2,
+      "cells": [
+        "Category",
+        "Sub-Category",
+        "No.",
+        "Question",
+        "Guidance",
+        "Answer Type - \r\nNotes / Multiple Choice / Yes/No",
+        "Question Logic",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 3,
+      "cells": [
+        "Organisation",
+        "Your Organisation",
+        "",
+        "In this section we need to know a little about how your organisation is set up so we can ask you the most appropriate questions.",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 4,
+      "cells": [
+        "",
+        "",
+        "A1.1",
+        "What is your organisation's name?",
+        "The answer given in A1.1 should be the name of just one legal entity, which will be displayed on your certificate. \r\nPlease ensure it is accurate and does not exceed 150 characters. \r\nAlthough the name will be one legal entity, you can include a trading name (trading as). \r\nIf the scope of this assessment includes other legal entities, answer yes to Question A1.6 and add the specific details for those entities in A1.6.1.\r\nIf you need guidance on Legal Entities and if they can be included on your Cyber Essentials certificate, please view our Legal Entities guidance:\r\n\r\n",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 5,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Legal Entities sharing a Cyber Essentials Certification",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 6,
+      "cells": [
+        "",
+        "",
+        "A1.2",
+        "What type of organisation are you?",
+        "“LTD” – Limited Company (Ltd or PLC)\r\n“LLP” – Limited Liability Partnership (LLP)\r\n“CIC” – Community Interest Company (CIC)\r\n“COP” – Cooperative\r\n“MTL” – Other Registered Mutual (Community Benefit Society, Credit Union, Building Society, Friendly Society)\r\n“CHA” – Registered Charity\r\n“GOV” – Government Agency or Public Body\r\n“SOL” – Sole Trader\r\n“PRT” – Other Partnership\r\n“SOC” – Other Club/ Society\r\n“OTH” – Other Organisation",
+        "Multiple choice",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 7,
+      "cells": [
+        "",
+        "",
+        "A1.3",
+        "How many employees are there in the organisation?",
+        "Please provide the number of people who are working for your organisation, including all legal entities.\r\n\r\nThis would include volunteers, agency workers, contractors and others who have access to your organisational data. ",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 8,
+      "cells": [
+        "",
+        "",
+        "A1.4",
+        "What is your organisation's registration number?",
+        "Please enter the registered organisation number for the primary legal entity only. Your answer must not exceed 20 characters.\r\nThe organisation number you provide must correspond to the Organisation name entered in A1.1.\r\n\r\nIf you are a Limited Company (LTD), a Limited Liability Partnership (LLP), or a Community Interest Company (CIC) in the UK, the organisation number must be eight numbers long or six numbers with a leading two letter prefix (eg 01234567 or SC012345).\r\nIf you selected Government Agency, Sole Trader, Other Partnership, Other Club/Society, or Other Organisation in A1.2, please enter \"none.\" \r\nIf your country does not issue company numbers, provide a unique identifier such as a DUNS number.\r\n\r\nIf you are registered at Companies House, your registration number can be found here: ",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 9,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Companies House",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 10,
+      "cells": [
+        "",
+        "",
+        "A1.5",
+        "What is your organisation's registered address?",
+        "Please provide the legal registered address for your organisation.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 11,
+      "cells": [
+        "",
+        "",
+        "A1.5.1",
+        "Please provide the operational addresses, if different to your registered address.",
+        "Please provide the address or addresses of the locations where your organisation operates. This does not include the addresses of home/remote workers.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 12,
+      "cells": [
+        "",
+        "Certificates",
+        "",
+        "Depending on the way the organisation is set up, one or more assessment accounts may be required. See the following guidance article to determine whether you will need a single assessment account or more than one .",
+        "Entities or companies require different assessments in the following cases:\r\n\r\nDifferent Legally Responsible Persons: If the entities do not share the same director or board-level member who can sign off on the assessment.\r\n\r\nDifferent Network Infrastructure: If the entities do not share the same network infrastructure.\r\n\r\nSeparate Legal Entities: If the entities are separate companies with no shared governance or oversight.",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 13,
+      "cells": [
+        "",
+        "",
+        "",
+        "Legal Entities sharing a Cyber Essentials Certification",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 14,
+      "cells": [
+        "",
+        "",
+        "A1.6",
+        "Do you have more than one legal entity, including subsidiaries, within the scope of this assessment?",
+        "If the scope of this assessment includes other legal entities you must answer 'Yes' to this question and these additional entities must then be added in A1.6.1.\r\n\r\n- All additional legal entities must share the same IT infrastructure and network.\r\n- The board member signing off on the certificate must have the authority to represent all the listed legal entities. \r\n- Any legal entities not listed in Question A1.6.1 cannot be added after the certification process is complete. \r\n\r\nDepending on the way the organisation is set up, one or more assessment accounts may be required. \r\n\r\nLegal entities or companies require separate assessments in the following cases: \r\n\r\n- Different legally responsible persons: If the legal entities do not share the same director or board-level member who can sign off on the assessment. \r\n- Different network infrastructure: If the legal entities do not share the same network infrastructure. \r\n- Separate legal entities: If the legal entities are separate companies with no shared governance or oversight.\r\n\r\nIf you are unsure whether additional legal entities can be included under this certification or if they require separate certifications, please refer to our guidance for further clarification and examples. \r\n\r\n",
+        "Yes/No",
+        "If answered no proceed to Q A1.7\r\n\r\nIf answered Yes proceed to Q A1.6.1 ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 15,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Legal Entities sharing a Cyber Essentials Certification",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 16,
+      "cells": [
+        "",
+        "",
+        "A1.6.1",
+        "Please provide the name, company number and registered address of any additional legal entities that are included.",
+        "Please use the Add Entry button to add information for the additional legal entities. (You may add as many as you need.)  \r\nWhen entering the company number/s, please refer to the guidance in Question A1.4. \r\n\r\nWhat happens next? \r\n- Included legal entities will be listed on the digital Cyber Essentials certificate of the primary legal entity and will share the same certification expiry date. \r\n- Once the main certificate has been issued, you will receive an email invitation to purchase separate certificates for each included legal entity, priced at £10 per certificate.\r\n- The name of each included legal entity will automatically be added to the Cyber Essentials certificate search and be discoverable in the Cyber Essentials Supply Check Tool, regardless of whether or not you purchase individual certificates for them.\r\n- If the certification for the primary legal entity is revoked, the certifications for all included legal entities will also be revoked.",
+        "Notes, Multiple Choice (Type), Multiple Choice (Organisation Occupation)",
+        "If ‘Yes’ to A1.6",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 17,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Companies House",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 18,
+      "cells": [
+        "",
+        "",
+        "A1.7",
+        "What is your main business?",
+        "Please summarise the main occupation of your organisation. \r\n\r\nIf you have selected ‘Other’ please describe in the notes field which sector you are operating in. \r\n\r\nAcademia - Pre Schools\r\nAcademia - Primary Schools\r\nAcademia - Secondary Schools\r\nAcademia - Academies\r\nAcademia - Colleges\r\nAcademia - Universities\r\nAerospace\r\nAgriculture, Forestry and Fishing\r\nAutomotive\r\nCharities\r\nChemicals\r\nCivil Nuclear\r\nConstruction\r\nConsultancy\r\nDefence\r\nDiplomacy\r\nEmergency Services\r\nEnergy - Electricity\r\nEnergy - Gas\r\nEnergy - Oil\r\nEngineering\r\nEnvironmental\r\nFinance\r\nFood\r\nGovernment\r\nHealth\r\nHospitality - Food\r\nHospitality - Accommodation\r\nHospitality - Hotels\r\nIT\r\nIntelligence\r\nLaw Enforcement (Serious & Organised Crime)\r\nLegal\r\nLeisure\r\nManaged Services - IT Managed Services\r\nManaged Services - Other Managed Services\r\nManufacturing\r\nMedia\r\nMembership Organisations\r\nMining\r\nOther (please describe)\r\nPharmaceuticals\r\nPolitical\r\nPostal Services\r\nProperty\r\nR&D\r\nRetail\r\nTelecoms\r\nTransport - Aviation\r\nTransport - Maritime\r\nTransport - Rail\r\nTransport - Road\r\nWaste Management\r\nWater\r\nOverseas ",
+        "Multiple choice     Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 19,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 20,
+      "cells": [
+        "",
+        "",
+        "A1.8",
+        "What is your website address?",
+        "Please provide your website address (if you have one). This can be a Facebook/LinkedIn page if you prefer.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 21,
+      "cells": [
+        "",
+        "",
+        "A1.9",
+        "Is this application a renewal of an existing certification or is it the first time you have applied for certification?",
+        "If you have previously achieved Cyber Essentials, please select \"Renewal\". If you have not previously achieved Cyber Essentials, please select \"First Time Application\".",
+        "Select either \"Renewal\" or \"First Time Application\"",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 22,
+      "cells": [
+        "",
+        "",
+        "A1.10",
+        "What are the two main reasons for applying for certification?",
+        "Please let us know the two main reasons why you are applying for certification. If there are multiple reasons, please select the two that are most important to you. This helps us to understand how people are using our certifications.\r\n\r\nDon’t share bid/project numbers that are protectively marked.\r\n\r\nDon’t share the names of customers who contractually require you to keep their relationship with your business confidential.",
+        "Multiple Choice + notes field:  \r\n\"required for a commercial contract\", \"required for government contract\", \"to give confidence to our customers\", \"required by insurer\", \"required by regulator\", \"required for a grant\",  \"to generally improve our security\", \"other\"",
+        "\r\nApplicants must select 2 options, “primary reason” and “secondary reason” \r\nWhen the option “required for commercial contract” has been selected, the applicant will need to answer A1.10.1\r\nWhen the option “required for government contract” has been selected, the applicant will need to answer A1.10.2\r\nWhen the option “required for a grant” has been selected, the applicant will need to answer A1.10.3\r\nWhen the option “required by regulator” has been selected, the applicant will need to answer A1.10.4\r\nWhen the option “other” has been selected, the applicant will need to answer A1.10.5",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 23,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 24,
+      "cells": [
+        "",
+        "",
+        "A1.10.1",
+        "Who is the commercial contracting organisation? ",
+        "Please provide the name of the contracting organisation. ",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 25,
+      "cells": [
+        "",
+        "",
+        "A1.10.2",
+        "Who is the government contracting organisation and the contract number?",
+        "Please provide the contract number and the contracting organisation. ",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 26,
+      "cells": [
+        "",
+        "",
+        "A1.10.3",
+        "Who is the grant authority? ",
+        "Please provide details of the grant issuing authority. ",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 27,
+      "cells": [
+        "",
+        "",
+        "A1.10.4",
+        "Who is the regulator?",
+        "Please provide details of the regulator. ",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 28,
+      "cells": [
+        "",
+        "",
+        "A1.10.5",
+        "What are the reasons you have applied for the certification which you described as \"other\"?",
+        "Please provide a description. ",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 29,
+      "cells": [
+        "",
+        "",
+        "A1.11",
+        "Have you read the 'Cyber Essentials Requirements for IT Infrastructure' document?",
+        "Document is available on the NCSC Cyber Essentials website and should be read before completing this question set.  ",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 30,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Cyber Essentials Requirements for IT Infrastructure v3.3",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 31,
+      "cells": [
+        "",
+        "",
+        "A1.12",
+        "Have you spoken to an assured NCSC Cyber Advisor to help with your application?",
+        "This is a person assured by NCSC as a Cyber Essentials Cyber Advisor to provide advice on how to implement Cyber Essentials.\r\n\r\n",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 32,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Find an assured Cyber Advisor",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 33,
+      "cells": [
+        "",
+        "",
+        "A1.13",
+        "Can IASME and their expert partners contact you if you experience a cyber breach?",
+        "We would like feedback on how well the controls are protecting organisations. If you agree to this then please email security@iasme.co.uk if you do experience a cyber breach. IASME and expert partners will then contact you to find out a little more but all information will be kept confidential.",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 34,
+      "cells": [
+        "",
+        "",
+        "A1.14",
+        "Where did you hear about Cyber Essentials?",
+        "Please let us know how you found out about the Cyber Essentials Scheme. ",
+        "Multiple Choice\r\n\r\n-Contractual Requirement\r\n-Government Contractual Requirement\r\n-Tender\r\n-Customer Request\r\n-Certification Body\r\n-Cyber Advisor\r\n-Cyber Resilience Centre\r\n-National Cyber Security Centre (NCSC)\r\n-IASME\r\n-Internet Search\r\n-Social Media\r\n-Cyber Action Toolkit\r\n-Other",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 35,
+      "cells": [
+        "",
+        "",
+        "A1.15",
+        "Can IASME contact you for research purposes?",
+        "Both IASME and the UK government occasionally need to ask questions about the process and/or benefits of the Cyber Essentials scheme for research purposes.  If you agree to this we will contact you via the email address you registered with, you are free to not respond if we do contact you. ",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 36,
+      "cells": [
+        "",
+        "",
+        "A1.16",
+        "Have you signed up to the NCSC’s free Early Warning service?",
+        "NCSC Early Warning Service",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 37,
+      "cells": [
+        "",
+        "Scope of Assessment",
+        "",
+        "In this section, you need to explain which parts of your organisation’s IT system you want to include in the Cyber Essentials certification. This is called the \"scope.\" The scope can cover either your entire organisation or just a specific part of it (for example, only the UK branch of a multinational company).\r\n\r\nIf you’re not including the whole organisation, this is called a \"partial scope.\" In this case, you must clearly list any networks or systems that are excluded in section A2.2.1, this information will not be made public. \r\n\r\nYou’ll also need to provide details about all devices and services that are connected to the internet and access your organisation’s data or services. This includes computers, laptops, servers, mobile phones, tablets, firewalls/routers, and cloud services.\r\n\r\nFor most devices, you only need to provide the make (brand) and operating system. However, for firewalls and routers, you must also include the model of the device (this is required for question A2.5).\r\n\r\nDevelopment, testing, and penetration testing (pentesting) networks should not be included in the scope. These networks must be kept separate from the rest of your IT systems using a firewall or VLAN.\r\n\r\nIt’s important to note that you cannot exclude devices used by employees (such as laptops, desktops, or mobile phones) from the scope. Similarly, cloud services must always be included in the scope.\r\n\r\nFurther guidance: \r\n\r\n",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 38,
+      "cells": [
+        "",
+        "",
+        "",
+        "Knowledge Hub - Scope",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 39,
+      "cells": [
+        "",
+        "",
+        "",
+        "Scope - FAQ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 40,
+      "cells": [
+        "",
+        "",
+        "A2.1",
+        "Is this assessment for your whole organisation or only a part of it?",
+        "Your whole organisation includes all networks, user accounts and devices which access your organisation's data and services. \r\nPartial organisation would mean that some networks are excluded from scope, this must be done using a firewall or VLAN.\r\n",
+        "Multiple choice:\r\nWhole organisation\r\nPartial organisation",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 41,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "About Scope  ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 42,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Subset Scoping Guidance",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 43,
+      "cells": [
+        "",
+        "",
+        "A2.2",
+        "If you are certifying part of your organisation, please write a detailed description of the scope here.",
+        "If you are certifying only part of the organisation, the scope description on the certificate will say ‘Partial Organisation, see certificate platform for details’.\r\nThe full scope description here will be available via the Blockmark system. Please add a full description of the scope of this certificate. ",
+        "Notes",
+        "If 'partial organisation' has been selected in A2.1. Answer to allow an unlimited number of characters.",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 44,
+      "cells": [
+        "",
+        "",
+        "A2.2.1",
+        "Please provide a description of any networks that have been excluded from the assessment by creating a sub-set.",
+        "This information will not be made public.\r\nDefinition of sub-set:\r\nA sub-set is part of the organisation whose network is segregated\r\nfrom the rest of the organisation by a firewall or VLAN.\r\nA more detailed explanation is available in the following Cyber Essentials Knowledge Hub article.\r\n",
+        "Notes",
+        "If 'partial' in A2.1",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 45,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Subset Scoping Guidance",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 46,
+      "cells": [
+        "",
+        "",
+        "A2.2.2",
+        "Where one or more sub-sets have been created, please describe how this has been achieved.",
+        "Sub-sets must be created using a firewall or VLAN - other methods such as security groups, microsegmentation or software-based methods are not compliant.\r\nFor example, ‘Test/Development network - segregated by firewall’ or ‘Finance department - VLAN’",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 47,
+      "cells": [
+        "",
+        "",
+        "A2.3",
+        "Are the networks included in the scope of this assessment being used at the company locations you provided earlier?",
+        "This does not include the addresses of home/remote workers. \r\n\r\nPlease confirm whether all in-scope networks are being used at the company locations you listed in Question A1.5.1.\r\nIf the in-scope networks are being used at locations other than those listed in A1.5.1, please provide the number of additional sites where these networks are being used.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 48,
+      "cells": [
+        "",
+        "",
+        "A2.3.1",
+        "Do you have an internet connection for each site in your organisation?",
+        "",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 49,
+      "cells": [
+        "",
+        "",
+        "A2.3.2",
+        "If no, please describe the way that your sites are connected. ",
+        "Please give details of the connection methods between your interconnected sites. ",
+        "Notes",
+        "If no to A2.3.1",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 50,
+      "cells": [
+        "",
+        "",
+        "A2.4",
+        "Please provide a list of networks that will be in scope for this assessment.",
+        "You should include details of each network used in your organisation, including its name, location and purpose (e.g. \"Main Network at Head Office for administrative use\"). \r\n\r\nInformation provided here will not be made public.\r\n\r\nDo not provide IP addresses or other technical information. \r\nDevelopment/testing and pen-testing networks must not be included. ",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 51,
+      "cells": [
+        "",
+        "",
+        "A2.4.1",
+        "How many staff are home or remote workers?",
+        "Any employee that has been given permission to work remotely (for any period at the time of the assessment) needs to be classed as a home/remote worker for Cyber Essentials.\r\nFor further guidance see the Home and Remote Working section in the Requirements document.\r\n",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 52,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Cyber Essentials: Requirements for IT Infrastructure v3.3",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 53,
+      "cells": [
+        "",
+        "",
+        "A2.4.2",
+        "How are home/remote workers connecting to your organisational data and services?",
+        "For example, via home router, business-provided router or corporate VPN.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 54,
+      "cells": [
+        "",
+        "",
+        "A2.5",
+        "Please provide a list of network equipment that will be in scope for this assessment (including firewalls and routers).\r\nYou must include make, model and quantity of each device listed. ",
+        "You should include all equipment that controls the flow of data to and from the internet. This will be your routers and firewalls.\r\nYou do not need to include switches or wireless access points that do not contain a firewall or do not route internet traffic.\r\nIf you have home and/or remote workers, they will be relying on software firewalls, please provide details in the notes field.\r\nYou are not required to list any IP addresses, MAC addresses or serial numbers.  \r\n\r\nDetails of routers and firewalls in the home environment must not be included. ",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 55,
+      "cells": [
+        "",
+        "",
+        "A.2.5.1",
+        "If you are certifying as partial organisation, please list the equipment used to create any sub-sets.",
+        "Please list any routers, physical firewalls, or virtual firewalls (hosted on a hypervisor) that are being used to create sub-sets of your network. Note that software firewalls built into operating systems (e.g., Windows Firewall) cannot be used to define the boundary of the scope for this assessment.",
+        "Notes",
+        "If No in A2.1",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 56,
+      "cells": [
+        "",
+        "",
+        "A2.6",
+        "Please list the quantities and operating systems for your laptops, desktops and virtual desktops within the scope of this assessment.\r\nPlease Note: You must include make and operating system versions for all devices. All user devices declared within the scope of the certification only require the make and operating system to be listed. We have removed the requirement for you to list the model of the device.\r\nOnly in-scope devices connecting to cloud services must be included in the assessment. Devices outside the declared scope are excluded, but user accounts accessing the cloud service must comply with Cyber Essentials controls, including mandatory MFA.\r\n\r\n\r\nA scope that does not include end user devices is not acceptable.",
+        "You need to provide a summary of all laptops, computers, virtual desktops and their operating systems that are used for accessing organisational data or services and have access to the internet.\r\nFor example, “We have 25 DELL laptops running Windows 11 Professional version 23H2 and 10 MacBook laptops running MacOS Ventura\".\r\nPlease note, the edition and feature version of your Windows operating systems are required.\r\nThis applies to both your corporate and user owned devices (BYOD).\r\nYou do not need to provide serial numbers, MAC addresses or further technical information.\r\nExtended Security Update schemes\r\nFor any end-of-life operating system that has an extended security update program, you must maintain the required subscription.\r\nIf you are using Windows 10 beyond the 14th October 2025 you must be signed up to the Microsoft Extended Security Update program in order to remain compliant.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 57,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Guidance to BYOD",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 58,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Operating System Support ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 59,
+      "cells": [
+        "",
+        "",
+        "A.2.6.1",
+        "Please list the quantity of thin clients within the scope of this assessment. Please include make and operating systems.",
+        "Please provide a summary of all the thin clients in scope that are connecting to organisational data or services (definitions of which are in the ‘Cyber Essentials Requirements for IT Infrastructure’ document).\r\n\r\nThin clients are simplified computers with a minimum operating system, primarily designed for accessing virtual desktops. While thin clients can connect to the internet, some can be modified to function more like traditional PCs, which may introduce security risks. To meet Cyber Essentials requirements, thin clients must be supported and receive regular security updates.\r\n",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 60,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Cyber Essentials: Requirements for IT Infrastructure v3.3",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 61,
+      "cells": [
+        "",
+        "",
+        "A2.7",
+        "Please list the quantity of servers, virtual servers, virtual server hosts (hypervisors) and Virtual Desktop Infrastructure (VDI) servers. You must include the operating system.",
+        "Please list the quantity of all servers within the scope of this assessment.\r\nFor example:  2 x VMware ESXI 8.0 hosting 8 virtual Windows 2019 servers; 1 x MS Server 2019; 1 x Red Hat Enterprise Linux 8.9",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 62,
+      "cells": [
+        "",
+        "",
+        "A2.8",
+        "Please list the quantities of tablets and mobile devices within the scope of this assessment.",
+        "Please Note: You must include make and operating system versions for all devices. All user devices within the scope of the certification only require the make and operating system to be listed. \r\nDevices that are connecting to cloud services must be included. \r\nA scope that does not include end user devices is not acceptable.\r\n",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 63,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Guidance to BYOD ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 64,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Operating System Support",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 65,
+      "cells": [
+        "",
+        "",
+        "A2.9",
+        "Please list all the cloud services that are in use by your organisation and provided by a third party.\r\n\r\n\r\nPlease note that cloud services cannot be excluded from the scope of Cyber Essentials. ",
+        "You need to include details of all your cloud services. This includes all types of services - Infrastructure as a Service (IaaS), Platform as a Service (PaaS) and Software as a Service (SaaS).\r\nDefinitions of the different types of cloud services are provided in the ‘Cyber Essentials Requirements for IT Infrastructure’ document.\r\nSocial media accounts (e.g. Facebook, LinkedIn, X) are also considered to be cloud services. \r\n\r\n\r\n",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 66,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Cyber Essentials: Requirements for IT Infrastructure v3.3",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 67,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Definition of Cloud Service - A cloud service is an on-demand, scalable service, hosted on shared infrastructure, and accessible via the internet. For the purposes of Cyber Essentials, a cloud service will be accessed via an account (which may be credentials issued by your organisation or an email address used for business purposes) and will store or process data for your organisation. ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 68,
+      "cells": [
+        "",
+        "",
+        "A2.10",
+        "Please provide the name and role of the person who is responsible for managing your IT systems in the scope of this assessment.",
+        "This person must be a member of your organisation and cannot be a person employed by your outsourced IT provider.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 69,
+      "cells": [
+        "Insurance",
+        "",
+        "",
+        "All organisations with a head office domiciled in the UK and a turnover of less than £20 million can opt into automatic cyber insurance if they achieve Cyber Essentials certification. The insurance is free of charge but you can opt out of the insurance element if you choose. This will not change the price of the assessment package. If you want the insurance then we do need to ask some additional questions and these answers will be forwarded to the broker.  The answers to these questions will not affect the result of your Cyber Essentials assessment. It is important that the insurance information provided is as accurate as possible and that the assessment declaration is signed by Board level or equivalent, to avoid any delays to the insurance policy being issued.",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 70,
+      "cells": [
+        "",
+        "",
+        "A3.1",
+        "Is your head office domiciled in the UK or Crown Dependencies and is your gross annual turnover less than £20m?",
+        "This question relates to the eligibility of your organisation for the included cyber insurance",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 71,
+      "cells": [
+        "",
+        "",
+        "A3.2",
+        "If you have answered \"yes\" to the last question, then your organisation is eligible for the included cyber insurance if you gain certification. Would you like to opt in for the included cyber insurance?",
+        "There is no additional cost for the insurance. You can see more about it at ",
+        "Opt-In/Opt-Out",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 72,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Cyber Liability Insurance",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 73,
+      "cells": [
+        "",
+        "",
+        "A3.3",
+        "What is the organisation email contact for the insurance documents? You only need to answer this question if you are taking the insurance. ",
+        "The answer to this question will be passed to the Insurance Broker in association with the Cyber Insurance you will receive at certification and they will use this to contact you with your insurance documents and renewal information.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 74,
+      "cells": [
+        "",
+        "Firewalls",
+        "",
+        "Firewall is the generic name for a piece of software or a hardware device which provides technical protection between your network devices and the Internet, referred to in the question set as boundary firewalls. Your organisation will have physical, virtual or software firewalls at your internet boundaries. Software firewalls are included within all major operating systems for laptops, desktops and servers and need to be configured correctly to provide effective protection. \r\n\r\nQuestions in this section apply to: boundary firewalls, desktop computers, laptops, routers, servers, IaaS, PaaS, and SaaS.\r\n\r\nFurther guidance can be found here :   ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 75,
+      "cells": [
+        "",
+        "",
+        "",
+        "Knowledge Hub - Firewalls",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 76,
+      "cells": [
+        "",
+        "",
+        "",
+        "Firewalls - FAQ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 77,
+      "cells": [
+        "",
+        "",
+        "A4.1",
+        "Do you have firewalls at the boundaries between your organisation’s internal networks, laptops, desktops, servers and the internet?",
+        "You must have firewalls in place between your office network and the internet.\r\n\r\nCE Requirement: You must protect every device in scope with a correctly configured firewall (or network device with firewall functionality).\r\n\r\nFurther guidance:",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 78,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Firewalls",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 79,
+      "cells": [
+        "",
+        "",
+        "A4.1.1",
+        "Do you have software firewalls enabled on all of your computers, laptops and servers? ",
+        "Your software firewall needs to be configured and enabled at all times, even when sitting behind a physical/virtual boundary firewall in an office location.\r\n \r\nGuidance on how to check your software firewall can be found here:",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 80,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "About Firewalls",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 81,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "CE Requirement: You must protect every device in scope with a correctly configured firewall (or network device with firewall functionality).\r\n\r\nCE Requirement: Make sure you use a software firewall on devices which are used on untrusted networks, such as public wifi hotspots.\r\n\r\nIf your organisation doesn't control the network to which a device connects, you must configure a software firewall on the device.",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 82,
+      "cells": [
+        "",
+        "",
+        "A4.1.2",
+        "If you answered no to question A4.1.1, is this because software firewalls are not installed by default as part of the operating system you are using? Please list the operating systems.",
+        "Only very few operating systems do not have software firewalls available. Examples might include embedded Linux systems or bespoke servers. For the avoidance of doubt, all versions of Windows, macOS and all common Linux distributions such as Ubuntu do have software firewalls available.",
+        "Notes",
+        "Only show if no to A4.1.1",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 83,
+      "cells": [
+        "",
+        "",
+        "A4.2",
+        "When you first receive an internet router or hardware firewall device, it may have had a default password on it. Have you changed all the default passwords on your boundary firewall devices?",
+        "The default administrator password must be changed on all routers and firewalls, including those that come with a unique password pre-configured (e.g. BT Business Hub, Draytek Vigor 2865ac).\r\n\r\nWhen relying on software firewalls included as part of the operating system of your end user devices, the password to access the device will need to be changed. \r\n\r\nCE Requirement: Change default administrative passwords to a strong and unique password – or disable remote administrative access entirely.\r\n\r\nFurther guidance:",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 84,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "About Routers",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 85,
+      "cells": [
+        "",
+        "",
+        "A4.2.1",
+        "Please describe the process for changing your firewall password.\r\n\r\nHome routers not supplied by your organisation are not included in this requirement.",
+        "You need to understand how the password on your firewall(s) is changed.\r\n\r\nPlease provide a brief description of how this is achieved.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 86,
+      "cells": [
+        "",
+        "",
+        "A4.3",
+        "How is your firewall password configured?\r\n\r\nPlease select the option being used:\r\n\r\nA. Multi-factor authentication, with a minimum password length 8 characters and no maximum length\r\n\r\nB. Automatic blocking of common passwords, with a minimum password length 8 characters and no maximum length\r\n\r\nC. A password minimum length of 12 characters and no maximum length\r\n\r\nD. Passwordless system is being used as an alternative to user name and password, please describe\r\n\r\nE. None of the above, please describe",
+        "Acceptable technical controls that you can use to manage the quality of your passwords are outlined in the section about password-based authentication in the ‘Cyber Essentials Requirements for IT Infrastructure’ document. ",
+        "Options A, B, C, D or E.\r\n\r\nMust be able to select all 5 options\r\n\r\nD is now passwordless - requires notes field\r\n\r\nE is now ‘none of the above’, requires notes field",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 87,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Cyber Essentials Requirements for IT Infrastructure v3.3",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 88,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "CE Requirement: Prevent access to the administrative interface (used to manage firewall configuration) from the internet, unless there is a clear and documented business need, and the interface is protected by one of the following controls:\r\n\r\n• multi-factor authentication \r\n• an IP allow list that limits access to a small range of trusted addresses combined with a properly managed password authentication approach\r\n\r\nFurther guidance : ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 89,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Bulletproof your passwords",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 90,
+      "cells": [
+        "",
+        "",
+        "A4.4",
+        "Do you change your firewall password when you know or suspect it has been compromised?",
+        "Passwords may be compromised if there has been a virus on your system or if the manufacturer notifies you of a security weakness in their product. You should be aware of this and know how to change the password if this occurs.\r\n\r\nWhen relying on software firewalls included as part of the operating system of your end user devices, the password to access the device will need to be changed. \r\n\r\nCE Requirement: You should make sure there is an established process in place to change passwords promptly if you know or suspect a password or account has been compromised. \r\n\r\nFurther guidance:",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 91,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Compromised accounts",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 92,
+      "cells": [
+        "",
+        "",
+        "A4.5",
+        "Do you have a process to manage your firewall?  ",
+        "At times your firewall may be configured to allow a system on the inside to become accessible from the internet (for example: a VPN server, a mail server, an FTP server, or a service that is accessed by your customers). This is sometimes\r\nreferred to as \"opening a port\". You need to show a business case for doing this because it can present security risks. ",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 93,
+      "cells": [
+        "",
+        "",
+        "A4.6",
+        "Have you reviewed your firewall rules in the last 12 months?\r\n\r\nPlease describe your review process. ",
+        "If you no longer need a service to be enabled on your firewall, you must remove it to reduce the risk of compromise. You should have a process that you follow to do this (i.e. when are services reviewed, who decides to remove the services, who checks that it has been done?).\r\n \r\nCE Requirement: Remove or disable inbound firewall rules quickly when they are no longer needed. ",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 94,
+      "cells": [
+        "",
+        "",
+        "A4.7",
+        "Is your firewall configured to allow unauthenticated inbound connections?",
+        "By default, most firewalls block all services inside the network from being accessed from the internet, but you need to check your firewall settings.\r\n\r\nCE Requirement: Block unauthenticated inbound connections by default.",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 95,
+      "cells": [
+        "",
+        "",
+        "A4.8",
+        "Please describe how you approve and document your allowed inbound connections.",
+        "The business case should be documented and recorded. A business case must be signed off at board level and associated risks reviewed regularly. \r\n\r\nAt times your firewall may be configured to allow a system on the inside to become accessible from the internet (for example: a VPN server, a mail server, an FTP server, or a service that is accessed by your customers). \r\n\r\nThis is sometimes referred to as \"opening a port\". You need to show a business case for doing this because it can present security risks. \r\n\r\nCE Requirement: Ensure inbound firewall rules are approved and documented by an authorised person, and include the business need in the documentation.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 96,
+      "cells": [
+        "",
+        "",
+        "A4.9",
+        "Are your boundary firewalls configured to allow access to their configuration settings over the internet?",
+        "Sometimes organisations configure their firewall to allow other people (such as an IT support company) to change the settings via the internet.\r\n\r\nIf you have not set up your firewalls to be accessible to people outside your organisations or your device configuration settings are only accessible via a VPN connection, then answer \"no\" to this question.\r\n\r\nCE Requirement: Prevent access to the administrative interface (used to manage firewall configuration) from the internet, unless there is a clear and documented business need, and the interface is protected by one of the following controls:\r\n\r\n• multi-factor authentication \r\n• an IP allow list that limits access to a small range of trusted addresses combined with a properly managed password authentication approach",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 97,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Guidance on VPNs",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 98,
+      "cells": [
+        "",
+        "",
+        "A4.10",
+        "If you answered yes in question A4.9, is there a documented business requirement for this access?",
+        "When you have made a decision to provide external access to your routers and firewalls, this decision must be documented (for example, written down).\r\n\r\nCE Requirement: Ensure inbound firewall rules are approved and documented by an authorised person, and include the business need in the documentation.",
+        "Yes/No",
+        "If yes to question A4.9",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 99,
+      "cells": [
+        "",
+        "",
+        "A4.11",
+        "If you answered yes in question A4.9, is the access to your firewall settings protected by either multi-factor authentication or by only allowing trusted IP addresses combined with managed authentication to access the settings? ",
+        "If you allow direct access to configuration settings via your router or firewall's external interface, this must be protected by one of the two options. \r\n\r\nPlease explain which option is used.\r\n\r\nCE Requirement: Prevent access to the administrative interface (used to manage firewall configuration) from the internet, unless there is a clear and documented business need, and the interface is protected by one of the following controls:\r\n\r\n• multi-factor authentication \r\n• an IP allow list that limits access to a small range of trusted addresses combined with a properly managed password authentication approach",
+        "Notes",
+        "If yes to question A4.9",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 100,
+      "cells": [
+        "",
+        "Secure configuration",
+        "",
+        "Computers and cloud services are often not secure upon default installation or setup. An ‘out-of-the-box’ set-up can often include an administrative account with a standard, publicly known default password, one or more unnecessary user accounts enabled (sometimes with special access privileges ) and pre-installed but unnecessary applications or services. All of these present security risks.\r\n\r\nQuestions in this section apply to: servers, desktop computers, laptops, thin clients, tablets, mobile phones, IaaS, PaaS and SaaS. \r\n\r\nFurther guidance: ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 101,
+      "cells": [
+        "",
+        "",
+        "",
+        "Knowledge Hub - Secure Configuration",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 102,
+      "cells": [
+        "",
+        "",
+        "",
+        "Secure configuration - FAQ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 103,
+      "cells": [
+        "",
+        "",
+        "A5.1",
+        "Have you removed or disabled software and services that you do not use on your laptops, desktop computers, thin clients, servers, tablets, mobile phones and cloud services?\r\nDescribe how you achieve this.",
+        "You must remove or disable applications, system utilities and network services that are not needed in day-to-day use.  You need to check your cloud services and disable any services that are not required for day-to-day use. \r\n\r\nTo view installed applications:\r\n\r\n• Windows: Right-click on Start > Apps and Features\r\n• macOS: Open Finder > Applications\r\n• Linux: Open your software package manager (apt, rpm, yum)\r\n\r\nCE Requirement: You must regularly remove or disable unnecessary software (including applications, system utilities and network services).\r\n\r\nFurther guidance:",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 104,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Removing unnecessary software",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 105,
+      "cells": [
+        "",
+        "",
+        "A5.2",
+        "Have you ensured that all your laptops, computers, servers, tablets, mobile devices and cloud services only contain necessary user accounts that are regularly used in the course of your business?",
+        "You must remove or disable any user accounts that are not needed in day-to-day use on all devices and cloud services.\r\n\r\nTo view user accounts:\r\n\r\n• Windows: Right-click on Start > Computer Management > Users\r\n• macOS: System Settings > Users and Groups\r\n• Linux:  \"cat/etc/passwd\"\r\n\r\nCE Requirement: You must regularly remove and disable unnecessary user accounts (such as guest accounts and administrative accounts that won’t be used).",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 106,
+      "cells": [
+        "",
+        "",
+        "A5.3",
+        "Have you changed the default password for all user and administrator accounts on all your desktop computers, laptops, thin clients, servers, tablets and mobile phones that follow the Password-based authentication requirements of Cyber Essentials?",
+        "A password that is difficult to guess will be unique and not be made up of common or predictable words such as \"password\" or \"admin\", or include predictable number sequences such as \"12345\".\r\n\r\nCE Requirement: You must regularly change any default or guessable account passwords.\r\n\r\nUse technical controls to manage the quality of passwords. This will include one of the following:\r\n\r\n• using multi-factor authentication \r\n• a minimum password length of at least 12 characters, with no maximum length restrictions\r\n• a minimum password length of at least 8 characters, with no maximum length restrictions and use automatic blocking of common passwords using a deny list",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 107,
+      "cells": [
+        "",
+        "",
+        "A5.4",
+        "Do you run or host external services that provide access to data (that shouldn't be made public) to users across the internet? ",
+        "Your business might run software that allows staff or customers to access information across the internet to an external service hosted on the internal network, cloud data centre or IaaS cloud service. This could be a VPN server, a mail server, or an internally hosted internet application such as a SaaS or PaaS cloud service that you provide to your customers as a product. In all cases, these applications provide information that is confidential to your business and your customers and that you would not want to be publicly accessible.\r\n\r\nCE Requirement: Ensure users are authenticated before allowing them access to organisational data or services. ",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 108,
+      "cells": [
+        "",
+        "",
+        "A5.5",
+        "If yes to question A5.4, which authentication option do you use?\r\n\r\nA. Multi-factor authentication, with a minimum password length of 8 characters and no maximum length\r\n\r\nB. Automatic blocking of common passwords, with a minimum password length of 8 characters and no maximum length\r\n\r\nC. A minimum password length of 12 characters and no maximum length\r\n\r\nD. Passwordless, please describe\r\n\r\nE. None of the above, please describe",
+        "Acceptable technical controls that you can use to manage the quality of your passwords are outlined in the section about ‘Password-based authentication’ in the ‘Cyber Essentials Requirements for IT Infrastructure’ document.",
+        "Options A, B, C, D or E\r\n \r\nOption D is now ‘passwordless’ - requires notes field\r\nPlease note additional option E has been added and requires a notes field.",
+        "If yes to question A5.4.\r\n\r\nOption A, B, C, D or E - option must be available to select all five options",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 109,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Cyber Essentials Requirements for IT Infrastructure v3.3",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 110,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "CE Requirement: Use technical controls to manage the quality of passwords. This will include one of the following:\r\n• using multi-factor authentication \r\n• a minimum password length of at least 12 characters, with no maximum length restrictions\r\n• a minimum password length of at least 8 characters, with no maximum length restrictions and use automatic blocking of common passwords using a deny list",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 111,
+      "cells": [
+        "",
+        "",
+        "A5.6",
+        "Describe the process in place for changing passwords on your external services when you believe they have been compromised.",
+        "Passwords may be compromised if there has been a virus on your system or if the manufacturer notifies you of a security weakness in their product. You should know how to change the password if this occurs.\r\n\r\nCE Requirement: You should also make sure there is an established process in place to change passwords promptly if you know or suspect a password or account has been compromised.",
+        "Notes",
+        "If yes to A, B or C on question A5.4",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 112,
+      "cells": [
+        "",
+        "",
+        "A5.7",
+        "When not using multi-factor authentication, which option are you using to protect your external service from brute force attacks?\r\n\r\nA. Throttling the rate of attempts\r\n\r\nB. Locking accounts after 10 unsuccessful attempts\r\n\r\nC. None of the above, please describe",
+        "The external service that you provide must be set to slow down or stop attempts to log in if the wrong username and password have been tried a number of times. This reduces the opportunity for cyber criminals to keep trying different passwords (brute-forcing) in the hope of gaining access.\r\n\r\nCE Requirement: You must protect your chosen authentication method (which can be biometric authentication, password or PIN) against brute-force attacks. When it's possible to configure, you should apply one of the following:\r\n\r\n• ‘throttling' the rate of attempts, so that the length of time the user must wait between attempts increases with each unsuccessful attempt - you shouldn’t allow more than 10 guesses in 5 minutes\r\n• locking devices after more than 10 unsuccessful attempts\r\nWhen the vendor doesn't allow you to configure the above, use the vendor’s default setting.",
+        "Options A, B or C\r\n\r\nOption C requires a 'notes field'",
+        "If yes to question A5.4",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 113,
+      "cells": [
+        "",
+        "",
+        "A5.8",
+        "Have you disabled any feature which allows automatic file execution of downloaded or imported files without user authorisation?",
+        "This is a setting on your device which automatically runs software on external media or downloaded from the internet.\r\n\r\nIt is acceptable to choose the option where a user is prompted to make a choice about what action will occur each time they insert a memory stick. If you have chosen this option, you can answer yes to this question.\r\n\r\nCE Requirement: Disable any auto-run feature which allows file execution without user authorisation (such as when they are downloaded).",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 114,
+      "cells": [
+        "",
+        "Device Unlocking Method",
+        "A5.9",
+        "When a device requires a user to have the device in hand, do you set a locking mechanism on your devices to access the software and services installed?",
+        "Device locking mechanisms such as biometric, password or PIN, need to be enabled to prevent unauthorised access to devices accessing organisational data or services.\r\n\r\nCE Requirement: Ensure appropriate device locking controls for users that are physically present. ",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 115,
+      "cells": [
+        "",
+        "",
+        "A5.10",
+        "Which method do you use to unlock the devices?",
+        "Please refer to Device Unlocking Credentials paragraph found under Secure Configuration in the Cyber Essentials Requirements for IT Infrastructure document for further information. ",
+        "Notes",
+        "If yes to Question A5.9.",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 116,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Cyber Essentials Requirements for IT Infrastructure v3.3",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 117,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "The use of a PIN with a length of at least six characters can only be used where the credentials are just to unlock a device and does not provide access to organisational data and services without further authentication.\r\n\r\nCE Requirement: If a device requires a user’s physical presence to access a device’s services (such as logging on to a laptop or unlocking a mobile phone), a credential such as a biometric, password or PIN must be in place before a user can gain access to the services.\r\n\r\nYou must protect your chosen authentication method against brute-force attacks.\r\n\r\nWhen it's possible to configure, you should apply one of the following:\r\n\r\n• ‘throttling' the rate of attempts, so that the length of time the user must wait between attempts increases with each unsuccessful attempt - you shouldn’t allow more than 10 guesses in 5 minutes\r\n• locking devices after more than 10 unsuccessful attempts\r\n\r\nWhen the vendor doesn't allow you to configure the above, use the vendor’s default setting.",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 118,
+      "cells": [
+        "",
+        "Security update management",
+        "",
+        "To protect your organisation, you should ensure that all your software is always up to date with the latest security updates. If any of your in-scope devices are using an operating system which is no longer supported (for example, Microsoft Windows XP/Vista/2003/Windows 7/Server 2008, MacOS High Sierra, Ubuntu 17.10), and you are not being provided with regular vulnerability fixes from the vendor, then you will not be awarded certification. Mobile phones and tablets are in-scope and must also use an operating system that is still supported by the manufacturer.\r\n\r\nQuestions in this section apply to: servers, desktop computers, laptops, tablets, thin clients, mobile phones, routers, firewalls, IaaS and PaaS cloud services.\r\n\r\nFurther guidance: ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 119,
+      "cells": [
+        "",
+        "",
+        "",
+        "Knowledge Hub - Security Update Management",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 120,
+      "cells": [
+        "",
+        "",
+        "",
+        "Security Update Management - FAQ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 121,
+      "cells": [
+        "",
+        "",
+        "A6.1",
+        "Are all operating systems on your devices supported by a vendor that produces regular security updates and vulnerability fixes?\r\nIf you have included firewall or router devices in your scope, the firmware of these devices is considered to be an operating system and needs to meet this requirement.",
+        "Older operating systems that are out of regular support could be any of the following examples:  Windows XP/Vista/Server 2003/Windows 10, macOS Ventura, iOS 15, Android 12 and Ubuntu Linux 17.10.  This is not an exhaustive list and you should always check with the vendor to confirm if an operating system is still supported \r\nIt is important you keep track of your operating systems and understand when they have gone end of life (EOL). Most major vendors will have published EOL dates for their operating systems and firmware.\r\nCE Requirement: You must make sure that all software in scope is kept up to date. All software on in-scope devices must be licensed and supported.\r\nVulnerability fixes include patches, updates, registry fixes, configuration changes, scripts or any other mechanism approved by the vendor to fix a known vulnerability.\r\nExtended Security Update schemes\r\nFor any end-of-life operating system that has an extended security update program, you must maintain the required subscription.\r\nIf you are using Windows 10 beyond the 14th October 2025 you must be signed up to the Microsoft Extended Security Update program in order to remain compliant.\r\nFurther guidance:",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 122,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Operating System Support",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 123,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Navigating the pitfalls of legacy software",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 124,
+      "cells": [
+        "",
+        "",
+        "A6.2",
+        "Is all the software on your devices supported by a supplier that produces regular vulnerability fixes for any security problems? ",
+        "All software used by your organisation must be supported by a supplier who provides regular security updates and vulnerability fixes. Unsupported software must be removed from your devices. This includes frameworks and extensions.\r\nCE Requirement: You must make sure that all software in scope is kept up to date. All software on in-scope devices must be licensed and supported.",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 125,
+      "cells": [
+        "",
+        "",
+        "A6.2.1",
+        "Please list your internet browser(s).\r\nThe version is required.",
+        "Please list all internet browsers installed on your devices, so that the Assessor can understand your setup and verify that they are in support.\r\n\r\nFor example: Chrome Version 124, Safari Version 15.\r\n\r\nCE Requirement: You must make sure that all software in scope is kept up to date. All software on in-scope devices must be licensed and supported.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 126,
+      "cells": [
+        "",
+        "",
+        "A6.2.2",
+        "Please list your malware protection software\r\nThe version is required.",
+        "Please list all malware protection and versions you use so that the Assessor can understand your setup and verify that they are in support.\r\n\r\nFor example: Sophos Endpoint Protection V10, Microsoft Defender, Bitdefender Internet Security 2023.\r\n\r\nCE Requirement: You must make sure that all software in scope is kept up to date. All software on in-scope devices must be licensed and supported.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 127,
+      "cells": [
+        "",
+        "",
+        "A6.2.3",
+        "Please list your email applications installed on end user devices and servers.\r\nThe version is required.",
+        "Please list all email applications and versions you use so that the Assessor can understand your setup and verify that they are in support. \r\n\r\nFor example: MS Exchange 2016, Outlook 2019.\r\n\r\nCE Requirement: You must make sure that all software in scope is kept up to date. All software on in-scope devices must be licensed and supported.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 128,
+      "cells": [
+        "",
+        "",
+        "A6.2.4",
+        "Please list all office applications that are used to create organisational data. \r\nThe version is required.",
+        "Please list all office applications and versions you use so that the Assessor can understand your setup and verify that they are in support.\r\n\r\nFor example: MS 365, Libre Office, Google Workspace, Office 2016.\r\n\r\nCE Requirement: You must make sure that all software in scope is kept up to date. All software on in-scope devices must be licensed and supported.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 129,
+      "cells": [
+        "",
+        "",
+        "A6.3",
+        "Are any of the in-scope software or cloud services unlicensed or unsupported? ",
+        "All software must be licensed. It is acceptable to use free and open-source software as long as you comply with any licensing requirements.\r\n\r\nPlease be aware that for some operating systems, firmware and applications, if annual licensing is not purchased, they will not be receiving regular security updates.\r\n\r\nCE Requirement: All software on in-scope devices must be licensed and supported. ",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 130,
+      "cells": [
+        "",
+        "",
+        "A6.3.1",
+        "If yes to A6.3, please list the unsupported or unlicensed software or cloud services.    ",
+        "",
+        "Notes",
+        "If yes to A6.3",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 131,
+      "cells": [
+        "",
+        "",
+        "A6.4",
+        "Are all high-risk or critical security updates and vulnerability fixes for operating systems and router and firewall firmware installed within 14 days of release?",
+        "You must install all high and critical security updates and vulnerability fixes within 14 days in all circumstances. If you cannot achieve this requirement at all times, you will not achieve compliance to this question. \r\nPlease note that this will be an automatic fail if the answer is no.\r\nYou are not required to install feature updates or optional updates in order to meet this requirement.\r\nThis requirement includes the firmware on your firewalls and routers.\r\nCE Requirement: All software on in-scope devices must be updated, including vulnerability fixes, within 14 days of release, where:\r\nThe update fixes vulnerabilities described by the vendor as ‘critical’ or ‘high-risk’                               \r\nThe update addresses vulnerabilities with a CVSSv3 base score of 7 or above\r\nThere are no details of the level of vulnerabilities the update fixes provided by the vendor\r\nPlease note: For optimum security we strongly recommend (but it’s not mandatory) that all released updates are applied within 14 days of release.\r\nIt's important that updates are applied as soon as possible. 14 days is considered a reasonable period to be able to implement this requirement. Any longer would constitute a serious security risk while a shorter period may not be practical.",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 132,
+      "cells": [
+        "",
+        "",
+        "A6.4.1",
+        "Are all updates applied for operating systems by enabling auto updates?",
+        "Most devices have the option to enable auto updates. This must be enabled on any device where possible. \r\n\r\nCE Requirement: All software on in-scope devices must have automatic updates enabled where possible.",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 133,
+      "cells": [
+        "",
+        "",
+        "A6.4.2",
+        "Where auto updates are not being used, how do you ensure all high-risk or critical security updates and vulnerability fixes of all operating systems and firmware on firewalls and routers are applied within 14 days of release?",
+        "It is not always possible to apply auto updates, this is often the case when you have critical systems or servers and you need to be in control of the updating process.\r\n\r\nPlease describe how any updates are applied when auto updates are not configured.\r\n\r\nIf you only use auto updates, please confirm this in the notes field for this question.\r\n\r\nCE Requirement: All software on in-scope devices must be updated, including vulnerability fixes, within 14 days of release, where:\r\n\r\n• The update fixes vulnerabilities described by the vendor as ‘critical’ or ‘high-risk’                               \r\n• The update addresses vulnerabilities with a CVSSv3 base score of 7 or above\r\n• There are no details of the level of vulnerabilities the update fixes provided by the vendor",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 134,
+      "cells": [
+        "",
+        "",
+        "A6.5",
+        "Are all high-risk or critical security updates and vulnerability fixes for software (including any associated files and extensions) installed within 14 days of release?  ",
+        "You must install any such updates and vulnerability fixes within 14 days in all circumstances.\r\nIf you cannot achieve this requirement at all times, you will not achieve compliance to this question.\r\nPlease note that this will be an automatic fail if the answer is no.\r\nYou are not required to install feature updates or optional updates in order to meet this requirement, just high-risk or critical security updates.\r\nCE Requirement: All software on in-scope devices must be updated, including vulnerability fixes, within 14 days of release, where:\r\n- The update fixes vulnerabilities described by the vendor as ‘critical’ or ‘high-risk’                               \r\n- The update addresses vulnerabilities with a CVSSv3 base score of 7 or above\r\n- There are no details of the level of vulnerabilities the update fixes provided by the vendor",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 135,
+      "cells": [
+        "",
+        "",
+        "A6.5.1",
+        "Are all updates applied on your applications by enabling auto updates?",
+        "Most devices have the option to enable auto updates. Auto updates should be enabled where possible.\r\n  \r\nCE Requirement: All software on in-scope devices must have automatic updates enabled where possible.",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 136,
+      "cells": [
+        "",
+        "",
+        "A6.5.2",
+        "Where auto updates are not being used, how do you ensure all high-risk or critical security updates and vulnerability fixes of all software are applied within 14 days of release?",
+        "It is not always possible to apply auto updates, this is often the case when you have critical systems or software and you need to be in control of the updating process.\r\nPlease describe how any updates and vulnerability fixes are applied when auto updates are not configured. \r\nIf you only use auto updates, please confirm this in the notes field for this question.\r\nCE Requirement: All software on in-scope devices must be updated, including vulnerability fixes, within 14 days of release, where:\r\nThe update fixes vulnerabilities described by the vendor as ‘critical’ or ‘high-risk’                               \r\nThe update addresses vulnerabilities with a CVSSv3 base score of 7 or above\r\nThere are no details of the level of vulnerabilities the update fixes provided by the vendor",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 137,
+      "cells": [
+        "",
+        "",
+        "A6.6",
+        "Have you removed any software installed on your devices that is no longer supported and no longer receives regular updates or vulnerability fixes for security problems?",
+        "You must remove older software from your devices when it is no longer supported by the manufacturer. Such software might include older versions of web browsers, operating systems, and all application software.\r\n\r\nCE Requirement: All software on in-scope devices must be removed from devices when it becomes unsupported, or removed from scope by using a defined sub-set that prevents all traffic to/from the internet.",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 138,
+      "cells": [
+        "",
+        "",
+        "A6.7",
+        "Where you have a business need to use unsupported software, have you moved the devices and software out of scope of this assessment? Please explain how you achieve this.",
+        "Software that is not removed from devices when it becomes un-supported will need to be placed onto its own sub-set with no internet access.\r\n\r\nIf the out-of-scope sub-set remains connected to the internet, you will not be able to achieve whole company certification and you must select ‘Partial Organisation’ in question A2.1.\r\n\r\nA sub-set is defined as a part of the organisation whose network is segregated from the rest of the organisation by a firewall or VLAN.\r\n\r\nWhere no unsupported software is used across your whole organisation, please declare this here.\r\n\r\nCE Requirement: All software on in-scope devices must be removed from devices when it becomes unsupported, or removed from scope by using a defined sub-set that prevents all traffic to/from the internet. \r\n\r\nFurther guidance:",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 139,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Subset Scoping Guidance",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 140,
+      "cells": [
+        "User Access Control",
+        "",
+        "",
+        "It is important to only give users access to the resources and data necessary for their roles, and no more. All users need to have unique accounts and should not be carrying out day-to-day tasks such as invoicing or dealing with e-mail whilst logged on as a user with administrator privileges which allow significant changes to the way your computer systems work.\r\n\r\nQuestions in this section apply to: servers, desktop computers, laptops, tablets, thin clients, mobile phones, IaaS, PaaS and SaaS\r\n\r\nFurther guidance:  ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 141,
+      "cells": [
+        "",
+        "",
+        "",
+        "Knowledge Hub - User Access Control",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 142,
+      "cells": [
+        "",
+        "",
+        "",
+        "User Access Control - FAQ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 143,
+      "cells": [
+        "",
+        "",
+        "A7.1",
+        "Are your users only provided with user accounts after a process has been followed to approve their creation? Describe the process.",
+        "You must ensure that user accounts (such as logins to laptops and accounts on servers) are only provided after they have been approved by a person with a leadership role in the business.\r\n\r\nCE Requirement: Your organisation must have in place a process to create and approve user accounts.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 144,
+      "cells": [
+        "",
+        "",
+        "A7.2",
+        "Are all your user and administrative accounts accessed by entering unique credentials?",
+        "You must ensure that no devices, applications or cloud services can be accessed without entering unique access credentials. \r\nAccounts must not be shared.\r\nCE Requirement: Authenticate users with unique credentials before granting access to applications or devices.",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 145,
+      "cells": [
+        "",
+        "",
+        "A7.3",
+        "How do you ensure you have deleted, or disabled, any accounts for staff who are no longer with your organisation? ",
+        "When an individual leaves your organisation, you need to stop them accessing any of your systems. \r\n\r\nCE Requirement: Remove or disable user accounts when no longer required. ",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 146,
+      "cells": [
+        "",
+        "",
+        "A7.4",
+        "Do you ensure that staff only have the access privileges that they need to do their current job? How do you do this? ",
+        "When a staff member changes job role you may also need to change their permissions to only access the files, folders and applications that they need to do their day-to-day work. \r\n\r\nFor Cyber Essentials we require that the principle of least privilege be applied.  \r\n\r\nCE Requirement: Your organisation must be in control of your user accounts and the access privileges that allow access to your organisational data and services.  ",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 147,
+      "cells": [
+        "Administrative Accounts",
+        "",
+        "",
+        "User accounts with special access privileges (e.g. administrative accounts) typically have the greatest level of access to information, applications and computers. When these privileged accounts are accessed by attackers, they can cause the most amount of damage because they can usually perform actions such as installing malicious software and making changes. Special access includes privileges over and above those of normal users.\r\n\r\nIt is not acceptable to work on a day-to-day basis in a privileged “administrator” mode. \r\n\r\nQuestions in this section apply to: servers, desktop computers, laptops, tablets, thin clients, mobile phones, IaaS, PaaS and SaaS",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 148,
+      "cells": [
+        "",
+        "",
+        "A7.5",
+        "Do you have a formal process for giving someone access to systems at an “administrator” level and can you describe this process?",
+        "You must have a process that you follow when deciding to give someone access to systems at administrator level. This process might include approval by a person who is an owner/director/trustee/partner of the organisation.\r\n\r\nCE Requirement: Your organisation must have in place a process to create and approve user accounts.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 149,
+      "cells": [
+        "",
+        "",
+        "A7.6",
+        "How does your organisation make sure that separate accounts are used to carry out administrative tasks (such as installing software or making configuration changes)? \r\nThis applies to local administrator accounts, network/domain administrator accounts, and cloud service administrator accounts.",
+        "You must use a separate administrator account from the standard user account, when carrying out administrative tasks such as installing software. Using administrator accounts all day long exposes the device to compromise by malware. \r\n\r\nCloud service administration must be carried out using separate accounts.\r\n\r\nFurther guidance:",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 150,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "User Access - Just Enough or Just In Time",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 151,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "CE Requirement: Your organisation must use separate accounts to perform administrative activities only (no emailing, web browsing or other standard user activities that may expose administrative privileges to avoidable risks).",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 152,
+      "cells": [
+        "",
+        "",
+        "A7.7",
+        "How does your organisation prevent administrator accounts from being used to carry out everyday tasks like browsing the web or accessing email?",
+        "This question relates to the activities carried out when an administrator account is in use.\r\n\r\nYou must ensure that administrator accounts are not used to access websites or download email. Using such accounts in this way exposes the device to compromise by malware. Software and update downloads should be performed as a standard user and then installed as an administrator. You may not need a technical solution to achieve this, it could be based on good policy, procedure and regular training for staff.\r\n\r\nCE Requirement: Your organisation must use separate accounts to perform administrative activities only (no emailing, web browsing or other standard user activities that may expose administrative privileges to avoidable risks).",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 153,
+      "cells": [
+        "",
+        "",
+        "A7.8",
+        "Do you formally track which users have administrator accounts in your organisation?",
+        "You must track all people that have been granted administrator accounts.\r\n\r\nCE Requirement: Your organisation must have in place a process to create and approve user accounts.",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 154,
+      "cells": [
+        "",
+        "",
+        "A7.9",
+        "Do you review who should have administrative access on a regular basis?",
+        "You must review the list of people with administrator access regularly. Depending on your business, this might be monthly, quarterly or annually. Any users who no longer need administrative access to carry out their role should have it removed.\r\n\r\nCE Requirement: Your organisation must remove or disable special access privileges when no longer required (when a member of staff changes role, for example).",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 155,
+      "cells": [
+        "",
+        "Password-Based Authentication",
+        "",
+        "All accounts require the user to authenticate. Where this is done using a password the following protections should be used:\r\n\r\n• Passwords are protected against brute-force password guessing\r\n\r\n• Technical controls are used to manage the quality of passwords\r\n\r\n• People are supported to choose unique passwords for their work accounts\r\n\r\n• There is an established process to change passwords promptly if the applicant knows or suspects the password or account has been compromised\r\n\r\nFurther guidance: ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 156,
+      "cells": [
+        "",
+        "",
+        "",
+        "The Value of Passwords",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 157,
+      "cells": [
+        "",
+        "",
+        "A7.10",
+        "Where you have systems that require passwords (or where passwords are a backup for a passwordless system), how are they protected from brute-force attacks?",
+        "A brute-force attack is an attempt to discover a password by systematically trying every possible combination of letters, numbers, and symbols until you discover the one correct combination that works.\r\n\r\nInformation on how to protect against brute-force password guessing can be found in the Password-based authentication section, under the User Access Control section in the ‘Cyber Essentials Requirements for IT Infrastructure’ document. ",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 158,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Cyber Essentials Requirements for IT Infrastructure v3.3",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 159,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "CE Requirement: Passwords are protected against brute-force password guessing by implementing at least one of:\r\n\r\n• multi-factor authentication \r\n• ‘throttling' the rate of attempts, so that the length of time the user must wait between attempts increases with each unsuccessful attempt – you shouldn’t allow more than 10 guesses in 5 minutes                               \r\n• locking devices after no more than 10 unsuccessful attempts",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 160,
+      "cells": [
+        "",
+        "",
+        "A7.11",
+        "Which technical controls are used to manage the quality of your passwords within your organisation?",
+        "Acceptable technical controls that you can use to manage the quality of your passwords are outlined in the section about Password-based authentication in the ‘Cyber Essentials Requirements for IT Infrastructure’ document.",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 161,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Cyber Essentials Requirements for IT Infrastructure v3.3",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 162,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "CE Requirement: Use technical controls to manage the quality of passwords. This will include one of the following:\r\n\r\n• using multi-factor authentication \r\n• a minimum password length of at least 12 characters, with no maximum length restrictions\r\n• a minimum password length of at least 8 characters, with no maximum length restrictions and use automatic blocking of common passwords using a deny list.",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 163,
+      "cells": [
+        "",
+        "",
+        "A7.12",
+        "Please explain how you encourage people to use unique and strong passwords.",
+        "You need to support those that have access to your organisational data and services by informing them of how they should pick a strong and unique password.\r\n\r\nFurther information can be found in the Password-based authentication section, under the User Access Control section in the Cyber Essentials Requirements for IT Infrastructure document. ",
+        "Notes",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 164,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Cyber Essentials Requirements for IT Infrastructure v3.3",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 165,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "CE Requirement: Support users to choose unique passwords for their work accounts by:\r\n\r\n• educating people about avoiding common passwords, such as a pet's name, common keyboard patterns or passwords they have used elsewhere. This could include teaching people to use the password generator feature built into some password managers\r\n• encouraging people to choose longer passwords by promoting the use of multiple words (a minimum of three) to create a password (such as the NCSC’s guidance on using three random words)\r\n• providing usable secure storage for passwords (for example a password manager or secure locked cabinet) with clear information about how and when it can be used\r\n• not enforcing regular password expiry\r\n• not enforcing password complexity requirements",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 166,
+      "cells": [
+        "",
+        "",
+        "A7.13",
+        "Do you have a process for when you believe the passwords or accounts have been compromised?",
+        "You must have an established process that details how to change passwords promptly if you believe or suspect a password or account has been compromised.\r\n\r\nCE Requirement: You should make sure there is an established process in place to change passwords promptly if you know or suspect a password or account has been compromised. \r\n\r\nFurther guidance :",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 167,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Compromised accounts",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 168,
+      "cells": [
+        "",
+        "",
+        "A7.14",
+        "Do all of your cloud services have multi-factor authentication (MFA) available as part of the service?\r\nA cloud service is an on-demand, scalable service, hosted on shared infrastructure, and accessible via the internet. For the purposes of Cyber Essentials, a cloud service will be accessed via an account (which may be credentials issued by your organisation or an email address used for business purposes) and will store or process data for your organisation.  ",
+        "Where your systems and cloud services support multi-factor authentication (MFA)- for example, a text message, a one-time access code, or a notification from an authentication app- you must enable it for all users and administrators. \r\nFor more information see the NCSC’s guidance on MFA at",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 169,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Multi-factor authentication for online services",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 170,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "If a cloud service does not have its own MFA solution but can be configured to link to another cloud service to provide MFA, that link must be configured.\r\nMany cloud services use another cloud service to provide MFA. Examples of cloud services that can be linked to are Azure, MS365, Google Workspace.\r\nCE Requirement: Your organisation must implement MFA, where available – authentication to cloud services must always use MFA.\r\nFurther guidance:",
+        "",
+        "If A7.14 is Yes, proceed to A7.16.",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 171,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Applying MFA to access cloud services",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 172,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Securing Your Cloud Services",
+        "",
+        "If No, proceed to A7.15",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 173,
+      "cells": [
+        "",
+        "",
+        "A7.15",
+        "If you have answered ‘No’ to question A7.14, please provide a list of your cloud services that do not provide any option for MFA.",
+        "You must provide a list of cloud services that are in use by your organisation that do not provide any option for MFA. \r\nPlease note that this will be an automatic fail if a cloud service listed here does have the option for MFA.\r\nA list of cloud services along with their MFA availability can be found here: \r\n",
+        "Notes",
+        "If no to A7.14",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 174,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Cloud Services MFA",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 175,
+      "cells": [
+        "",
+        "",
+        "",
+        "",
+        "Please note that this list is not exhaustive.",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 176,
+      "cells": [
+        "",
+        "",
+        "A7.16",
+        "Has MFA been applied to all administrators of your cloud services, excluding any listed in A7.15 that do not provide it?",
+        "It is required that all administrator accounts on cloud service must apply multi-factor authentication in conjunction with a password of at least 8 characters.\r\nPlease note that the assessment will fail if the answer is no.\r\nCE Requirement: Your organisation must implement MFA, where available – authentication to cloud services must always use MFA.",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 177,
+      "cells": [
+        "",
+        "",
+        "A7.17",
+        "Has MFA been applied to all users of your cloud services, excluding any listed in A7.15 that do not provide it?",
+        "All users of your cloud services must use MFA in conjunction with a password of at least 8 characters.\r\nPlease note that the assessment will fail if the answer is no.\r\nCE Requirement: Your organisation must implement MFA, where available – authentication to cloud services must always use MFA.",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 178,
+      "cells": [
+        "",
+        "Malware protection",
+        "",
+        "Malware (such as computer viruses) is generally used to steal or damage information.  Malware is often used in conjunction with other kinds of attack such as ‘phishing’ (obtaining information by confidence trickery) and social network sites (which can be mined for information useful to a hacker) to provide a focussed attack on an organisation. Anti-malware solutions (including anti-virus) are available from commercial suppliers, some free, but usually as complete software and support packages.\r\n\r\nMalware is continually evolving, so it is important that the supplier includes detection facilities which are updated as frequently as possible. Anti-malware products can also help confirm whether websites you visit are malicious.\r\n\r\nQuestions in this section apply to: servers, desktop computers, laptops, tablets, thin clients, mobile phones, IaaS, PaaS and SaaS\r\n\r\nFurther guidance : ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 179,
+      "cells": [
+        "",
+        "",
+        "",
+        "Knowledge Hub - Malware Protection",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 180,
+      "cells": [
+        "",
+        "",
+        "",
+        "Malware Protection - FAQ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 181,
+      "cells": [
+        "",
+        "",
+        "A8.1",
+        "Are all of your desktop computers, laptops, tablets and mobile phones protected from malware by either:\r\n\r\nA - Having anti-malware software installed \r\n\r\nand/or\r\n\r\nB - Limiting installation of applications by application allow listing - for example, using an app store and a list of approved applications, using a Mobile Device Management (MDM) solution\r\n\r\nor\r\n\r\nC - None of the above, please describe",
+        "Please select all the options that are in use in your organisation across all your devices. Most organisations that use smartphones and standard laptops will need to select both option A and B. \r\n\r\nOption A - option for all in-scope devices running Windows or macOS including servers, desktop computers, laptop computers\r\n\r\nOption B - option for all in-scope devices\r\n\r\nOption C - none of the above, explanation notes will be required.\r\n\r\nCE Requirement: You must make sure that a malware protection mechanism is active on all devices in scope. For each device, you must use at least one of the options listed below.\r\n\r\n• Anti-malware software (option for in-scope devices running Windows or MacOS including servers, desktop computers, laptop computers)\r\n• Application allow listing (option for all in-scope devices). Only approved applications, restricted by code signing, are allowed to execute on devices.",
+        "Multiple choice\r\n\r\nApplicants need to have the option to select both, and answer the associated questions. \r\n\r\nOption C requires a 'notes field'",
+        "Options: \r\nA - anti-malware software\r\nB - limiting installation of applications by \"application allow listing\" from an approved app store \r\nC- None of the above and requires notes field to provide description ",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 182,
+      "cells": [
+        "",
+        "",
+        "A8.2",
+        "If Option A has been selected: Where you have anti-malware software installed, is it set to update in line with the vendor's guidelines and prevent malware from running on detection?",
+        "This is usually the default setting for anti-malware software. You can check these settings in the configuration screen for your anti-malware software. You can use any commonly used anti-malware product, whether free or paid-for as long as it can meet the requirements in this question. For the avoidance of doubt, Windows Defender is suitable for this purpose.\r\n\r\nCE Requirement: If you use anti-malware software to protect your device it must be configured to:\r\n\r\n• be updated in line with vendor recommendations\r\n• prevent malware from running\r\n• prevent the execution of malicious code",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 183,
+      "cells": [
+        "",
+        "",
+        "A8.3",
+        "If Option A has been selected: Where you have anti-malware software installed, is it set to scan web pages you visit and warn you about accessing malicious websites?",
+        "Your anti-malware software or internet browser should be configured to prevent access to known malicious websites. On Windows 11, MS Defender SmartScreen can provide this functionality.\r\n\r\nCE Requirement: If you use anti-malware software to protect your device it must be configured to:\r\n\r\n• prevent connections to malicious websites over the internet.",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 184,
+      "cells": [
+        "",
+        "",
+        "A8.4",
+        "If Option B has been selected: Where you use an app-store or application signing, are users restricted from installing unsigned applications? ",
+        "Some operating systems which include Windows, Chromebooks, mobile phones and tablets restrict you from installing unsigned applications. Usually you have to \"root\" or \"jailbreak\" a device to allow unsigned applications.\r\n\r\nCE Requirement: Only approved applications, restricted by code signing, are allowed to execute on devices.",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 185,
+      "cells": [
+        "",
+        "",
+        "A8.5",
+        "If Option B has been selected: Where you use an app-store or application signing, do you ensure that users only install applications that have been approved by your organisation and do you maintain this list of approved applications?",
+        "You must create a list of approved applications and ensure users only install these applications on their devices. This includes employee-owned devices. You may use Mobile Device Management (MDM) software to meet this requirement but you are not required to use MDM software if you can meet the requirements using good policy, processes and training of staff.\r\n\r\nCE Requirement:\r\n• actively approve such applications before deploying them to devices\r\n• maintain a current list of approved applications, users must not be able to install any application that is unsigned or has an invalid signature",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "rowNumber": 186,
+      "cells": [
+        "",
+        "",
+        "Attestation",
+        "\r\nHave all the answers provided in this assessment been validated by an appropriate person, such as a board-level representative, prior to submission? ",
+        "An appropriate person is someone who is an officer of the company, typically a director or board member, and has the associated legal authority and duties. The submission will be returned if it has not been validated by a board member. ",
+        "Yes/No",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    }
+  ]
+}

@@ -1,9 +1,13 @@
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 interface Props {
   label: string;
   total: number;
   flagged: number;
+  href?: string;
+  countLabel?: string;
+  footerLabel?: string;
 }
 
 function trafficLight(total: number, flagged: number): { color: string; text: string } {
@@ -14,20 +18,42 @@ function trafficLight(total: number, flagged: number): { color: string; text: st
   return { color: "bg-red-500", text: "At risk" };
 }
 
-export function CategorySummaryCard({ label, total, flagged }: Props) {
+export function CategorySummaryCard({ label, total, flagged, href, countLabel = "flagged", footerLabel }: Props) {
   const { color, text } = trafficLight(total, flagged);
+  const pct = total > 0 ? Math.round((flagged / total) * 100) : 0;
 
-  return (
-    <div className="rounded-lg border bg-card p-4 flex flex-col gap-2">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium">{label}</span>
-        <span className={cn("size-3 rounded-full shrink-0", color)} title={text} />
+  const card = (
+    <div className="section-card flex flex-col gap-3 p-4">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm font-semibold">{label}</span>
+        <span className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/70 px-2.5 py-1 text-[11px] text-muted-foreground">
+          <span className={cn("size-2.5 rounded-full shrink-0", color)} title={text} />
+          {text}
+        </span>
       </div>
       <div className="flex items-baseline gap-2">
-        <span className="text-2xl font-semibold">{flagged}</span>
-        <span className="text-sm text-muted-foreground">/ {total} flagged</span>
+        <span className="text-3xl font-semibold tabular-nums">{flagged}</span>
+        <span className="text-sm text-muted-foreground">/ {total} {countLabel}</span>
       </div>
-      <span className="text-xs text-muted-foreground">{text}</span>
+      <div className="h-2 overflow-hidden rounded-full bg-muted">
+        <div
+          className={cn("h-full rounded-full", color)}
+          style={{ width: `${Math.min(100, pct)}%` }}
+        />
+      </div>
+      <span className="text-xs text-muted-foreground">{footerLabel ?? `${pct}% of this category needs attention`}</span>
     </div>
+  );
+
+  if (!href) return card;
+
+  return (
+    <Link
+      href={href}
+      className="block rounded-3xl transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      aria-label={`Open ${label}`}
+    >
+      {card}
+    </Link>
   );
 }

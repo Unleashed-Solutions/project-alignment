@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { promoteProjectCostsToActuals } from "@/lib/asset-db";
 
 export async function GET(
   _request: Request,
@@ -8,7 +9,7 @@ export async function GET(
   const { id } = await params;
   const project = await prisma.project.findUnique({
     where: { id },
-    include: { tasks: { orderBy: { order: "asc" } }, client: true },
+    include: { tasks: { orderBy: { order: "asc" } }, client: true, parentAccount: true },
   });
   if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json(project);
@@ -51,8 +52,16 @@ export async function PATCH(
           }
         : {}),
     },
-    include: { tasks: { orderBy: { order: "asc" } }, client: true },
+    include: { tasks: { orderBy: { order: "asc" } }, client: true, parentAccount: true },
   });
+
+  // When a project is (re)marked Complete, promote each source line item's
+  // "new" (proposed) cost figures into "current" and clear "new" - the
+  // upgrade has happened, so those become the standard ongoing costs.
+  if (body.status === "COMPLETE") {
+    await promoteProjectCostsToActuals(id);
+  }
+
   return NextResponse.json(project);
 }
 

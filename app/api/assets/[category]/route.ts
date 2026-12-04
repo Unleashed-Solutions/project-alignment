@@ -28,10 +28,10 @@ export async function POST(
     return NextResponse.json({ error: "Unknown category" }, { status: 400 });
   }
   const body = await request.json();
-  const { clientId, ...input } = body;
+  const { clientId, siteId, ...input } = body;
   if (!clientId) {
     return NextResponse.json({ error: "clientId is required" }, { status: 400 });
   }
-  const row = await createAsset(category, clientId, input);
+  const row = await createAsset(category, clientId, input, siteId ?? null);
   return NextResponse.json(row, { status: 201 });
 }

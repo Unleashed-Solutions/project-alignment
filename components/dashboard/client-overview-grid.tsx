@@ -22,22 +22,29 @@ export interface ClientOverviewItem {
 export function ClientOverviewGrid({
   clients,
   currentClientId,
+  navigateTo,
 }: {
   clients: ClientOverviewItem[];
   currentClientId: string | null;
+  /** If set, selecting a client navigates here afterwards (e.g. "/dashboard") instead of just refreshing the current page. */
+  navigateTo?: string;
 }) {
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
 
   function selectClient(id: string) {
-    if (id === currentClientId) return;
+    if (id === currentClientId && !navigateTo) return;
     startTransition(async () => {
       await fetch("/api/current-client", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ clientId: id }),
       });
-      router.refresh();
+      if (navigateTo) {
+        router.push(navigateTo);
+      } else {
+        router.refresh();
+      }
     });
   }
 
@@ -54,27 +61,43 @@ export function ClientOverviewGrid({
             disabled={pending}
             onClick={() => selectClient(c.id)}
             className={cn(
-              "text-left rounded-lg border p-3 transition hover:border-primary/60 hover:bg-accent/50 disabled:opacity-60",
-              active ? "border-primary bg-accent/40" : "bg-card"
+              "section-card text-left p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-[0_22px_45px_-30px_rgba(15,63,99,0.5)] disabled:opacity-60",
+              active ? "border-primary/45 bg-primary/[0.06]" : ""
             )}
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-medium truncate">{c.name}</span>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <span className="inline-flex size-10 items-center justify-center rounded-xl border border-primary/15 bg-primary/8 text-primary">
+                  <Boxes className="size-4" />
+                </span>
+                <p className="mt-3 truncate font-semibold">{c.name}</p>
+                <p className="mt-1 text-xs text-muted-foreground">Switch the working context to this client</p>
+              </div>
               {active && (
-                <Badge variant="default" className="shrink-0">
+                <Badge variant="default" className="shrink-0 rounded-full">
                   Active
                 </Badge>
               )}
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <Boxes className="size-3.5" /> {c.totalAssets} assets
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+              <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
+                {c.totalAssets} assets
               </span>
-              <span className="flex items-center gap-1 text-amber-600 dark:text-amber-500">
-                <AlertTriangle className="size-3.5" /> {c.flaggedCount} flagged
+              <span className="rounded-full bg-amber-500/12 px-2.5 py-1 text-amber-700 dark:text-amber-400">
+                {c.flaggedCount} flagged
+              </span>
+              <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-700 dark:text-emerald-400">
+                {c.projectCount} project{c.projectCount === 1 ? "" : "s"}
+              </span>
+            </div>
+            <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1">
+                <AlertTriangle className="size-3.5" />
+                Estate risk
               </span>
               <span className="flex items-center gap-1">
-                <FolderKanban className="size-3.5" /> {c.projectCount} project{c.projectCount === 1 ? "" : "s"}
+                <FolderKanban className="size-3.5" />
+                Delivery view
               </span>
             </div>
           </button>

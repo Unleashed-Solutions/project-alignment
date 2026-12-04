@@ -34,7 +34,12 @@ export function KanbanColumn({
       </div>
       <div className="flex-1 p-2 space-y-2 overflow-y-auto">
         {tasks.map((task) => (
-          <TaskCard key={task.id} task={task} onDelete={onDeleteTask} onUpdateCost={onUpdateCost} />
+          <TaskCard
+            key={`${task.id}:${task.updatedAt ?? ""}`}
+            task={task}
+            onDelete={onDeleteTask}
+            onUpdateCost={onUpdateCost}
+          />
         ))}
         {tasks.length === 0 && (
           <p className="text-xs text-muted-foreground text-center py-6">Drop tasks here</p>

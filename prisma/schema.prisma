@@ -91,6 +91,16 @@ enum TaskStatus {
   DONE
 }
 
+enum TaskCriticality {
+  STANDARD
+  CRITICAL
+}
+
+enum UserRole {
+  CEO
+  ACCOUNT_MANAGER
+}
+
 enum AssetCategory {
   DATA_INFRA
   NETWORK
@@ -100,82 +110,233 @@ enum AssetCategory {
   MIGRATION
 }
 
+// Distinguishes ProjectTasks created from the lifecycle/asset audit vs from
+// the Unleashed Cyber Security Questionnaire, so project/task UI can show
+// where each task originated.
+enum ProjectTaskOrigin {
+  AUDIT
+  CYBER_QUESTIONNAIRE
+}
+
 // ---------- Core ----------
 
-model Client {
-  id        String    @id @default(cuid())
+model UserProfile {
+  id        String   @id @default(cuid())
   name      String
-  contact   String?
-  auditDate DateTime?
-  auditor   String?
-  notes     String?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  email     String?  @unique
+  role      UserRole @default(ACCOUNT_MANAGER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  dataInfraAssets     DataInfraAsset[]
-  networkAssets       NetworkAsset[]
-  clientComputeAssets ClientComputeAsset[]
-  softwareAssets      SoftwareAsset[]
-  cyberControls       CyberControl[]
-  migrationItems      MigrationReadinessItem[]
-  projects            Project[]
+  assignedClients    Client[]            @relation("AccountManagerClients")
+  integrationApiKeys IntegrationApiKey[]
+}
+
+model IntegrationApiKey {
+  id          String    @id @default(cuid())
+  name        String
+  tokenHash   String    @unique
+  tokenPrefix String
+  scopes      String    @default("clients:read,clients:write,assets:write,projects:read,projects:write,flagged:read")
+  active      Boolean   @default(true)
+  lastUsedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  createdByProfileId String?
+  createdByProfile   UserProfile? @relation(fields: [createdByProfileId], references: [id], onDelete: SetNull)
+
+  @@index([active])
+  @@index([createdByProfileId])
+}
+
+model ParentAccount {
+  id           String   @id @default(cuid())
+  name         String   @unique
+  isMultiSite  Boolean  @default(false)
+  contact      String?
+  contactEmail String?
+  contactPhone String?
+  address      String?
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  clients  Client[]
+  projects Project[]
+}
+
+model Client {
+  id               String    @id @default(cuid())
+  name             String
+  contact          String?
+  contactEmail     String?
+  contactPhone     String?
+  address          String?
+  userCount        Int?
+  mailboxCount     Int?
+  staffCount       Int?
+  studentCount     Int?
+  deviceCount      Int?
+  totalLocalDataTb Float?
+  auditDate        DateTime?
+  auditor          String?
+  notes            String?
+  accountManagerId String?
+  parentAccountId  String?
+  isParentRecord   Boolean   @default(false)
+  // True for a parent/holding company that has multiple audited Sites under
+  // it (e.g. a multi-academy trust or a multi-office company) rather than a
+  // single-site client whose asset data hangs directly off the Client. Set
+  // once at creation time to drive which onboarding flow (single vs
+  // multi-site) the Add Client wizard uses.
+  isMultiSite      Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  accountManager              UserProfile?                  @relation("AccountManagerClients", fields: [accountManagerId], references: [id], onDelete: SetNull)
+  parentAccount               ParentAccount?                @relation(fields: [parentAccountId], references: [id], onDelete: SetNull)
+  dataInfraAssets             DataInfraAsset[]
+  networkAssets               NetworkAsset[]
+  clientComputeAssets         ClientComputeAsset[]
+  softwareAssets              SoftwareAsset[]
+  cyberControls               CyberControl[]
+  migrationItems              MigrationReadinessItem[]
+  projects                    Project[]
+  sites                       Site[]
+  cyberAssessmentAnswers      CyberAssessmentAnswer[]
+  serviceAssessmentAnswers    ServiceAssessmentAnswer[]
+  cyberEssentialsReadiness    CyberEssentialsReadiness[]
+  microsoftProjectAssignments MicrosoftProjectAssignment[]
+  acronisProjectAssignments   AcronisProjectAssignment[]
+  migrationPreviousExperience MigrationPreviousExperience[]
+  migrationCriticalFindings   MigrationCriticalFinding[]
+  runbooks                    Runbook[]
+
+  @@index([parentAccountId])
+}
+
+// A Site is a single location/entity under a Client (e.g. one school in a
+// multi-academy trust, or one office of a company). Each site gets its own
+// full asset inventory across all 6 categories, scoped via the optional
+// siteId FK on each asset model. Assets without a siteId are treated as
+// belonging to the client as a whole (single-site clients don't need sites).
+model Site {
+  id               String    @id @default(cuid())
+  name             String
+  address          String?
+  contact          String?
+  contactEmail     String?
+  contactPhone     String?
+  staffCount       Int?
+  studentCount     Int?
+  deviceCount      Int?
+  totalLocalDataTb Float?
+  auditDate        DateTime?
+  auditor          String?
+  notes            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  dataInfraAssets             DataInfraAsset[]
+  networkAssets               NetworkAsset[]
+  clientComputeAssets         ClientComputeAsset[]
+  softwareAssets              SoftwareAsset[]
+  cyberControls               CyberControl[]
+  migrationItems              MigrationReadinessItem[]
+  projects                    Project[]
+  cyberAssessmentAnswers      CyberAssessmentAnswer[]
+  serviceAssessmentAnswers    ServiceAssessmentAnswer[]
+  cyberEssentialsReadiness    CyberEssentialsReadiness[]
+  microsoftProjectAssignments MicrosoftProjectAssignment[]
+  acronisProjectAssignments   AcronisProjectAssignment[]
+  migrationPreviousExperience MigrationPreviousExperience[]
+  migrationCriticalFindings   MigrationCriticalFinding[]
+  runbooks                    Runbook[]
 }
 
 // ---------- Asset categories ----------
 
 model DataInfraAsset {
-  id               String           @id @default(cuid())
-  assetId          String?
-  serverName       String
-  physicalVirtual  PhysicalVirtual?
-  manufacturer     String?
-  model            String?
-  serialNumber     String?
-  osHypervisor     String?
-  roleWorkload     String?
-  location         String?
-  warrantyStatus   WarrantyStatus   @default(UNKNOWN)
-  warrantyExpiry   DateTime?
-  endOfSupport     DateTime?
-  endOfServiceLife DateTime?
+  id                  String           @id @default(cuid())
+  assetId             String?
+  serverName          String
+  physicalVirtual     PhysicalVirtual?
+  manufacturer        String?
+  model               String?
+  serialNumber        String?
+  osHypervisor        String?
+  roleWorkload        String?
+  sourceSection       String?
+  capacityTb          Float?
+  usedTb              Float?
+  location            String?
+  warrantyStatus      WarrantyStatus   @default(UNKNOWN)
+  warrantyExpiry      DateTime?
+  endOfSupport        DateTime?
+  endOfServiceLife    DateTime?
   currentHardwareCost Float?
   currentSoftwareCost Float?
+  currentSupportCost  Float?
   currentMonthlyCost  Float?
-  flagged          Boolean          @default(false)
-  flagReasons      String?
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
+  currentQuantity     Int?             @default(1)
+  newHardwareCost     Float?
+  newSoftwareCost     Float?
+  newSupportCost      Float?
+  newMonthlyCost      Float?
+  newQuantity         Int?             @default(1)
+  flagged             Boolean          @default(false)
+  flagReasons         String?
+  warnReasons         String?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
 
   clientId String
-  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  siteId   String?
+  site     Site?   @relation(fields: [siteId], references: [id], onDelete: SetNull)
 }
 
 model NetworkAsset {
-  id               String           @id @default(cuid())
-  assetId          String?
-  assetType        NetworkAssetType @default(EDGE_SWITCH)
-  name             String
-  manufacturer     String?
-  model            String?
-  serialNumber     String?
-  firmwareVersion  String?
-  portCount        Int?
-  poe              Boolean?
-  location         String?
-  warrantyStatus   WarrantyStatus   @default(UNKNOWN)
-  warrantyExpiry   DateTime?
-  endOfSupport     DateTime?
-  endOfServiceLife DateTime?
+  id                  String           @id @default(cuid())
+  assetId             String?
+  assetType           NetworkAssetType @default(EDGE_SWITCH)
+  name                String
+  manufacturer        String?
+  model               String?
+  serialNumber        String?
+  firmwareVersion     String?
+  wifiStandard        String?
+  portCount           Int?
+  poe                 Boolean?
+  location            String?
+  warrantyStatus      WarrantyStatus   @default(UNKNOWN)
+  warrantyExpiry      DateTime?
+  endOfSupport        DateTime?
+  endOfServiceLife    DateTime?
   currentHardwareCost Float?
   currentSoftwareCost Float?
+  currentSupportCost  Float?
   currentMonthlyCost  Float?
-  flagged          Boolean          @default(false)
-  flagReasons      String?
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
+  currentQuantity     Int?             @default(1)
+  newHardwareCost     Float?
+  newSoftwareCost     Float?
+  newSupportCost      Float?
+  newMonthlyCost      Float?
+  newQuantity         Int?             @default(1)
+  flagged             Boolean          @default(false)
+  flagReasons         String?
+  warnReasons         String?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
 
   clientId String
-  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  siteId   String?
+  site     Site?   @relation(fields: [siteId], references: [id], onDelete: SetNull)
 }
 
 model ClientComputeAsset {
@@ -191,18 +352,29 @@ model ClientComputeAsset {
   serialNumber        String?
   warrantyStatus      WarrantyStatus @default(UNKNOWN)
   warrantyExpiry      DateTime?
+  endOfSupport        DateTime?
+  endOfServiceLife    DateTime?
   replacementPriority Criticality    @default(LOW)
   currentHardwareCost Float?
   currentSoftwareCost Float?
+  currentSupportCost  Float?
   currentMonthlyCost  Float?
+  newHardwareCost     Float?
+  newSoftwareCost     Float?
+  newSupportCost      Float?
+  newMonthlyCost      Float?
+  newQuantity         Int?           @default(1)
   notes               String?
   flagged             Boolean        @default(false)
   flagReasons         String?
+  warnReasons         String?
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
 
   clientId String
-  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  siteId   String?
+  site     Site?   @relation(fields: [siteId], references: [id], onDelete: SetNull)
 }
 
 model SoftwareAsset {
@@ -218,43 +390,65 @@ model SoftwareAsset {
   supportStatus       Status          @default(NOT_STARTED)
   currentHardwareCost Float?
   currentSoftwareCost Float?
+  currentSupportCost  Float?
   currentMonthlyCost  Float?
+  currentQuantity     Int?            @default(1)
+  newHardwareCost     Float?
+  newSoftwareCost     Float?
+  newSupportCost      Float?
+  newMonthlyCost      Float?
+  newQuantity         Int?            @default(1)
   dataHeld            String?
   integrationNotes    String?
   risksActions        String?
   flagged             Boolean         @default(false)
   flagReasons         String?
+  warnReasons         String?
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
 
   clientId String
-  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  siteId   String?
+  site     Site?   @relation(fields: [siteId], references: [id], onDelete: SetNull)
 }
 
 model CyberControl {
-  id                 String     @id @default(cuid())
-  controlArea        String
-  installed          Boolean    @default(false)
-  solutionSupplier   String?
-  coverage           String?
-  mfaEnabled         Boolean?
-  adminOwner         String?
-  lastTestedReviewed DateTime?
-  renewalExpiryDate  DateTime?
-  status             Status     @default(NOT_STARTED)
-  riskRating         RiskRating @default(NA)
-  currentHardwareCost Float?
-  currentSoftwareCost Float?
-  currentMonthlyCost  Float?
-  evidenceNotes      String?
-  actionsRequired    String?
-  flagged            Boolean    @default(false)
-  flagReasons        String?
-  createdAt          DateTime   @default(now())
-  updatedAt          DateTime   @updatedAt
+  id                             String     @id @default(cuid())
+  controlArea                    String
+  partOfBrilliantBasics          Boolean?
+  usesExistingMicrosoftLicensing Boolean    @default(false)
+  installed                      Boolean?
+  solutionSupplier               String?
+  coverage                       String?
+  mfaEnabled                     Boolean?
+  adminOwner                     String?
+  lastTestedReviewed             DateTime?
+  renewalExpiryDate              DateTime?
+  status                         Status     @default(NOT_STARTED)
+  riskRating                     RiskRating @default(NA)
+  currentHardwareCost            Float?
+  currentSoftwareCost            Float?
+  currentSupportCost             Float?
+  currentMonthlyCost             Float?
+  currentQuantity                Int?       @default(1)
+  newHardwareCost                Float?
+  newSoftwareCost                Float?
+  newSupportCost                 Float?
+  newMonthlyCost                 Float?
+  newQuantity                    Int?       @default(1)
+  evidenceNotes                  String?
+  actionsRequired                String?
+  flagged                        Boolean    @default(false)
+  flagReasons                    String?
+  warnReasons                    String?
+  createdAt                      DateTime   @default(now())
+  updatedAt                      DateTime   @updatedAt
 
   clientId String
-  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  siteId   String?
+  site     Site?   @relation(fields: [siteId], references: [id], onDelete: SetNull)
 }
 
 model MigrationReadinessItem {
@@ -272,59 +466,274 @@ model MigrationReadinessItem {
   completedDate       DateTime?
   currentHardwareCost Float?
   currentSoftwareCost Float?
+  currentSupportCost  Float?
   currentMonthlyCost  Float?
+  currentQuantity     Int?            @default(1)
+  newHardwareCost     Float?
+  newSoftwareCost     Float?
+  newSupportCost      Float?
+  newMonthlyCost      Float?
+  newQuantity         Int?            @default(1)
   notes               String?
   flagged             Boolean         @default(false)
   flagReasons         String?
+  warnReasons         String?
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
 
   clientId String
-  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  siteId   String?
+  site     Site?   @relation(fields: [siteId], references: [id], onDelete: SetNull)
+}
+
+// ---------- Cyber Security Best-Practice Questionnaire ----------
+
+// One row per (scope, question). `scopeId` is the Site id when the client
+// has sites, otherwise the Client id itself - this keeps a single clean
+// unique key without needing a nullable composite unique constraint.
+model CyberAssessmentAnswer {
+  id          String   @id @default(cuid())
+  scopeId     String
+  questionKey String
+  score       Int? // 1-5 confidence self-score, null = unanswered
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  clientId String
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  siteId   String?
+  site     Site?   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@unique([scopeId, questionKey])
+  @@index([clientId])
+  @@index([siteId])
+}
+
+model ServiceAssessmentAnswer {
+  id            String   @id @default(cuid())
+  scopeId       String
+  assessmentKey String
+  questionKey   String
+  answer        String?
+  score         Int?
+  status        String?
+  evidence      String?
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  clientId String
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  siteId   String?
+  site     Site?   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@unique([scopeId, assessmentKey, questionKey])
+  @@index([clientId])
+  @@index([siteId])
+  @@index([assessmentKey])
+}
+
+// Manual routing for Cyber Control and vCTO questionnaire rows that should be
+// shown in one Project Microsoft workstream even when they do not match the
+// automatic mapping keywords.
+model MicrosoftProjectAssignment {
+  id         String   @id @default(cuid())
+  scopeId    String
+  sourceType String
+  sourceId   String
+  projectKey String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  clientId String
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  siteId   String?
+  site     Site?   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@unique([scopeId, sourceType, sourceId])
+  @@index([clientId])
+  @@index([siteId])
+  @@index([projectKey])
+}
+
+model AcronisProjectAssignment {
+  id         String   @id @default(cuid())
+  scopeId    String
+  sourceType String
+  sourceId   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  clientId String
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  siteId   String?
+  site     Site?   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@unique([scopeId, sourceType, sourceId])
+  @@index([clientId])
+  @@index([siteId])
+}
+
+// Legacy manual readiness evidence retained for existing local databases.
+model CyberEssentialsReadiness {
+  id                      String   @id @default(cuid())
+  scopeId                 String   @unique
+  autoPlayDisabled        Boolean?
+  bitLockerDiskEncryption Boolean?
+  standardUserAccounts    Boolean?
+  notes                   String?
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  clientId String
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  siteId   String?
+  site     Site?   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@index([siteId])
+}
+
+// Manual Microsoft migration findings captured from previous experience, not
+// from the audit workbook, so every client/site can record the same prompts.
+model MigrationPreviousExperience {
+  id              String   @id @default(cuid())
+  scopeId         String   @unique
+  teamsWithGuests Int?
+  classroomTeams  Int?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  clientId String
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  siteId   String?
+  site     Site?   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@index([siteId])
+}
+
+// Manually maintained critical migration findings that should appear alongside
+// automatically detected readiness blockers and be highlighted in site reports.
+model MigrationCriticalFinding {
+  id        String   @id @default(cuid())
+  scopeId   String
+  title     String
+  platform  String   @default("both")
+  status    String   @default("fail")
+  detail    String
+  action    String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  clientId String
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  siteId   String?
+  site     Site?   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@index([siteId])
+  @@index([scopeId])
+}
+
+// A structured "how do we run this client" documentation entry - backup/DR
+// process, incident response, joiner/mover/leaver, subject access requests,
+// etc. Distinct from Client.notes (a single freeform blob): each Runbook is
+// its own titled, categorised, markdown-editable document with an owner and
+// review date, so MSP staff have a single source of truth per client for
+// "what do we do if X happens" instead of relying on institutional memory.
+enum RunbookCategory {
+  BACKUP_RECOVERY
+  DISASTER_RECOVERY
+  INCIDENT_RESPONSE
+  JOINER_MOVER_LEAVER
+  SUBJECT_ACCESS_REQUEST
+  ESCALATION_CONTACTS
+  OTHER
+}
+
+model Runbook {
+  id           String          @id @default(cuid())
+  category     RunbookCategory @default(OTHER)
+  title        String
+  content      String          @default("")
+  owner        String?
+  lastReviewed DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  clientId String
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  siteId   String?
+  site     Site?   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@index([siteId])
 }
 
 // ---------- Projects ----------
 
 model Project {
-  id          String          @id @default(cuid())
-  name        String
-  description String?
-  priority    ProjectPriority @default(MEDIUM)
-  status      ProjectStatus   @default(PLANNED)
-  startDate   DateTime?
-  endDate     DateTime?
+  id                   String          @id @default(cuid())
+  name                 String
+  description          String?
+  priority             ProjectPriority @default(MEDIUM)
+  status               ProjectStatus   @default(PLANNED)
+  startDate            DateTime?
+  endDate              DateTime?
   capExCost            Float?
   monthlyCost          Float?
   contractLengthMonths Int?
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
 
   clientId String?
   client   Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  parentAccountId String?
+  parentAccount   ParentAccount? @relation(fields: [parentAccountId], references: [id], onDelete: SetNull)
+  siteId   String?
+  site     Site?   @relation(fields: [siteId], references: [id], onDelete: SetNull)
 
   tasks ProjectTask[]
+
+  @@index([clientId])
+  @@index([parentAccountId])
+  @@index([siteId])
 }
 
 model ProjectTask {
-  id          String     @id @default(cuid())
-  title       String
-  description String?
-  status      TaskStatus @default(TODO)
-  startDate   DateTime?
-  dueDate     DateTime?
-  notes       String?
-  order       Int        @default(0)
-  oldHardwareCost Float?
-  oldSoftwareCost Float?
-  oldMonthlyCost  Float?
-  newHardwareCost Float?
-  newSoftwareCost Float?
-  newMonthlyCost  Float?
+  id                String          @id @default(cuid())
+  title             String
+  description       String?
+  groupName         String?
+  assignee          String?
+  criticality       TaskCriticality @default(STANDARD)
+  status            TaskStatus      @default(TODO)
+  startDate         DateTime?
+  dueDate           DateTime?
+  completedAt       DateTime?
+  notes             String?
+  order             Int             @default(0)
+  oldHardwareCost   Float?
+  oldSoftwareCost   Float?
+  oldSupportCost    Float?
+  oldMonthlyCost    Float?
+  oldQuantity       Float?
+  newHardwareCost   Float?
+  newSoftwareCost   Float?
+  newSupportCost    Float?
+  newMonthlyCost    Float?
+  newQuantity       Float?
   contractStartDate DateTime?
   contractEndDate   DateTime?
 
   sourceCategory AssetCategory?
   sourceItemId   String?
+  origin         ProjectTaskOrigin @default(AUDIT)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -3,9 +3,11 @@ import { cn } from "@/lib/utils";
 export interface EstateTotals {
   oldHardware: number;
   oldSoftware: number;
+  oldSupport: number;
   oldMonthly: number;
   newHardware: number;
   newSoftware: number;
+  newSupport: number;
   newMonthly: number;
   additionalCapEx: number;
   additionalMonthly: number;
@@ -18,8 +20,8 @@ const currencyFormatter = new Intl.NumberFormat("en-GB", {
 });
 
 export function EstateInvestmentSummary({ totals }: { totals: EstateTotals }) {
-  const oldCapEx = totals.oldHardware + totals.oldSoftware;
-  const newCapEx = totals.newHardware + totals.newSoftware + totals.additionalCapEx;
+  const oldCapEx = totals.oldHardware + totals.oldSoftware + totals.oldSupport;
+  const newCapEx = totals.newHardware + totals.newSoftware + totals.newSupport + totals.additionalCapEx;
   const newMonthly = totals.newMonthly + totals.additionalMonthly;
   const capExDelta = newCapEx - oldCapEx;
   const monthlyDelta = newMonthly - totals.oldMonthly;
@@ -40,14 +42,14 @@ export function EstateInvestmentSummary({ totals }: { totals: EstateTotals }) {
           <p className="text-xs text-muted-foreground">Original CapEx</p>
           <p className="font-semibold">{currencyFormatter.format(oldCapEx)}</p>
           <p className="text-[11px] text-muted-foreground">
-            HW {currencyFormatter.format(totals.oldHardware)} · SW {currencyFormatter.format(totals.oldSoftware)}
+            HW {currencyFormatter.format(totals.oldHardware)} · SW {currencyFormatter.format(totals.oldSoftware)} · Supp {currencyFormatter.format(totals.oldSupport)}
           </p>
         </div>
         <div>
           <p className="text-xs text-muted-foreground">Replacement CapEx</p>
           <p className="font-semibold">{currencyFormatter.format(newCapEx)}</p>
           <p className="text-[11px] text-muted-foreground">
-            HW {currencyFormatter.format(totals.newHardware)} · SW {currencyFormatter.format(totals.newSoftware)}
+            HW {currencyFormatter.format(totals.newHardware)} · SW {currencyFormatter.format(totals.newSoftware)} · Supp {currencyFormatter.format(totals.newSupport)}
           </p>
         </div>
         <div>

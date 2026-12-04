@@ -4,7 +4,6 @@ import * as React from "react";
 import { format } from "date-fns";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -13,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { AssetFieldConfig } from "@/lib/asset-config";
+import { formatLifecycleDate, isLifecycleExpiredMarker, isLifecycleNotAnnounced } from "@/lib/parse-date";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -25,9 +25,11 @@ function formatDisplayValue(field: AssetFieldConfig, value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
   if (field.type === "date") {
     const d = new Date(String(value));
-    return Number.isNaN(d.getTime()) ? "—" : format(d, "dd MMM yyyy");
+    if (Number.isNaN(d.getTime())) return "—";
+    if (isLifecycleNotAnnounced(d) || isLifecycleExpiredMarker(d)) return formatLifecycleDate(d, "—");
+    return format(d, "dd MMM yyyy");
   }
-  if (field.type === "boolean") return value ? "Yes" : "No";
+  if (field.type === "boolean") return value === true ? "Yes" : value === false ? "No" : "Partial / Unknown";
   if (field.type === "select") {
     const opt = field.options?.find((o) => o.value === value);
     return opt?.label ?? String(value);
@@ -38,26 +40,36 @@ function formatDisplayValue(field: AssetFieldConfig, value: unknown): string {
 export function EditableCell({ field, value, onSave }: Props) {
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(value);
-  const [prevValue, setPrevValue] = React.useState(value);
-
-  if (value !== prevValue) {
-    setPrevValue(value);
-    setDraft(value);
-  }
 
   // Booleans and selects commit immediately without an explicit "editing" step.
   if (field.type === "boolean") {
+    const selectValue = value === true ? "true" : value === false ? "false" : "partial";
     return (
-      <Checkbox
-        checked={Boolean(value)}
-        onCheckedChange={(checked) => onSave(Boolean(checked))}
-      />
+      <Select
+        items={{ true: "Yes", false: "No", partial: "Partial / Unknown" }}
+        value={selectValue}
+        onValueChange={(v) => onSave(v === "true" ? true : v === "false" ? false : null)}
+      >
+        <SelectTrigger size="sm" className="w-full min-w-[130px]">
+          <SelectValue placeholder="—" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="true">Yes</SelectItem>
+          <SelectItem value="false">No</SelectItem>
+          <SelectItem value="partial">Partial / Unknown</SelectItem>
+        </SelectContent>
+      </Select>
     );
   }
 
   if (field.type === "select") {
+    const items = Object.fromEntries((field.options ?? []).map((o) => [o.value, o.label]));
     return (
-      <Select value={value ? String(value) : undefined} onValueChange={(v) => onSave(v)}>
+      <Select
+        items={items}
+        value={value ? String(value) : undefined}
+        onValueChange={(v) => onSave(v)}
+      >
         <SelectTrigger size="sm" className="w-full min-w-[130px]">
           <SelectValue placeholder="—" />
         </SelectTrigger>

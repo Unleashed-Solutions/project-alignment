@@ -20,14 +20,53 @@ async function main() {
   await prisma.networkAsset.deleteMany();
   await prisma.dataInfraAsset.deleteMany();
   await prisma.client.deleteMany();
+  await prisma.userProfile.deleteMany();
+
+  await prisma.userProfile.create({
+    data: {
+      name: "Chris Burgess",
+      email: "ceo@projectalignment.local",
+      role: "CEO",
+    },
+  });
+
+  const alyshaProfile = await prisma.userProfile.create({
+    data: {
+      name: "Alysha FH",
+      email: "alysha.fh@projectalignment.local",
+      role: "ACCOUNT_MANAGER",
+    },
+  });
+
+  const richardProfile = await prisma.userProfile.create({
+    data: {
+      name: "Richard W",
+      email: "richard.w@projectalignment.local",
+      role: "ACCOUNT_MANAGER",
+    },
+  });
+
+  await prisma.userProfile.create({
+    data: {
+      name: "Jason B",
+      email: "jason.b@projectalignment.local",
+      role: "ACCOUNT_MANAGER",
+    },
+  });
 
   const acme = await prisma.client.create({
     data: {
       name: "Acme Manufacturing Ltd",
       contact: "Jane Cooper (IT Manager)",
+      contactEmail: "jane.cooper@acme.local",
+      contactPhone: "0161 555 0148",
+      address: "Unit 4, Greystone Industrial Estate, Manchester, M23 8AB",
+      userCount: 86,
+      mailboxCount: 94,
       auditDate: daysFromNow(-14),
       auditor: "R. Simmons",
       notes: "Initial full-scope IT audit ahead of planned cloud migration.",
+      accountManagerId: alyshaProfile.id,
     },
   });
 
@@ -35,9 +74,15 @@ async function main() {
     data: {
       name: "Contoso Retail Group",
       contact: "Alex Rivera (Ops Director)",
+      contactEmail: "alex.rivera@contoso.local",
+      contactPhone: "0113 555 0182",
+      address: "47 Wellington Street, Leeds, LS1 4DL",
+      userCount: 132,
+      mailboxCount: 147,
       auditDate: daysFromNow(-3),
       auditor: "R. Simmons",
       notes: "Follow-up audit after Q2 security incident.",
+      accountManagerId: richardProfile.id,
     },
   });
 
