@@ -824,6 +824,7 @@ model ServiceTicket {
   contactName           String?
   contactEmail          String?
   kind                  String   @default("INCIDENT")
+  supportLine           String?
   status                String   @default("UNTRIAGED")
   priority              String?
   engineerKey           String?

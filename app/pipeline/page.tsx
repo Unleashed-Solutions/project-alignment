@@ -8,15 +8,19 @@ import { ClientLink } from "@/components/platform/ui";
 import { prisma } from "@/lib/prisma";
 import { getPlatformScope } from "@/lib/platform-scope";
 import { getPipeline, summarisePipeline } from "@/lib/pipeline";
+import Link from "next/link";
+import { PIPELINE_STAGE } from "@/lib/platform-constants";
 
-export default async function AllClientPipelinePage() {
+export default async function AllClientPipelinePage({ searchParams }: { searchParams: Promise<{ stage?: string }> }) {
+  const { stage = "" } = await searchParams;
   const scope = await getPlatformScope();
   const [rows, clients] = await Promise.all([
     getPipeline(scope.clientIds),
     prisma.client.findMany({ where: { id: { in: scope.clientIds } }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
+  const visibleRows = rows.filter((r) => !stage || r.stage === stage);
   const perClient = clients
-    .map((c) => ({ ...c, s: summarisePipeline(rows.filter((r) => r.clientId === c.id)) }))
+    .map((c) => ({ ...c, s: summarisePipeline(visibleRows.filter((r) => r.clientId === c.id)) }))
     .sort((a, b) => b.s.openValue - a.s.openValue);
 
   return (
@@ -25,11 +29,13 @@ export default async function AllClientPipelinePage() {
         eyebrow="All clients"
         title="Pipeline"
         accent="purple"
-        description="Every opportunity across every account, from assessment flags and service gaps through to won. Flagged → Live project → Quoting → Forecast → Won / Closed lost."
+        description="Every opportunity across every account. Flagged → Live project → Quoting → Forecast → Closed won / Closed lost. A stage filter only changes this view, never saved stages."
         actions={<PipelineDialog clients={clients} trigger={<Button className="rounded-full bg-brand-cyan text-navy hover:bg-white"><Plus className="size-4" /> New opportunity</Button>} />}
       />
-      <PipelineSummary rows={rows} />
-      <PipelineBoard rows={rows} showClient clients={clients} />
+      <form className="flex flex-wrap items-center gap-3"><label className="text-sm font-semibold">Stage <select name="stage" aria-label="Opportunity stage filter" defaultValue={stage} className="rounded border bg-background p-2"><option value="">All stages</option>{PIPELINE_STAGE.list.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select></label><button type="submit" className="rounded border px-3 py-2 text-sm">Apply stage filter</button><Link href="/reports?section=SALES" className="text-sm underline">Sales reports</Link></form>
+      {stage && !PIPELINE_STAGE.values.some((value) => value === stage) && <p role="alert">Unknown stage. Select a valid stage or All stages.</p>}
+      <PipelineSummary rows={visibleRows} />
+      <PipelineBoard rows={rows} showClient clients={clients} stageFilter={stage} />
       <Section title="By client" description="Where the pipeline sits.">
         <div className="-m-4 overflow-x-auto">
           <table className="w-full text-sm">

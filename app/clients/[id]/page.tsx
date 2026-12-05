@@ -52,7 +52,7 @@ export default async function ClientOverviewPage({ params }: { params: Promise<{
     <div className="space-y-6">
       <SelectClient clientId={id} isCurrent={current?.id === id} />
 
-      <div className="relative overflow-hidden rounded-3xl bg-navy text-white shadow-[0_24px_60px_-40px_rgba(7,26,63,0.9)]">
+      <div id="client-details" className="relative overflow-hidden rounded-3xl bg-navy text-white shadow-[0_24px_60px_-40px_rgba(7,26,63,0.9)]">
         <div className="pointer-events-none absolute -right-20 -bottom-28 size-72 rounded-full bg-brand-purple" aria-hidden />
         <div className="pointer-events-none absolute right-40 -top-8 size-16 rounded-full bg-brand-pink" aria-hidden />
         <div className="relative p-6 lg:p-8">
@@ -87,7 +87,7 @@ export default async function ClientOverviewPage({ params }: { params: Promise<{
         <div className="brand-stripe h-1" />
       </div>
 
-      <div>
+      <div id="current-services">
         <div className="mb-3 flex items-end justify-between">
           <div>
             <p className="text-[11px] font-black uppercase tracking-[0.22em] text-brand-purple">Current services</p>
@@ -103,7 +103,7 @@ export default async function ClientOverviewPage({ params }: { params: Promise<{
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
-        <div className="space-y-6">
+        <div id="opportunities" className="space-y-6">
           <Section title="Opportunities" description="Open pipeline for this client, furthest along first." actions={<GoLink href={`/clients/${id}/pipeline`}>Pipeline board</GoLink>}>
             {open.length === 0 ? (
               <EmptyState>No open opportunities. Flag a service gap or generate projects from the inventory.</EmptyState>
@@ -166,7 +166,7 @@ export default async function ClientOverviewPage({ params }: { params: Promise<{
           </Section>
         </div>
 
-        <div className="space-y-6">
+        <div id="contacts" className="space-y-6">
           <Section title="Contacts">
             <ContactsPanel
               clientId={id}

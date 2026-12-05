@@ -23,7 +23,7 @@ export const PIPELINE_STAGE = options([
   { value: "LIVE_PROJECT", label: "Live project", tone: "info" },
   { value: "QUOTING", label: "Quoting", tone: "accent" },
   { value: "FORECAST", label: "Forecast", tone: "warning" },
-  { value: "WON", label: "Won", tone: "good" },
+  { value: "WON", label: "Closed won", tone: "good" },
   { value: "CLOSED_LOST", label: "Closed lost", tone: "neutral" },
 ] as const);
 

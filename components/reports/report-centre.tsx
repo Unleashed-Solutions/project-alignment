@@ -1,9 +1,12 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Check, FileCheck2, Loader2, Presentation, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ReportCatalogueItem } from "@/lib/report-catalogue";
+import { filterReportCatalogue, REPORT_SECTIONS } from "@/lib/report-catalogue";
 import type { ReportExportData } from "@/lib/report-centre-pptx";
 import type { FullAuditReportProps } from "@/lib/full-audit-report-types";
 import type {
@@ -39,6 +42,9 @@ export function ReportCentre({
   parents: ParentOption[];
   initialParentId?: string;
 }) {
+  const router = useRouter(), pathname = usePathname(), searchParams = useSearchParams();
+  const section = searchParams.get("section") || "ALL";
+  const visibleReports = React.useMemo(() => filterReportCatalogue(reports, section), [reports, section]);
   const initialParent = parents.find((parent) => parent.id === initialParentId) ?? parents[0];
   const [parentId, setParentId] = React.useState(initialParent?.id ?? "");
   const [selectedClients, setSelectedClients] = React.useState<string[]>(
@@ -54,9 +60,9 @@ export function ReportCentre({
   const isParentPortfolioReport = selectedReport === "strategic";
   const groupedReports = React.useMemo(() => {
     const groups = new Map<string, ReportCatalogueItem[]>();
-    for (const report of reports) groups.set(report.group, [...(groups.get(report.group) ?? []), report]);
+    for (const report of visibleReports) groups.set(report.group, [...(groups.get(report.group) ?? []), report]);
     return [...groups.entries()];
-  }, [reports]);
+  }, [visibleReports]);
 
   function changeParent(value: string) {
     setParentId(value);
@@ -288,9 +294,16 @@ export function ReportCentre({
           </div>
         </div>
         {selectedReport && <Button type="button" variant="outline" onClick={() => setSelectedReport("")}>Clear report</Button>}
+        <label className="text-sm font-bold text-slate-900">Filter reports by section<select aria-label="Filter reports by section" value={section} onChange={(event) => { const query = new URLSearchParams(searchParams.toString()); if (event.target.value === "ALL") query.delete("section"); else query.set("section", event.target.value); router.replace(`${pathname}${query.size ? `?${query}` : ""}`, { scroll: false }); }} className="mt-1 block rounded-xl border border-slate-300 bg-white p-3"><option value="ALL">All reports ({reports.length})</option>{REPORT_SECTIONS.map((s) => <option value={s.key} key={s.key}>{s.label} ({filterReportCatalogue(reports, s.key).length})</option>)}</select></label>
       </div>
 
       <div className="order-3 space-y-7">
+        <p role="status" className="text-sm font-semibold">{visibleReports.length} available catalogue reports. Filtering does not change the Parent, selected Clients or selected report.</p>
+        {selectedReport && !visibleReports.some((r) => r.key === selectedReport) && <p className="rounded-xl border p-3 text-sm">The selected report is outside this filter and remains selected for export. Choose All reports to see it, select another report, or Clear report.</p>}
+        {!visibleReports.length && <p className="rounded-xl border border-dashed p-5 text-sm">No generated reports are currently available for this section. No report output has been invented; choose All reports to restore the complete catalogue.</p>}
+        {(section === "ALL" || section === "SERVICE_DESK") && <section className="rounded-xl border bg-white p-5"><h2 className="font-semibold">Service reporting views</h2><p className="my-2 text-sm">Existing service health / snapshot reporting is separate from the generated catalogue above. A new internal ticket / response-SLA report is not yet available.</p><Link href="/service-reporting" className="text-sm font-semibold underline">Open existing Service Reporting</Link></section>}
+        {(section === "ALL" || section === "PLANNING") && <section className="rounded-xl border bg-white p-5"><h2 className="font-semibold">Budget report view</h2><p className="my-2 text-sm">Existing budget and investment view uses the currently selected account context.</p><Link href="/budget-report" className="text-sm font-semibold underline">Open existing budget report</Link></section>}
+        {section === "ALL" && <section className="rounded-xl border bg-white p-5"><h2 className="font-semibold">Other existing reporting views</h2><div className="mt-3 flex flex-wrap gap-4"><Link href="/multi-site-reports" className="text-sm font-semibold underline">Multi-Client reports</Link><Link href="/reports/combined" className="text-sm font-semibold underline">Combined report view</Link></div></section>}
         {groupedReports.map(([group, groupReports]) => (
           <section key={group} className="overflow-hidden rounded-[28px] border border-slate-200 bg-white/80">
             <div className="border-b border-slate-200 bg-[linear-gradient(100deg,#effaff,#f6f0ff,#fff1f8)] px-5 py-4">

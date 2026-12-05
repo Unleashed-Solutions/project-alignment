@@ -5,7 +5,7 @@ import { getPlatformScope } from "@/lib/platform-scope";
 import { assignedEngineer, getWorkflowContext } from "@/lib/workflow-context.server";
 import { WorkflowError, workflowId, workflowObject } from "@/lib/workflow-input";
 import { businessMinutesBetween, CalendarCoverageError } from "@/lib/service-calendar";
-import { isHumanCustomerCommunication, parseCommunication, parseProblem, parseTicketCreate, parseTicketUpdate, RESPONSE_TARGETS, responseSla, type TicketView } from "@/lib/service-desk";
+import { isHumanCustomerCommunication, parseCommunication, parseProblem, parseTicketCreate, parseTicketUpdate, RESPONSE_TARGETS, responseSla, ticketRoute, type TicketView } from "@/lib/service-desk";
 
 const conflict = () => new WorkflowError("This ticket changed elsewhere. Your action was not saved. Reload the latest ticket before retrying.", 409);
 const missing = () => new WorkflowError("Ticket not found in the available Client scope.", 404);
@@ -77,6 +77,13 @@ async function updateTicket(input: unknown, communication: boolean) {
         history.push({ type: "ASSIGNMENT", text: `${row.engineerLabel ?? "Unassigned"} -> ${engineer.engineerLabel ?? "Unassigned"}` });
       }
       if (data.kind !== undefined) { change.kind = data.kind; history.push({ type: "CLASSIFICATION", text: `${row.kind} -> ${data.kind}` }); }
+      if (data.supportLine !== undefined || data.kind !== undefined) {
+        const nextKind = data.kind ?? row.kind;
+        if (nextKind === "CHANGE" && data.supportLine) throw new WorkflowError("Route to Change or a support line, not both.");
+        const nextLine = nextKind === "CHANGE" ? null : data.supportLine === undefined ? row.supportLine : data.supportLine;
+        change.supportLine = nextLine;
+        history.push({ type: "ROUTING", text: `${ticketRoute(row)} -> ${ticketRoute({ kind: nextKind, supportLine: nextLine })}; priority, engineer and original SLA retained.` });
+      }
       if (data.status !== undefined) {
         if (!row.firstResponseAt || !after.triagedAt) throw new WorkflowError("Triage and record a real human customer communication before progressing or closing. Status changes never stop the response SLA.");
         change.status = data.status;

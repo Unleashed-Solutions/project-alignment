@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { businessMinutesBetween, CalendarCoverageError, isServiceWorkingTime, responseDueAt } from "../lib/service-calendar";
-import { isHumanCustomerCommunication, parseCommunication, parseProblem, parseTicketUpdate, RESPONSE_TARGETS, responseSla } from "../lib/service-desk";
+import { filterServiceTickets, isHumanCustomerCommunication, parseCommunication, parseProblem, parseTicketUpdate, RESPONSE_TARGETS, responseSla, ticketRoute, type TicketView } from "../lib/service-desk";
 import { WorkflowError } from "../lib/workflow-input";
 const at = (iso: string) => new Date(iso);
 
@@ -48,4 +48,26 @@ test("manual events, priorities and Problem inputs reject clock/status spoofing 
   assert.throws(() => parseTicketUpdate({ action: "update", id: "demo", revision: 1, priority: "P1", triagedAt: "old-date" }), WorkflowError);
   assert.throws(() => parseCommunication({ action: "communicate", id: "demo", revision: 1, type: "AUTOMATIC_ACKNOWLEDGEMENT", text: "Auto" }), WorkflowError);
   assert.throws(() => parseProblem({ action: "problem", clientId: "demo", title: "Demo", description: "Manual", ticketIds: ["same", "same"] }), WorkflowError);
+});
+test("line / Change routing is independent of triage and engineer; Client and missed-SLA filters combine", () => {
+  const record = { triagedAt: at("2026-12-07T09:00:00Z"), slaTargetMinutes: 15, firstResponseAt: null, responseMinutes: null, breachedAt: null };
+  const now = at("2026-12-07T10:00:00Z");
+  const ticket = (id: string, supportLine: string | null, extra: Partial<TicketView> = {}): TicketView => ({
+    id, supportLine, clientId: "demo-client", clientLabel: "Demo", subject: "Demo", description: "Demo", contactName: null, contactEmail: null,
+    kind: "INCIDENT", status: "TRIAGED", priority: "P1", engineerKey: "demo-engineer", engineerLabel: "Demo engineer", problemId: null,
+    triagedAt: record.triagedAt.toISOString(), firstResponseAt: null, revision: 1, calculatedAt: now.toISOString(), sla: responseSla(record, now), ...extra,
+  });
+  const late = ticket("late", "FIRST", { status: "CLOSED", firstResponseAt: now.toISOString(), sla: responseSla({ ...record, firstResponseAt: now, responseMinutes: 60 }, now) });
+  const onTime = ticket("on-time", "FIRST", { status: "CLOSED", firstResponseAt: "2026-12-07T09:15:00Z", sla: responseSla({ ...record, firstResponseAt: at("2026-12-07T09:15:00Z"), responseMinutes: 15 }, at("2030-01-02T12:00:00Z")) });
+  const retained = ticket("retained", "FIRST", { sla: responseSla({ ...record, slaTargetMinutes: 1440, breachedAt: at("2026-12-07T09:15:00Z") }, now) });
+  const rows = [ticket("new", null), ticket("first", "FIRST"), ticket("second", "SECOND"), ticket("change", "FIRST", { kind: "CHANGE" }), ticket("other-client", "FIRST", { clientId: "other-client" }), late, onTime, retained];
+  assert.equal(ticketRoute(rows[0]), "NEW");
+  assert.deepEqual(filterServiceTickets(rows, new URLSearchParams("client=demo-client&line=FIRST&missed=1")).map((t) => t.id), ["first", "late", "retained"]);
+  assert.deepEqual(filterServiceTickets(rows, new URLSearchParams("client=demo-client&route=CHANGE")).map((t) => t.id), ["change"]);
+  assert.deepEqual(filterServiceTickets(rows, new URLSearchParams("client=demo-client&route=FIRST&missed=1&open=1")).map((t) => t.id), ["first", "retained"]);
+  assert.equal(late.sla.state, "RESPONDED");
+  assert.equal(retained.sla.state, "RUNNING");
+  assert.equal(onTime.sla.breachedAt, null);
+  assert.equal(parseTicketUpdate({ id: "demo", revision: 1, supportLine: "THIRD" }).supportLine, "THIRD");
+  assert.throws(() => parseTicketUpdate({ id: "demo", revision: 1, supportLine: "FOURTH" }), WorkflowError);
 });

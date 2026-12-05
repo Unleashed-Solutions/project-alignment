@@ -100,3 +100,19 @@ export const REPORT_CATALOGUE: ReportCatalogueItem[] = [
 ];
 
 export const REPORT_CATALOGUE_BY_KEY = new Map(REPORT_CATALOGUE.map((report) => [report.key, report]));
+
+export const REPORT_SECTIONS = [
+  { key: "SALES", label: "Sales reports" }, { key: "ACCOUNT", label: "Account management reports" },
+  { key: "SALES_MAPPING", label: "Sales mapping reports" }, { key: "MARKETING", label: "Marketing reports" },
+  { key: "PRESALES", label: "Pre-sales reports" }, { key: "SERVICE_DESK", label: "Service Desk reports" },
+  { key: "PLANNING", label: "Strategic planning reports" }, { key: "PROJECT_MANAGEMENT", label: "Project management reports" },
+] as const;
+export function reportSections(report: ReportCatalogueItem): string[] {
+  if (report.key === "core" || report.key === "edge") return ["ACCOUNT"];
+  if (report.key === "strategic") return ["PLANNING", "PROJECT_MANAGEMENT"];
+  if (["project-consolidation", "microsoft-project", "acronis-project"].includes(report.key)) return ["SALES", "SALES_MAPPING"];
+  return ["SALES_MAPPING"];
+}
+export function filterReportCatalogue(reports: ReportCatalogueItem[], section: string) {
+  return !section || section === "ALL" ? reports : reports.filter((report) => reportSections(report).includes(section));
+}

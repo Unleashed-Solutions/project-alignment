@@ -4,6 +4,17 @@ import { WorkflowError, workflowChoice, workflowId, workflowObject, workflowRevi
 export const RESPONSE_TARGETS = { P1: 15, P2: 60, P3: 240, P4: 1440 } as const;
 export const PRIORITIES = ["P1", "P2", "P3", "P4"] as const;
 export const TICKET_KINDS = ["INCIDENT", "CHANGE"] as const;
+export const SUPPORT_LINES = ["FIRST", "SECOND", "THIRD"] as const;
+export const SUPPORT_LINE_LABELS = { FIRST: "1st line", SECOND: "2nd line", THIRD: "3rd line" } as const;
+export function ticketRoute(ticket: { kind: string; supportLine: string | null }) { return ticket.kind === "CHANGE" ? "CHANGE" : ticket.supportLine ?? "NEW"; }
+export function ticketRouteLabel(route: string) { return route === "NEW" ? "New / unrouted" : route === "CHANGE" ? "Change" : route === "FIRST" ? "1st line" : route === "SECOND" ? "2nd line" : route === "THIRD" ? "3rd line" : route; }
+export function filterServiceTickets(tickets: TicketView[], query: URLSearchParams) {
+  const get = (key: string) => query.get(key) ?? "";
+  return tickets.filter((t) => (!get("client") || t.clientId === get("client")) && (!get("priority") || t.priority === get("priority")) &&
+    (!get("status") || t.status === get("status")) && (!get("kind") || t.kind === get("kind")) &&
+    (!get("route") || ticketRoute(t) === get("route")) && (!get("line") || (t.kind !== "CHANGE" && (t.supportLine ?? "UNASSIGNED") === get("line"))) &&
+    (!get("missed") || !!t.sla.breachedAt) && (!get("open") || t.status !== "CLOSED") && (!get("unassigned") || !t.engineerKey));
+}
 export const TICKET_STATUSES = ["UNTRIAGED", "TRIAGED", "CUSTOMER_CONTACTED", "IN_PROGRESS", "WAITING_CLIENT_INFO", "CLOSED"] as const;
 export type SlaRecord = {
   triagedAt: Date | null; slaTargetMinutes: number | null; firstResponseAt: Date | null;
@@ -41,13 +52,14 @@ export function parseTicketCreate(input: unknown) {
   };
 }
 export function parseTicketUpdate(input: unknown) {
-  const b = workflowObject(input, ["action", "id", "revision", "priority", "engineerKey", "kind", "status", "problemId"]);
-  if (["priority", "engineerKey", "kind", "status", "problemId"].every((key) => b[key] === undefined)) throw new WorkflowError("Select a ticket change to save.");
+  const b = workflowObject(input, ["action", "id", "revision", "priority", "engineerKey", "kind", "status", "problemId", "supportLine"]);
+  if (["priority", "engineerKey", "kind", "status", "problemId", "supportLine"].every((key) => b[key] === undefined)) throw new WorkflowError("Select a ticket change to save.");
   return {
     id: workflowId(b.id, true)!, revision: workflowRevision(b.revision),
     priority: b.priority === undefined ? undefined : workflowChoice(b.priority, PRIORITIES),
     engineerKey: b.engineerKey === undefined ? undefined : workflowId(b.engineerKey),
     kind: b.kind === undefined ? undefined : workflowChoice(b.kind, TICKET_KINDS),
+    supportLine: b.supportLine === undefined ? undefined : b.supportLine === null ? null : workflowChoice(b.supportLine, SUPPORT_LINES),
     status: b.status === undefined ? undefined : workflowChoice(b.status, ["IN_PROGRESS", "WAITING_CLIENT_INFO", "CLOSED"] as const),
     problemId: b.problemId === undefined ? undefined : workflowId(b.problemId),
   };
@@ -66,6 +78,6 @@ export function parseProblem(input: unknown) {
 export type TicketSla = ReturnType<typeof responseSla>;
 export type TicketView = {
   id: string; clientId: string; clientLabel: string; subject: string; description: string; contactName: string | null; contactEmail: string | null;
-  kind: string; status: string; priority: string | null; engineerKey: string | null; engineerLabel: string | null; problemId: string | null;
+  kind: string; supportLine: string | null; status: string; priority: string | null; engineerKey: string | null; engineerLabel: string | null; problemId: string | null;
   triagedAt: string | null; firstResponseAt: string | null; revision: number; sla: TicketSla; calculatedAt: string;
 };

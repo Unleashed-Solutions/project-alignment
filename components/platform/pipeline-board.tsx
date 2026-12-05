@@ -82,7 +82,7 @@ export function PipelineDialog({
   );
 }
 
-export function PipelineBoard({ rows, showClient, clients }: { rows: PipelineRow[]; showClient: boolean; clients?: { id: string; name: string }[] }) {
+export function PipelineBoard({ rows, showClient, clients, stageFilter = "" }: { rows: PipelineRow[]; showClient: boolean; clients?: { id: string; name: string }[]; stageFilter?: string }) {
   const { call } = useAction();
   // Optimistic stage changes while the server catches up.
   const [moved, setMoved] = React.useState<Record<string, string>>({});
@@ -101,7 +101,7 @@ export function PipelineBoard({ rows, showClient, clients }: { rows: PipelineRow
     call(() => moveProjectStage(id, stage), `Moved to ${PIPELINE_STAGE.label(stage)}`);
   }
 
-  const visible = items.filter((o) => (!clientFilter || o.clientId === clientFilter) && (!owner || o.owner === owner));
+  const visible = items.filter((o) => (!clientFilter || o.clientId === clientFilter) && (!owner || o.owner === owner) && (!stageFilter || o.stage === stageFilter));
 
   return (
     <div className="space-y-3">
@@ -114,7 +114,7 @@ export function PipelineBoard({ rows, showClient, clients }: { rows: PipelineRow
       </div>
       <DndContext id="pipeline-board" sensors={sensors} onDragEnd={onDragEnd}>
         <div className="grid auto-cols-[minmax(230px,1fr)] grid-flow-col gap-3 overflow-x-auto pb-3">
-          {PIPELINE_STAGE.list.map((stage) => {
+          {PIPELINE_STAGE.list.filter((stage) => !stageFilter || stage.value === stageFilter).map((stage) => {
             const cards = visible.filter((o) => o.stage === stage.value);
             return (
               <Column key={stage.value} id={stage.value} label={stage.label} count={cards.length} total={cards.reduce((s, o) => s + annual(o), 0)}>

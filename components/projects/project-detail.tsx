@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -61,6 +61,10 @@ const currencyFormatter = new Intl.NumberFormat("en-GB", {
 
 export function ProjectDetail({ project }: { project: ProjectDetailData }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const requestedTab = searchParams.get("tab");
+  const tab = requestedTab && ["pricing", "kanban", "timeline"].includes(requestedTab) ? requestedTab : "pricing";
   const [description, setDescription] = React.useState(project.description ?? "");
   const [priority, setPriority] = React.useState(project.priority);
   const [status, setStatus] = React.useState(project.status);
@@ -370,7 +374,7 @@ export function ProjectDetail({ project }: { project: ProjectDetailData }) {
         </div>
       </div>
 
-      <Tabs defaultValue="pricing">
+      <Tabs value={tab} onValueChange={(value) => { const query = new URLSearchParams(searchParams.toString()); query.set("tab", value); router.replace(`${pathname}?${query}`, { scroll: false }); }}>
         <div className="flex items-center justify-between">
           <TabsList>
             <TabsTrigger value="pricing">Pricing</TabsTrigger>
