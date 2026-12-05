@@ -14,6 +14,7 @@ import {
   serviceStatusOptions,
 } from "@/lib/platform-constants";
 import { syncVendor, type SyncSummary } from "@/lib/integrations/sync";
+import { placeControl } from "@/lib/product-consolidation";
 import { VENDOR_ORDER } from "@/lib/integrations/registry";
 import type { VendorKey } from "@/lib/integrations/types";
 
@@ -269,6 +270,16 @@ export async function savePipelineProject(fd: FormData) {
       },
     });
     return project.id;
+  });
+}
+
+// ---------- Product Consolidation ----------
+
+export async function placeCyberControl(controlId: string, placement: string, microsoftKey?: string | null) {
+  return run(async () => {
+    const control = await clientOf(await prisma.cyberControl.findUnique({ where: { id: controlId } }));
+    const target = placement === "MICROSOFT" || placement === "ACRONIS" ? placement : "NONE";
+    await placeControl(control, target, microsoftKey);
   });
 }
 

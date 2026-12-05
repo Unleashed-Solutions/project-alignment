@@ -103,8 +103,9 @@ function clientSections(clientId: string): NavSection[] {
       title: "Product Consolidation",
       accent: "pink",
       items: [
-        { href: "/project-microsoft", label: "Microsoft", icon: BadgeCheck },
-        { href: "/project-acronis", label: "Acronis", icon: ShieldCheck },
+        { href: "/product-consolidation", label: "Microsoft & Acronis", icon: Kanban },
+        { href: "/project-microsoft", label: "Microsoft report view", icon: BadgeCheck, indent: true },
+        { href: "/project-acronis", label: "Acronis report view", icon: ShieldCheck, indent: true },
       ],
     },
     {
