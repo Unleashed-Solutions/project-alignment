@@ -46,3 +46,13 @@ next-env.d.ts
 prisma/*.db
 prisma/*.db-journal
 
+# generated validation artifacts
+/validation-*
+
+# standalone tool build/dependency artifacts (source remains tracked)
+/standalone/**/node_modules/
+/standalone/**/dist/
+/standalone/**/*.tsbuildinfo
+/standalone/**/vite.config.js
+/standalone/**/vite.config.d.ts
+

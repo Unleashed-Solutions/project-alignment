@@ -1,5 +1,33 @@
 import * as XLSX from "xlsx";
 
+export const LIFECYCLE_NOT_ANNOUNCED_DATE = new Date(Date.UTC(9999, 0, 1));
+export const LIFECYCLE_EXPIRED_DATE = new Date(Date.UTC(1970, 0, 1));
+
+function dateKey(value: Date): string {
+  return value.toISOString().slice(0, 10);
+}
+
+export function isLifecycleNotAnnounced(value: Date | string | null | undefined): boolean {
+  if (!value) return false;
+  const date = value instanceof Date ? value : new Date(value);
+  return !Number.isNaN(date.getTime()) && dateKey(date) === dateKey(LIFECYCLE_NOT_ANNOUNCED_DATE);
+}
+
+export function isLifecycleExpiredMarker(value: Date | string | null | undefined): boolean {
+  if (!value) return false;
+  const date = value instanceof Date ? value : new Date(value);
+  return !Number.isNaN(date.getTime()) && dateKey(date) === dateKey(LIFECYCLE_EXPIRED_DATE);
+}
+
+export function formatLifecycleDate(value: Date | string | null | undefined, fallback = "Unknown"): string {
+  if (!value) return fallback;
+  if (isLifecycleNotAnnounced(value)) return "Not announced";
+  if (isLifecycleExpiredMarker(value)) return "Expired";
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return fallback;
+  return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
+
 /**
  * Best-effort date parser for real-world audit spreadsheets, which mix:
  *  - genuine Excel date cells (already JS Date objects when read with cellDates:true)
@@ -23,6 +51,20 @@ export function parseFlexibleDate(raw: unknown): Date | null {
   if (!s) return null;
   s = s.replace(/^~/, "").trim();
   s = s.replace(/\s*\([^)]*\)\s*$/, "").trim(); // strip trailing "(Recurring)" etc.
+  const normalized = s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  if (
+    normalized === "not announced" ||
+    normalized === "not annouced" ||
+    normalized === "not annoucned" ||
+    normalized === "not accounced" ||
+    normalized === "not announced yet" ||
+    normalized === "lifetime"
+  ) {
+    return LIFECYCLE_NOT_ANNOUNCED_DATE;
+  }
+  if (normalized === "expired" || normalized === "out of support") {
+    return LIFECYCLE_EXPIRED_DATE;
+  }
 
   let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   if (m) return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));

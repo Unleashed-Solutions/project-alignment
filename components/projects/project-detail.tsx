@@ -17,6 +17,12 @@ import {
 } from "@/components/ui/select";
 import { KanbanBoard, type TaskItem } from "@/components/projects/kanban-board";
 import { ProjectTimeline } from "@/components/projects/project-timeline";
+import { PricingTable } from "@/components/projects/pricing-table";
+import type { PricingAssetOption } from "@/components/projects/add-pricing-line-dialog";
+import { AddFlaggedItemDialog, type AddableFlaggedItem } from "@/components/projects/add-flagged-item-dialog";
+import { CyberMicrosoftLicensingPanel } from "@/components/projects/cyber-microsoft-licensing-panel";
+import { Button } from "@/components/ui/button";
+import { Trash2 } from "lucide-react";
 import {
   PROJECT_PRIORITY_OPTIONS,
   PROJECT_STATUS_OPTIONS,
@@ -35,8 +41,11 @@ export interface ProjectDetailData {
   capExCost: number | null;
   monthlyCost: number | null;
   contractLengthMonths: number | null;
-  clientName: string | null;
+  scopeName: string | null;
+  scopeType: "parent" | "client";
   tasks: TaskItem[];
+  addableFlaggedItems?: AddableFlaggedItem[];
+  assetLineItems?: PricingAssetOption[];
 }
 
 function toDateInputValue(iso: string | null) {
@@ -67,21 +76,48 @@ export function ProjectDetail({ project }: { project: ProjectDetailData }) {
 
   const totals = project.tasks.reduce(
     (acc, t) => {
-      acc.oldHardware += t.oldHardwareCost ?? 0;
-      acc.oldSoftware += t.oldSoftwareCost ?? 0;
-      acc.oldMonthly += t.oldMonthlyCost ?? 0;
-      acc.newHardware += t.newHardwareCost ?? 0;
-      acc.newSoftware += t.newSoftwareCost ?? 0;
-      acc.newMonthly += t.newMonthlyCost ?? 0;
+      const oldQty = t.oldQuantity ?? 1;
+      const newQty = t.newQuantity ?? 1;
+      acc.oldHardware += (t.oldHardwareCost ?? 0) * oldQty;
+      acc.oldSoftware += (t.oldSoftwareCost ?? 0) * oldQty;
+      acc.oldSupport += (t.oldSupportCost ?? 0) * oldQty;
+      acc.oldMonthly += (t.oldMonthlyCost ?? 0) * oldQty;
+      acc.newHardware += (t.newHardwareCost ?? 0) * newQty;
+      acc.newSoftware += (t.newSoftwareCost ?? 0) * newQty;
+      acc.newSupport += (t.newSupportCost ?? 0) * newQty;
+      acc.newMonthly += (t.newMonthlyCost ?? 0) * newQty;
       return acc;
     },
-    { oldHardware: 0, oldSoftware: 0, oldMonthly: 0, newHardware: 0, newSoftware: 0, newMonthly: 0 }
+    {
+      oldHardware: 0,
+      oldSoftware: 0,
+      oldSupport: 0,
+      oldMonthly: 0,
+      newHardware: 0,
+      newSoftware: 0,
+      newSupport: 0,
+      newMonthly: 0,
+    }
   );
-  const oldCapEx = totals.oldHardware + totals.oldSoftware;
-  const newCapEx = totals.newHardware + totals.newSoftware;
+  const oldCapEx = totals.oldHardware + totals.oldSoftware + totals.oldSupport;
+  const newCapEx = totals.newHardware + totals.newSoftware + totals.newSupport;
   const totalCapEx = newCapEx + (project.capExCost ?? 0);
   const totalMonthly = totals.newMonthly + (project.monthlyCost ?? 0);
   const monthlyDelta = totalMonthly - totals.oldMonthly;
+  const completedTaskCount = project.tasks.filter((t) => t.status === "DONE").length;
+  const overallProgressPct =
+    project.tasks.length === 0 ? 0 : Math.round((completedTaskCount / project.tasks.length) * 100);
+  const tasksVersion = project.tasks.map((t) => `${t.id}:${t.updatedAt ?? ""}`).join("|");
+  const groupedProgress = Object.entries(
+    project.tasks.reduce<Record<string, { done: number; total: number }>>((acc, task) => {
+      const group = task.groupName?.trim() || "Ungrouped";
+      if (!acc[group]) acc[group] = { done: 0, total: 0 };
+      acc[group].total += 1;
+      if (task.status === "DONE") acc[group].done += 1;
+      return acc;
+    }, {})
+  );
+  const isCyberControlProject = project.name.trim().toLowerCase() === "cyber control project";
 
   async function patchProject(data: Record<string, unknown>) {
     const res = await fetch(`/api/projects/${project.id}`, {
@@ -96,14 +132,33 @@ export function ProjectDetail({ project }: { project: ProjectDetailData }) {
     }
   }
 
+  const [deleting, setDeleting] = React.useState(false);
+
+  async function handleDeleteProject() {
+    if (!confirm(`Delete "${project.name}"? This removes all its tasks too. This can't be undone.`)) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/projects/${project.id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error();
+      toast.success("Project deleted");
+      router.push("/projects");
+      router.refresh();
+    } catch {
+      toast.error("Failed to delete project");
+      setDeleting(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">{project.name}</h1>
-            {project.clientName && (
-              <p className="text-sm text-muted-foreground">Client: {project.clientName}</p>
+            {project.scopeName && (
+              <p className="text-sm text-muted-foreground">
+                {project.scopeType === "parent" ? "Parent account" : "Client account"}: {project.scopeName}
+              </p>
             )}
           </div>
           <div className="flex items-center gap-2">
@@ -145,13 +200,54 @@ export function ProjectDetail({ project }: { project: ProjectDetailData }) {
                 ))}
               </SelectContent>
             </Select>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleDeleteProject}
+              disabled={deleting}
+              className="text-destructive hover:bg-destructive/10"
+            >
+              <Trash2 className="size-3.5" /> {deleting ? "Deleting..." : "Delete"}
+            </Button>
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Badge variant="secondary">{project.tasks.length} task(s)</Badge>
           <Badge variant="secondary">
-            {project.tasks.filter((t) => t.status === "DONE").length} done
+            {completedTaskCount} done
           </Badge>
+          <Badge variant="secondary">{overallProgressPct}% complete</Badge>
+        </div>
+        <div className="space-y-2 rounded-lg border bg-card p-3">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-medium">Overall project progress</span>
+            <span className="text-muted-foreground tabular-nums">
+              {completedTaskCount}/{project.tasks.length} ({overallProgressPct}%)
+            </span>
+          </div>
+          <div className="h-2 rounded-full bg-muted overflow-hidden">
+            <div className="h-full bg-primary transition-all" style={{ width: `${overallProgressPct}%` }} />
+          </div>
+          {groupedProgress.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1">
+              {groupedProgress.map(([group, stats]) => {
+                const pct = stats.total === 0 ? 0 : Math.round((stats.done / stats.total) * 100);
+                return (
+                  <div key={group} className="rounded-md border p-2 space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium">{group}</span>
+                      <span className="text-muted-foreground tabular-nums">
+                        {stats.done}/{stats.total} ({pct}%)
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                      <div className="h-full bg-sky-500 transition-all" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 
@@ -188,7 +284,7 @@ export function ProjectDetail({ project }: { project: ProjectDetailData }) {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Additional CapEx (£)</label>
+            <label className="text-xs font-medium text-muted-foreground">Additional CapEx (£) - not itemised</label>
             <Input
               type="number"
               min={0}
@@ -200,7 +296,7 @@ export function ProjectDetail({ project }: { project: ProjectDetailData }) {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Monthly cost (£)</label>
+            <label className="text-xs font-medium text-muted-foreground">Monthly cost (£) - not itemised</label>
             <Input
               type="number"
               min={0}
@@ -230,17 +326,17 @@ export function ProjectDetail({ project }: { project: ProjectDetailData }) {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-1 border-t text-sm">
           <div className="pt-3">
-            <p className="text-xs text-muted-foreground">Current (old) CapEx</p>
+            <p className="text-xs text-muted-foreground">Current (old) CapEx <span className="opacity-70">(incl. support)</span></p>
             <p className="font-semibold">{currencyFormatter.format(oldCapEx)}</p>
             <p className="text-[11px] text-muted-foreground">
-              HW {currencyFormatter.format(totals.oldHardware)} · SW {currencyFormatter.format(totals.oldSoftware)}
+              HW {currencyFormatter.format(totals.oldHardware)} · SW {currencyFormatter.format(totals.oldSoftware)} · Supp {currencyFormatter.format(totals.oldSupport)}
             </p>
           </div>
           <div className="pt-3">
-            <p className="text-xs text-muted-foreground">New CapEx (assets + additional)</p>
+            <p className="text-xs text-muted-foreground">New CapEx <span className="opacity-70">(assets + additional, incl. support)</span></p>
             <p className="font-semibold">{currencyFormatter.format(totalCapEx)}</p>
             <p className="text-[11px] text-muted-foreground">
-              HW {currencyFormatter.format(totals.newHardware)} · SW {currencyFormatter.format(totals.newSoftware)}
+              HW {currencyFormatter.format(totals.newHardware)} · SW {currencyFormatter.format(totals.newSoftware)} · Supp {currencyFormatter.format(totals.newSupport)}
             </p>
           </div>
           <div className="pt-3">
@@ -274,13 +370,30 @@ export function ProjectDetail({ project }: { project: ProjectDetailData }) {
         </div>
       </div>
 
-      <Tabs defaultValue="kanban">
-        <TabsList>
-          <TabsTrigger value="kanban">Kanban Board</TabsTrigger>
-          <TabsTrigger value="timeline">Timeline</TabsTrigger>
-        </TabsList>
+      <Tabs defaultValue="pricing">
+        <div className="flex items-center justify-between">
+          <TabsList>
+            <TabsTrigger value="pricing">Pricing</TabsTrigger>
+            <TabsTrigger value="kanban">Kanban Board</TabsTrigger>
+            <TabsTrigger value="timeline">Timeline</TabsTrigger>
+          </TabsList>
+          <AddFlaggedItemDialog projectId={project.id} items={project.addableFlaggedItems ?? []} />
+        </div>
+        {isCyberControlProject && (
+          <div className="pt-4">
+            <CyberMicrosoftLicensingPanel tasks={project.tasks} />
+          </div>
+        )}
+        <TabsContent value="pricing" className="pt-4">
+          <PricingTable
+            key={`pricing:${tasksVersion}`}
+            projectId={project.id}
+            initialTasks={project.tasks}
+            assetOptions={project.assetLineItems ?? []}
+          />
+        </TabsContent>
         <TabsContent value="kanban" className="pt-4">
-          <KanbanBoard projectId={project.id} initialTasks={project.tasks} />
+          <KanbanBoard key={`kanban:${tasksVersion}`} projectId={project.id} initialTasks={project.tasks} />
         </TabsContent>
         <TabsContent value="timeline" className="pt-4">
           <ProjectTimeline

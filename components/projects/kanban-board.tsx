@@ -2,40 +2,74 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { DndContext, type DragEndEvent, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
+import {
+  DndContext,
+  DragOverlay,
+  type DragEndEvent,
+  type DragStartEvent,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
 import { toast } from "sonner";
 import { KanbanColumn } from "@/components/projects/kanban-column";
+import { TaskCard } from "@/components/projects/task-card";
 import { AddTaskDialog } from "@/components/projects/add-task-dialog";
 import { TASK_STATUS_OPTIONS } from "@/lib/enums";
 
 export interface TaskItem {
   id: string;
+  updatedAt?: string;
   title: string;
   description: string | null;
+  groupName: string | null;
+  assignee: string | null;
+  criticality: "STANDARD" | "CRITICAL";
   status: string;
+  startDate: string | null;
   dueDate: string | null;
+  completedAt: string | null;
   notes: string | null;
   sourceCategory: string | null;
+  sourceItemId: string | null;
+  origin: string;
   oldHardwareCost: number | null;
   oldSoftwareCost: number | null;
+  oldSupportCost: number | null;
   oldMonthlyCost: number | null;
+  oldQuantity: number | null;
   newHardwareCost: number | null;
   newSoftwareCost: number | null;
+  newSupportCost: number | null;
   newMonthlyCost: number | null;
+  newQuantity: number | null;
   contractStartDate: string | null;
   contractEndDate: string | null;
 }
 
 export type TaskCostFields = Pick<
   TaskItem,
+  | "title"
+  | "description"
+  | "notes"
+  | "status"
   | "oldHardwareCost"
   | "oldSoftwareCost"
+  | "oldSupportCost"
   | "oldMonthlyCost"
+  | "oldQuantity"
   | "newHardwareCost"
   | "newSoftwareCost"
+  | "newSupportCost"
   | "newMonthlyCost"
+  | "newQuantity"
+  | "startDate"
+  | "dueDate"
   | "contractStartDate"
   | "contractEndDate"
+  | "groupName"
+  | "assignee"
+  | "criticality"
 >;
 
 export function KanbanBoard({
@@ -47,16 +81,17 @@ export function KanbanBoard({
 }) {
   const router = useRouter();
   const [tasks, setTasks] = React.useState(initialTasks);
-  const [prevInitialTasks, setPrevInitialTasks] = React.useState(initialTasks);
-
-  if (initialTasks !== prevInitialTasks) {
-    setPrevInitialTasks(initialTasks);
-    setTasks(initialTasks);
-  }
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const [activeTask, setActiveTask] = React.useState<TaskItem | null>(null);
+
+  function handleDragStart(event: DragStartEvent) {
+    const task = tasks.find((t) => t.id === event.active.id);
+    setActiveTask(task ?? null);
+  }
 
   async function handleDragEnd(event: DragEndEvent) {
+    setActiveTask(null);
     const { active, over } = event;
     if (!over) return;
     const newStatus = String(over.id);
@@ -100,7 +135,15 @@ export function KanbanBoard({
     }
   }
 
-  async function handleAddTask(values: { title: string; description: string; dueDate: string }) {
+  async function handleAddTask(values: {
+    title: string;
+    description: string;
+    startDate: string;
+    dueDate: string;
+    groupName: string;
+    assignee: string;
+    criticality: "STANDARD" | "CRITICAL";
+  }) {
     const res = await fetch("/api/tasks", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -121,7 +164,7 @@ export function KanbanBoard({
       <div className="flex justify-end">
         <AddTaskDialog onCreate={handleAddTask} />
       </div>
-      <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+      <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {TASK_STATUS_OPTIONS.map((col) => (
             <KanbanColumn
@@ -134,6 +177,11 @@ export function KanbanBoard({
             />
           ))}
         </div>
+        <DragOverlay>
+          {activeTask && (
+            <TaskCard task={activeTask} onDelete={() => {}} onUpdateCost={() => {}} overlay />
+          )}
+        </DragOverlay>
       </DndContext>
     </div>
   );

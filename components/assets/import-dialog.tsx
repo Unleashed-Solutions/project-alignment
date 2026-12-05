@@ -11,17 +11,36 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Upload } from "lucide-react";
+import { RefreshCcw, Upload } from "lucide-react";
 import { toast } from "sonner";
 import type { SheetImportSummary } from "@/lib/excel-import";
 import { ASSET_CATEGORIES, type AssetCategorySlug } from "@/lib/asset-config";
 
-export function ImportDialog({ clientId }: { clientId: string }) {
+export function ImportDialog({
+  clientId,
+  siteId,
+  availableSites = [],
+  existingAssetCount = 0,
+}: {
+  clientId: string;
+  siteId?: string | null;
+  availableSites?: { id: string; name: string; assetCount?: number }[];
+  existingAssetCount?: number;
+}) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [file, setFile] = React.useState<File | null>(null);
   const [uploading, setUploading] = React.useState(false);
   const [summary, setSummary] = React.useState<SheetImportSummary[] | null>(null);
+  const [mode, setMode] = React.useState<"initial" | "fresh-audit">("initial");
+  // When in aggregate view (no siteId, but sites exist) let the user pick one
+  const [selectedSiteId, setSelectedSiteId] = React.useState<string>(siteId ?? availableSites[0]?.id ?? "");
+
+  const effectiveSiteId = siteId ?? (availableSites.length > 0 ? selectedSiteId || null : null);
+  const effectiveExistingAssetCount =
+    availableSites.length > 0 && !siteId
+      ? availableSites.find((site) => site.id === selectedSiteId)?.assetCount ?? 0
+      : existingAssetCount;
 
   async function handleUpload() {
     if (!file) return;
@@ -31,14 +50,20 @@ export function ImportDialog({ clientId }: { clientId: string }) {
       const formData = new FormData();
       formData.append("file", file);
       formData.append("clientId", clientId);
+      if (effectiveSiteId) formData.append("siteId", effectiveSiteId);
+      formData.append("mode", mode);
       const res = await fetch("/api/import", { method: "POST", body: formData });
-      if (!res.ok) throw new Error("Import failed");
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Import failed");
       setSummary(data.sheets);
-      toast.success(`Imported ${data.totalImported} row(s)`);
+      toast.success(
+        data.freshAudit
+          ? `Cleared the old scoped projects and imported ${data.totalImported} fresh row(s)`
+          : `Imported ${data.totalImported} row(s)`
+      );
       router.refresh();
-    } catch {
-      toast.error("Failed to import file");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to import file");
     } finally {
       setUploading(false);
     }
@@ -72,6 +97,50 @@ export function ImportDialog({ clientId }: { clientId: string }) {
             (Data Infrastructure, Network &amp; WiFi, Client Compute, Software, Cyber Security,
             or Migration Readiness) based on its column headers.
           </p>
+          <div className="grid gap-2">
+            <button
+              type="button"
+              onClick={() => setMode("initial")}
+              disabled={effectiveExistingAssetCount > 0}
+              className={`rounded-lg border p-3 text-left text-sm transition ${mode === "initial" ? "border-primary bg-primary/5" : "bg-background"} disabled:cursor-not-allowed disabled:opacity-50`}
+            >
+              <span className="font-medium">Initial audit import</span>
+              <span className="block text-xs text-muted-foreground">
+                Use this when the selected client/site has no existing audit rows.
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("fresh-audit")}
+              className={`rounded-lg border p-3 text-left text-sm transition ${mode === "fresh-audit" ? "border-primary bg-primary/5" : "bg-background"}`}
+            >
+              <span className="font-medium">Input a fresh audit document</span>
+              <span className="block text-xs text-muted-foreground">
+                Replaces the old audit rows, clears old scoped projects, then lets you generate a new project set.
+              </span>
+            </button>
+          </div>
+          {effectiveExistingAssetCount > 0 && mode === "initial" && (
+            <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              This client/site already has audit data. Select <strong>Input a fresh audit document</strong> before uploading a replacement Excel file.
+            </p>
+          )}
+          {/* Site picker — shown when no specific site is active but sites exist */}
+          {!siteId && availableSites.length > 0 && (
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-muted-foreground">Import data into site</label>
+              <select
+                className="w-full rounded-md border bg-background px-3 py-1.5 text-sm"
+                value={selectedSiteId}
+                onChange={(e) => setSelectedSiteId(e.target.value)}
+              >
+                <option value="">— select a site —</option>
+                {availableSites.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
+            </div>
+          )}
           <input
             type="file"
             accept=".xlsx,.xls"
@@ -118,8 +187,17 @@ export function ImportDialog({ clientId }: { clientId: string }) {
           <Button variant="outline" onClick={() => setOpen(false)}>
             Close
           </Button>
-          <Button onClick={handleUpload} disabled={!file || uploading}>
-            {uploading ? "Importing..." : "Import"}
+          <Button
+            onClick={handleUpload}
+            disabled={!file || uploading || (effectiveExistingAssetCount > 0 && mode !== "fresh-audit") || (!siteId && availableSites.length > 0 && !selectedSiteId)}
+          >
+            {uploading ? "Importing..." : mode === "fresh-audit" ? (
+              <>
+                <RefreshCcw className="size-4" /> Import fresh audit
+              </>
+            ) : (
+              "Import"
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

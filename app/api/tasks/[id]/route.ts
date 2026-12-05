@@ -10,10 +10,14 @@ function numOrNull(v: unknown): number | null {
 const COST_FIELDS = [
   "oldHardwareCost",
   "oldSoftwareCost",
+  "oldSupportCost",
   "oldMonthlyCost",
+  "oldQuantity",
   "newHardwareCost",
   "newSoftwareCost",
+  "newSupportCost",
   "newMonthlyCost",
+  "newQuantity",
 ] as const;
 
 export async function PATCH(
@@ -22,6 +26,18 @@ export async function PATCH(
 ) {
   const { id } = await params;
   const body = await request.json();
+  const existing = await prisma.projectTask.findUnique({
+    where: { id },
+    select: { status: true },
+  });
+  if (!existing) return NextResponse.json({ error: "Task not found" }, { status: 404 });
+  const nextStatus = body.status !== undefined ? body.status : existing.status;
+  const completedAtPatch =
+    body.status !== undefined
+      ? nextStatus === "DONE"
+        ? { completedAt: new Date() }
+        : { completedAt: null }
+      : {};
   const costData = Object.fromEntries(
     COST_FIELDS.filter((f) => body[f] !== undefined).map((f) => [f, numOrNull(body[f])])
   );
@@ -30,6 +46,11 @@ export async function PATCH(
     data: {
       ...(body.title !== undefined ? { title: body.title } : {}),
       ...(body.description !== undefined ? { description: body.description || null } : {}),
+      ...(body.groupName !== undefined ? { groupName: body.groupName || null } : {}),
+      ...(body.assignee !== undefined ? { assignee: body.assignee || null } : {}),
+      ...(body.criticality !== undefined
+        ? { criticality: body.criticality === "CRITICAL" ? "CRITICAL" : "STANDARD" }
+        : {}),
       ...(body.status !== undefined ? { status: body.status } : {}),
       ...(body.startDate !== undefined
         ? { startDate: body.startDate ? new Date(body.startDate) : null }
@@ -37,6 +58,7 @@ export async function PATCH(
       ...(body.dueDate !== undefined
         ? { dueDate: body.dueDate ? new Date(body.dueDate) : null }
         : {}),
+      ...completedAtPatch,
       ...(body.notes !== undefined ? { notes: body.notes || null } : {}),
       ...(body.order !== undefined ? { order: body.order } : {}),
       ...(body.contractStartDate !== undefined

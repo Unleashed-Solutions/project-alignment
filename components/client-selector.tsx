@@ -2,13 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 
 interface ClientOption {
   id: string;
@@ -42,21 +36,16 @@ export function ClientSelector({
   }
 
   return (
-    <Select
-      value={currentClientId ?? undefined}
-      onValueChange={handleChange}
+    <SearchableSelect
+      options={clients.map((client) => ({ value: client.id, label: client.name }))}
+      value={currentClientId ?? null}
+      onChange={handleChange}
       disabled={pending}
-    >
-      <SelectTrigger className="w-[220px] border-white/25 bg-white/10 text-white hover:bg-white/15 [&_svg]:text-white/70" size="sm">
-        <SelectValue placeholder="Select a client/site" />
-      </SelectTrigger>
-      <SelectContent>
-        {clients.map((c) => (
-          <SelectItem key={c.id} value={c.id}>
-            {c.name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+      placeholder="Select a client"
+      searchPlaceholder="Search clients..."
+      emptyLabel="No matching clients."
+      className="w-[240px] border-border/70 bg-background/80 text-foreground shadow-sm hover:bg-accent/60"
+      size="sm"
+    />
   );
 }

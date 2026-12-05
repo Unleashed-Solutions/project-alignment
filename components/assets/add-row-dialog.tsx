@@ -70,6 +70,7 @@ export function AddRowDialog({
               </Label>
               {field.type === "select" ? (
                 <Select
+                  items={Object.fromEntries((field.options ?? []).map((o) => [o.value, o.label]))}
                   value={(values[field.key] as string) ?? undefined}
                   onValueChange={(v) => setField(field.key, v)}
                 >

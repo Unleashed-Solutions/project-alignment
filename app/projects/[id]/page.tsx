@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { ProjectDetail } from "@/components/projects/project-detail";
+import { getFlaggedItemsWithAllocation, getAllAssetItems } from "@/lib/flagged-items";
+import { getFlaggedQuestionnaireItems } from "@/lib/cyber-flagged";
+import { ASSET_CATEGORIES } from "@/lib/asset-config";
+import { enrichProjectTaskSourceIdentity } from "@/lib/project-task-source-identity";
 
 export default async function ProjectPage({
   params,
@@ -10,10 +14,93 @@ export default async function ProjectPage({
   const { id } = await params;
   const project = await prisma.project.findUnique({
     where: { id },
-    include: { tasks: { orderBy: { order: "asc" } }, client: true },
+    include: { tasks: { orderBy: { order: "asc" } }, client: true, parentAccount: true },
   });
 
   if (!project) notFound();
+
+  const alreadyAttachedIds = new Set(
+    project.tasks.map((t) => t.sourceItemId).filter((v): v is string => !!v)
+  );
+  const [flaggedItems, flaggedQuestionnaireItems, allAssetItems] = project.clientId
+    ? await Promise.all([
+        getFlaggedItemsWithAllocation(project.clientId, project.siteId ?? null),
+        getFlaggedQuestionnaireItems(project.clientId, project.siteId ?? project.clientId),
+        getAllAssetItems(project.clientId, project.siteId ?? null),
+      ])
+    : [[], [], []];
+  const addableFlaggedItems = flaggedItems
+    .filter((item) => !alreadyAttachedIds.has(item.id))
+    .map((item) => ({
+      id: item.id,
+      category: item.category,
+      categoryLabel: item.categoryLabel,
+      sourceCategory: ASSET_CATEGORIES[item.category].assessCategory,
+      origin: "AUDIT" as const,
+      title: item.title,
+      subtitle: item.subtitle,
+      riskRating: item.riskRating,
+      otherProjectName: item.project && item.project.projectId !== project.id ? item.project.projectName : null,
+    }));
+  const addableQuestionnaireItems = flaggedQuestionnaireItems
+    .filter((item) => !alreadyAttachedIds.has(item.id))
+    .map((item) => ({
+      id: item.id,
+      category: item.category,
+      categoryLabel: item.categoryLabel,
+      sourceCategory: "",
+      origin: "CYBER_QUESTIONNAIRE" as const,
+      title: item.title,
+      subtitle: `${item.sectionLabel} · Level ${item.level} · ${item.riskRating ?? ""}`.trim(),
+      riskRating: item.riskRating,
+      otherProjectName: null,
+    }));
+  const assetLineItems = allAssetItems
+    .filter((item) => !alreadyAttachedIds.has(item.id))
+    .map((item) => ({
+      id: item.id,
+      category: item.category,
+      categoryLabel: item.categoryLabel,
+      sourceCategory: ASSET_CATEGORIES[item.category].assessCategory,
+      title: item.title,
+      subtitle: item.subtitle,
+      currentHardwareCost: item.currentHardwareCost,
+      currentSoftwareCost: item.currentSoftwareCost,
+      currentMonthlyCost: item.currentMonthlyCost,
+    }));
+  const projectTasks = await Promise.all(
+    project.tasks.map((t) =>
+      enrichProjectTaskSourceIdentity({
+        id: t.id,
+        updatedAt: t.updatedAt.toISOString(),
+        title: t.title,
+        description: t.description,
+        groupName: t.groupName,
+        assignee: t.assignee,
+        criticality: t.criticality,
+        status: t.status,
+        startDate: t.startDate ? t.startDate.toISOString() : null,
+        dueDate: t.dueDate ? t.dueDate.toISOString() : null,
+        completedAt: t.completedAt ? t.completedAt.toISOString() : null,
+        notes: t.notes,
+        sourceCategory: t.sourceCategory,
+        sourceItemId: t.sourceItemId,
+        origin: t.origin,
+        oldHardwareCost: t.oldHardwareCost,
+        oldSoftwareCost: t.oldSoftwareCost,
+        oldSupportCost: t.oldSupportCost,
+        oldMonthlyCost: t.oldMonthlyCost,
+        oldQuantity: t.oldQuantity,
+        newHardwareCost: t.newHardwareCost,
+        newSoftwareCost: t.newSoftwareCost,
+        newSupportCost: t.newSupportCost,
+        newMonthlyCost: t.newMonthlyCost,
+        newQuantity: t.newQuantity,
+        contractStartDate: t.contractStartDate ? t.contractStartDate.toISOString() : null,
+        contractEndDate: t.contractEndDate ? t.contractEndDate.toISOString() : null,
+      })
+    )
+  );
 
   return (
     <ProjectDetail
@@ -28,24 +115,11 @@ export default async function ProjectPage({
         capExCost: project.capExCost,
         monthlyCost: project.monthlyCost,
         contractLengthMonths: project.contractLengthMonths,
-        clientName: project.client?.name ?? null,
-        tasks: project.tasks.map((t) => ({
-          id: t.id,
-          title: t.title,
-          description: t.description,
-          status: t.status,
-          dueDate: t.dueDate ? t.dueDate.toISOString() : null,
-          notes: t.notes,
-          sourceCategory: t.sourceCategory,
-          oldHardwareCost: t.oldHardwareCost,
-          oldSoftwareCost: t.oldSoftwareCost,
-          oldMonthlyCost: t.oldMonthlyCost,
-          newHardwareCost: t.newHardwareCost,
-          newSoftwareCost: t.newSoftwareCost,
-          newMonthlyCost: t.newMonthlyCost,
-          contractStartDate: t.contractStartDate ? t.contractStartDate.toISOString() : null,
-          contractEndDate: t.contractEndDate ? t.contractEndDate.toISOString() : null,
-        })),
+        scopeName: project.parentAccount?.name ?? project.client?.name ?? null,
+        scopeType: project.parentAccountId ? "parent" : "client",
+        tasks: projectTasks,
+        addableFlaggedItems: [...addableFlaggedItems, ...addableQuestionnaireItems],
+        assetLineItems,
       }}
     />
   );

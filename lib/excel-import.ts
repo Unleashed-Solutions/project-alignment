@@ -1,8 +1,19 @@
 import * as XLSX from "xlsx";
-import { ASSET_CATEGORIES, type AssetCategorySlug } from "@/lib/asset-config";
-import { createAsset } from "@/lib/asset-db";
-import { NETWORK_ASSET_TYPE_OPTIONS } from "@/lib/enums";
+import { ASSET_CATEGORIES, ASSET_CATEGORY_SLUGS, type AssetCategorySlug } from "@/lib/asset-config";
+import { buildDataForCategory, deleteAssetsForScope, getDelegate } from "@/lib/asset-db";
+import {
+  assessClientComputeAsset,
+  assessCyberControl,
+  assessDataInfraAsset,
+  assessMigrationItem,
+  assessNetworkAsset,
+  recomputeAllAssessments,
+  assessSoftwareAsset,
+} from "@/lib/assessment";
+import { NETWORK_ASSET_TYPE_OPTIONS, STATUS_OPTIONS } from "@/lib/enums";
 import { normalizeSelectValue, networkAssetTypeFromSectionTitle } from "@/lib/enum-normalize";
+import { prisma } from "@/lib/prisma";
+import { parseFlexibleDate } from "@/lib/parse-date";
 
 export interface SheetImportSummary {
   sheetName: string;
@@ -17,6 +28,8 @@ export interface SheetImportSummary {
 export interface ImportSummary {
   sheets: SheetImportSummary[];
   totalImported: number;
+  totalReplaced: number;
+  replacedCategories: AssetCategorySlug[];
 }
 
 function normalize(header: string): string {
@@ -25,6 +38,134 @@ function normalize(header: string): string {
 
 function isBlank(v: unknown): boolean {
   return v === null || v === undefined || String(v).trim() === "";
+}
+
+function isHeaderSpacer(v: unknown): boolean {
+  if (isBlank(v)) return true;
+  const value = String(v).trim().toLowerCase();
+  return /^unnamed:?\s*\d*$/.test(value);
+}
+
+function isPartialValue(v: unknown): boolean {
+  const value = String(v ?? "").trim().toLowerCase();
+  return value === "partial" || value.startsWith("partial ") || value.includes("being implemented");
+}
+
+function isPositiveValue(v: unknown): boolean {
+  const value = String(v ?? "").trim().toLowerCase();
+  return value === "yes" || value === "y" || value === "true" || value === "1" || value.startsWith("yes ");
+}
+
+function isNegativeValue(v: unknown): boolean {
+  const value = String(v ?? "").trim().toLowerCase();
+  return value === "no" || value === "n" || value === "false" || value === "0" || value === "none" || value === "n/a" || value.startsWith("no ");
+}
+
+function hasConcreteCyberSupplier(v: unknown): boolean {
+  const value = String(v ?? "").trim();
+  return value !== "" && !isPositiveValue(value) && !isNegativeValue(value) && !isPartialValue(value);
+}
+
+function asText(v: unknown): string {
+  return String(v ?? "").trim();
+}
+
+function asNullableText(v: unknown): string | null {
+  const value = asText(v);
+  return value ? value : null;
+}
+
+function deriveCyberInstalled(input: Record<string, unknown>): boolean | null | undefined {
+  const status = normalizeSelectValue(input.status, STATUS_OPTIONS);
+  const evidenceFields = [
+    input.solutionSupplier,
+    input.coverage,
+    input.evidenceNotes,
+    input.actionsRequired,
+  ];
+
+  if (isNegativeValue(input.solutionSupplier) || isNegativeValue(input.coverage)) return false;
+  if (evidenceFields.some(isPartialValue) || status === "IN_PROGRESS") return null;
+  if (status === "COMPLETE") return true;
+  if (hasConcreteCyberSupplier(input.solutionSupplier)) return true;
+  if (status === "BLOCKED" || status === "NOT_STARTED") return false;
+  if (evidenceFields.some(isPositiveValue)) return true;
+  return undefined;
+}
+
+function asInteger(v: unknown): number | null {
+  if (v === null || v === undefined || v === "") return null;
+  const n = typeof v === "number" ? v : Number(String(v).replace(/,/g, "").trim());
+  return Number.isFinite(n) ? Math.round(n) : null;
+}
+
+function findHighLevelSheetName(workbook: XLSX.WorkBook): string | null {
+  return workbook.SheetNames.find((name) => /high\s*level/i.test(name)) ?? null;
+}
+
+async function importHighLevelInfo(workbook: XLSX.WorkBook, clientId: string, siteId?: string | null) {
+  const sheetName = findHighLevelSheetName(workbook);
+  if (!sheetName) return;
+
+  const worksheet = workbook.Sheets[sheetName];
+  const rows: unknown[][] = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: null, raw: true });
+  const findValue = (label: string): unknown => {
+    const row = rows.find((r) => asText(r[0]).toLowerCase() === label.toLowerCase());
+    return row?.[1] ?? null;
+  };
+  const contactRow = rows.find((r) => asText(r[3]).toLowerCase().includes("headteacher") || asText(r[3]).toLowerCase().includes("principal"));
+
+  const address = [
+    asNullableText(findValue("Site Address Line 1")),
+    asNullableText(findValue("Site Address Line 2")),
+    asNullableText(findValue("Town / City")),
+    asNullableText(findValue("County")),
+    asNullableText(findValue("Postcode")),
+  ].filter(Boolean).join(", ") || null;
+
+  const profile = {
+    contact: asNullableText(contactRow?.[4]) ?? asNullableText(findValue("Main Contact")),
+    contactEmail: asNullableText(contactRow?.[5]) ?? asNullableText(findValue("Contact Email")),
+    contactPhone: asNullableText(contactRow?.[6]) ?? asNullableText(findValue("Contact Phone")),
+    address,
+    auditDate: parseFlexibleDate(findValue("Audit Date")),
+    auditor: asNullableText(findValue("Auditor")),
+    staffCount: asInteger(findValue("Number of Staff")),
+    studentCount: asInteger(findValue("Number of Students")),
+    deviceCount: asInteger(findValue("Number of Devices")),
+  };
+
+  if (siteId) {
+    await prisma.site.update({
+      where: { id: siteId },
+      data: {
+        ...(profile.contact !== null ? { contact: profile.contact } : {}),
+        ...(profile.contactEmail !== null ? { contactEmail: profile.contactEmail } : {}),
+        ...(profile.contactPhone !== null ? { contactPhone: profile.contactPhone } : {}),
+        ...(profile.address !== null ? { address: profile.address } : {}),
+        ...(profile.auditDate !== null ? { auditDate: profile.auditDate } : {}),
+        ...(profile.auditor !== null ? { auditor: profile.auditor } : {}),
+        ...(profile.staffCount !== null ? { staffCount: profile.staffCount } : {}),
+        ...(profile.studentCount !== null ? { studentCount: profile.studentCount } : {}),
+        ...(profile.deviceCount !== null ? { deviceCount: profile.deviceCount } : {}),
+      },
+    });
+  } else {
+    await prisma.client.update({
+      where: { id: clientId },
+      data: {
+        ...(profile.contact !== null ? { contact: profile.contact } : {}),
+        ...(profile.contactEmail !== null ? { contactEmail: profile.contactEmail } : {}),
+        ...(profile.contactPhone !== null ? { contactPhone: profile.contactPhone } : {}),
+        ...(profile.address !== null ? { address: profile.address } : {}),
+        ...(profile.auditDate !== null ? { auditDate: profile.auditDate } : {}),
+        ...(profile.auditor !== null ? { auditor: profile.auditor } : {}),
+        ...(profile.staffCount !== null ? { staffCount: profile.staffCount } : {}),
+        ...(profile.studentCount !== null ? { studentCount: profile.studentCount } : {}),
+        ...(profile.deviceCount !== null ? { deviceCount: profile.deviceCount, userCount: profile.deviceCount } : {}),
+      },
+    });
+  }
 }
 
 /**
@@ -145,6 +286,16 @@ function buildHeaderFieldMap(headers: string[], slug: AssetCategorySlug): Record
   return map;
 }
 
+function applyDataInfraSectionHeaderOverrides(headers: string[], headerFieldMap: Record<string, string>, sectionTitle: string | null): void {
+  if (!sectionTitle || !/san\s+storage/i.test(sectionTitle)) return;
+  const hasWarrantyExpiry = headers.some((header) => normalize(header) === "warranty expiry");
+  if (!hasWarrantyExpiry || Object.values(headerFieldMap).includes("warrantyStatus")) return;
+  const fallbackWarrantyStatusHeader = headers.find((header) => normalize(header) === "column1");
+  if (fallbackWarrantyStatusHeader) {
+    headerFieldMap[fallbackWarrantyStatusHeader] = "warrantyStatus";
+  }
+}
+
 interface HeaderSegment {
   startCol: number;
   /** header text per column, index-aligned starting at startCol */
@@ -165,7 +316,7 @@ function splitHeaderSegments(row: unknown[]): HeaderSegment[] {
 
   for (let col = 0; col < row.length; col++) {
     const cell = row[col];
-    if (isBlank(cell)) {
+    if (isHeaderSpacer(cell)) {
       if (current.length > 0) {
         segments.push({ startCol: currentStart, headers: current });
         current = [];
@@ -197,6 +348,114 @@ function rowIsBlank(row: unknown[]): boolean {
   return row.every(isBlank);
 }
 
+function clientComputeInTableSeparator(
+  candidates: AssetCategorySlug[],
+  activeSections: Section[],
+  rowSegments: HeaderSegment[]
+): "managed" | "unmanaged" | null {
+  if (!candidates.includes("client-compute") || activeSections.length === 0 || rowSegments.length !== 1) return null;
+  const [segment] = rowSegments;
+  const label = normalize(segment.headers[0] ?? "");
+  if (segment.startCol !== 0 || segment.headers.length !== 1) return null;
+  if (/^managed(?: devices)?$/.test(label)) return "managed";
+  if (/^unmanaged(?: devices)?$/.test(label)) return "unmanaged";
+  return null;
+}
+
+function isTemplateOnlyDataInfraRow(input: Record<string, unknown>): boolean {
+  const identityFields = [
+    input.assetId,
+    input.serverName,
+    input.physicalVirtual,
+    input.manufacturer,
+    input.model,
+    input.serialNumber,
+    input.osHypervisor,
+    input.roleWorkload,
+    input.capacityTb,
+    input.usedTb,
+    input.location,
+    input.warrantyStatus,
+    input.warrantyExpiry,
+  ];
+  const hasIdentity = identityFields.some((value) => !isBlank(value));
+  const hasLifecycleOnly = [input.endOfSupport, input.endOfServiceLife].some((value) => !isBlank(value));
+  return !hasIdentity && hasLifecycleOnly;
+}
+
+function dateOrNull(value: unknown): Date | null {
+  return value instanceof Date ? value : null;
+}
+
+function stringOrNull(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+function booleanOrNull(value: unknown): boolean | null {
+  return typeof value === "boolean" ? value : null;
+}
+
+function applyAssessmentData(
+  category: AssetCategorySlug,
+  row: Record<string, unknown>
+): Record<string, unknown> {
+  const assessment =
+    category === "data-infra"
+      ? assessDataInfraAsset({
+          serverName: String(row.serverName ?? ""),
+          physicalVirtual: row.physicalVirtual === "VIRTUAL" ? "VIRTUAL" : "PHYSICAL",
+          manufacturer: stringOrNull(row.manufacturer),
+          model: stringOrNull(row.model),
+          roleWorkload: stringOrNull(row.roleWorkload),
+          sourceSection: stringOrNull(row.sourceSection),
+          warrantyStatus: row.warrantyStatus === "EXPIRED" || row.warrantyStatus === "VENDOR_SUPPORT" || row.warrantyStatus === "END_OF_SUPPORT" || row.warrantyStatus === "END_OF_SERVICE_LIFE" || row.warrantyStatus === "IN_WARRANTY" ? row.warrantyStatus : "UNKNOWN",
+          warrantyExpiry: dateOrNull(row.warrantyExpiry),
+          endOfSupport: dateOrNull(row.endOfSupport),
+          endOfServiceLife: dateOrNull(row.endOfServiceLife),
+          osHypervisor: stringOrNull(row.osHypervisor),
+        })
+      : category === "network"
+        ? assessNetworkAsset({
+            name: String(row.name ?? ""),
+            manufacturer: stringOrNull(row.manufacturer),
+            model: stringOrNull(row.model),
+            warrantyStatus: row.warrantyStatus === "EXPIRED" || row.warrantyStatus === "VENDOR_SUPPORT" || row.warrantyStatus === "END_OF_SUPPORT" || row.warrantyStatus === "END_OF_SERVICE_LIFE" || row.warrantyStatus === "IN_WARRANTY" ? row.warrantyStatus : "UNKNOWN",
+            warrantyExpiry: dateOrNull(row.warrantyExpiry),
+            endOfSupport: dateOrNull(row.endOfSupport),
+            endOfServiceLife: dateOrNull(row.endOfServiceLife),
+            assetType: row.assetType === "CORE_SWITCH" || row.assetType === "EDGE_SWITCH" || row.assetType === "FIREWALL" || row.assetType === "WIFI_AP" ? row.assetType : "EDGE_SWITCH",
+            wifiStandard: stringOrNull(row.wifiStandard),
+          })
+        : category === "client-compute"
+          ? assessClientComputeAsset({
+              operatingSystem: stringOrNull(row.operatingSystem),
+            })
+          : category === "software"
+            ? assessSoftwareAsset()
+            : category === "cyber"
+              ? assessCyberControl({
+                  installed: booleanOrNull(row.installed),
+                  status: row.status === "COMPLETE" || row.status === "IN_PROGRESS" || row.status === "NOT_STARTED" || row.status === "BLOCKED" || row.status === "NA"
+                    ? row.status
+                    : "NA",
+                })
+              : assessMigrationItem({
+                  status: row.status === "READY" || row.status === "ISSUE_FOUND" || row.status === "IN_PROGRESS" || row.status === "REMEDIATION_REQUIRED" || row.status === "NA"
+                    ? row.status
+                    : "NOT_CHECKED",
+                  riskRating: row.riskRating === "LOW" || row.riskRating === "MEDIUM" || row.riskRating === "HIGH" || row.riskRating === "CRITICAL" ? row.riskRating : "NA",
+                  targetDate: dateOrNull(row.targetDate),
+                  completedDate: dateOrNull(row.completedDate),
+                });
+
+  return {
+    ...row,
+    flagged: assessment.flagged,
+    flagReasons: assessment.reasons.join("; ") || null,
+    warnReasons: assessment.warnings.join("; ") || null,
+  };
+}
+
 /** Attempts to find recognized header segments within a row. */
 function detectHeaderSegments(
   sheetName: string,
@@ -224,6 +483,9 @@ function detectHeaderSegments(
     );
     const sectionTitle =
       overlapping?.headers[0] ?? (titleSegments.length === 1 ? titleSegments[0].headers[0] : null);
+    if (category === "data-infra") {
+      applyDataInfraSectionHeaderOverrides(segment.headers, headerFieldMap, sectionTitle);
+    }
     sections.push({
       sheetName,
       sectionTitle: sectionTitle ?? null,
@@ -263,6 +525,21 @@ function parseSheetSections(sheetName: string, grid: unknown[][]): Section[] {
     // row (e.g. "Microsoft 365 Migration Readiness" at column 0 and "Google
     // Workspace Migration Readiness" at column 13).
     const rowSegments = splitHeaderSegments(row);
+    const clientComputeSeparator = clientComputeInTableSeparator(candidates, activeSections, rowSegments);
+    if (clientComputeSeparator === "managed") {
+      continue;
+    }
+    if (clientComputeSeparator === "unmanaged") {
+      activeSections = [];
+      continue;
+    }
+    if (candidates.includes("client-compute") && activeSections.length > 0) {
+      for (const section of activeSections) {
+        const slice = row.slice(section.startCol, section.startCol + section.headers.length);
+        if (!rowIsBlank(slice)) section.rows.push(slice);
+      }
+      continue;
+    }
     if (rowSegments.length > 0 && rowSegments.every((s) => s.headers.length === 1)) {
       titleSegments = rowSegments;
       activeSections = [];
@@ -281,27 +558,80 @@ function parseSheetSections(sheetName: string, grid: unknown[][]): Section[] {
   return allSections;
 }
 
-async function importSection(section: Section, clientId: string): Promise<SheetImportSummary> {
+async function importSection(section: Section, clientId: string, siteId?: string | null): Promise<SheetImportSummary> {
   const config = ASSET_CATEGORIES[section.category];
-  let rowsImported = 0;
   let rowsSkipped = 0;
   const errors: string[] = [];
+  const preparedRows: Record<string, unknown>[] = [];
 
   for (const rowSlice of section.rows) {
-    const titleIdx = section.titleFieldHeader ? section.headers.indexOf(section.titleFieldHeader) : -1;
-    if (titleIdx >= 0 && isBlank(rowSlice[titleIdx])) {
-      rowsSkipped += 1;
-      continue;
-    }
-
     const input: Record<string, unknown> = {};
     section.headers.forEach((header, i) => {
       const fieldKey = section.headerFieldMap[header];
       if (fieldKey) input[fieldKey] = rowSlice[i];
     });
 
+    if (Object.values(input).every(isBlank)) {
+      rowsSkipped += 1;
+      continue;
+    }
+
+    if (section.category === "data-infra" && isTemplateOnlyDataInfraRow(input)) {
+      rowsSkipped += 1;
+      continue;
+    }
+
+    if (section.category === "cyber") {
+      const implementedHeader = Object.entries(section.headerFieldMap).find(([, field]) => field === "installed")?.[0];
+      const rawImplemented =
+        implementedHeader !== undefined ? rowSlice[section.headers.indexOf(implementedHeader)] : input.installed;
+      if (isPartialValue(rawImplemented) && isBlank(input.status)) {
+        input.status = "IN_PROGRESS";
+      }
+      if ((implementedHeader === undefined || isBlank(input.installed)) && isBlank(input.status)) {
+        const partialEvidence = [
+          input.solutionSupplier,
+          input.coverage,
+          input.mfaEnabled,
+          input.adminOwner,
+          input.evidenceNotes,
+          input.actionsRequired,
+        ].some(isPartialValue);
+        if (partialEvidence) input.status = "IN_PROGRESS";
+      }
+      if (implementedHeader === undefined || isBlank(input.installed)) {
+        const derivedInstalled = deriveCyberInstalled(input);
+        if (derivedInstalled !== undefined) input.installed = derivedInstalled;
+      }
+    }
+
     if (isBlank(input[config.titleField])) {
-      input[config.titleField] = `Imported item ${rowsImported + rowsSkipped + 1}`;
+      if (section.category === "client-compute") {
+        rowsSkipped += 1;
+        continue;
+      } else if (section.category === "data-infra") {
+        input.serverName =
+          asNullableText(input.roleWorkload) ??
+          asNullableText(input.model) ??
+          asNullableText(input.serialNumber) ??
+          section.sectionTitle ??
+          `Imported item ${preparedRows.length + rowsSkipped + 1}`;
+      } else if (section.category === "network") {
+        input.name =
+          asNullableText(input.model) ??
+          asNullableText(input.serialNumber) ??
+          section.sectionTitle ??
+          `Imported item ${preparedRows.length + rowsSkipped + 1}`;
+      } else {
+        input[config.titleField] = `Imported item ${preparedRows.length + rowsSkipped + 1}`;
+      }
+    }
+
+    if (section.category === "data-infra" && section.sectionTitle && isBlank(input.roleWorkload)) {
+      input.roleWorkload = section.sectionTitle;
+    }
+    if (section.category === "data-infra" && section.sectionTitle) {
+      input.sourceSection = section.sectionTitle;
     }
 
     // Network sub-type (Core/Edge/Firewall/Wi-Fi AP) is more reliably inferred
@@ -317,12 +647,26 @@ async function importSection(section: Section, clientId: string): Promise<SheetI
       }
     }
 
+    preparedRows.push({ ...buildDataForCategory(section.category, input), clientId, ...(siteId ? { siteId } : {}) });
+  }
+
+  let rowsImported = 0;
+  const delegate = getDelegate(section.category);
+  const rowsWithAssessments = preparedRows.map((row) => applyAssessmentData(section.category, row));
+  if (preparedRows.length > 0) {
     try {
-      await createAsset(section.category, clientId, input);
-      rowsImported += 1;
+      const result = await delegate.createMany({ data: rowsWithAssessments });
+      rowsImported = result.count;
     } catch (err) {
-      rowsSkipped += 1;
-      errors.push(err instanceof Error ? err.message : "Unknown error importing row");
+      for (const row of rowsWithAssessments) {
+        try {
+          await delegate.create({ data: row });
+          rowsImported += 1;
+        } catch (rowErr) {
+          rowsSkipped += 1;
+          errors.push(rowErr instanceof Error ? rowErr.message : err instanceof Error ? err.message : "Unknown error importing row");
+        }
+      }
     }
   }
 
@@ -336,10 +680,31 @@ async function importSection(section: Section, clientId: string): Promise<SheetI
   };
 }
 
-export async function importWorkbook(buffer: ArrayBuffer, clientId: string): Promise<ImportSummary> {
+export async function countAuditRowsForScope(clientId: string, siteId?: string | null): Promise<number> {
+  const where = siteId ? { clientId, siteId } : { clientId, siteId: null };
+  const counts = await Promise.all([
+    prisma.dataInfraAsset.count({ where }),
+    prisma.networkAsset.count({ where }),
+    prisma.clientComputeAsset.count({ where }),
+    prisma.softwareAsset.count({ where }),
+    prisma.cyberControl.count({ where }),
+    prisma.migrationReadinessItem.count({ where }),
+  ]);
+  return counts.reduce((sum, count) => sum + count, 0);
+}
+
+export async function importWorkbook(
+  buffer: ArrayBuffer,
+  clientId: string,
+  siteId?: string | null,
+  options: { replaceAllCategories?: boolean; categories?: AssetCategorySlug[] } = {}
+): Promise<ImportSummary> {
   const workbook = XLSX.read(buffer, { type: "array", cellDates: true });
+  await importHighLevelInfo(workbook, clientId, siteId);
   const summaries: SheetImportSummary[] = [];
   let totalImported = 0;
+  let totalReplaced = 0;
+  const parsedSections: Section[] = [];
 
   for (const sheetName of workbook.SheetNames) {
     const worksheet = workbook.Sheets[sheetName];
@@ -375,12 +740,31 @@ export async function importWorkbook(buffer: ArrayBuffer, clientId: string): Pro
       continue;
     }
 
-    for (const section of sections) {
-      const summary = await importSection(section, clientId);
-      totalImported += summary.rowsImported;
-      summaries.push(summary);
-    }
+    parsedSections.push(...sections);
   }
 
-  return { sheets: summaries, totalImported };
+  const allowedCategories = options.categories ? new Set(options.categories) : null;
+  const importableSections = allowedCategories
+    ? parsedSections.filter((section) => allowedCategories.has(section.category))
+    : parsedSections;
+
+  const replacedCategories = options.replaceAllCategories
+    ? options.categories ?? [...ASSET_CATEGORY_SLUGS]
+    : Array.from(new Set(importableSections.map((section) => section.category)));
+  for (const category of replacedCategories) {
+    const result = await deleteAssetsForScope(category, clientId, siteId);
+    totalReplaced += result.count;
+  }
+
+  for (const section of importableSections) {
+    const summary = await importSection(section, clientId, siteId);
+    totalImported += summary.rowsImported;
+    summaries.push(summary);
+  }
+
+  if (importableSections.some((section) => section.category === "network")) {
+    await recomputeAllAssessments(clientId, siteId);
+  }
+
+  return { sheets: summaries, totalImported, totalReplaced, replacedCategories };
 }

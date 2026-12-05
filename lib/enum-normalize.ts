@@ -1,6 +1,7 @@
 import {
   WARRANTY_STATUS_OPTIONS,
   STATUS_OPTIONS,
+  SUPPORT_STATUS_OPTIONS,
   RISK_RATING_OPTIONS,
   MIGRATION_STATUS_OPTIONS,
   PHYSICAL_VIRTUAL_OPTIONS,
@@ -8,6 +9,7 @@ import {
   NETWORK_ASSET_TYPE_OPTIONS,
   CRITICALITY_OPTIONS,
 } from "@/lib/enums";
+import { normalizeMigrationStatusValue } from "@/lib/migration-status";
 
 type Option = { value: string; label: string };
 
@@ -37,8 +39,9 @@ export function normalizeSelectValue(rawValue: unknown, options: readonly Option
   const s = raw.toLowerCase();
 
   if (options === WARRANTY_STATUS_OPTIONS) {
-    if (s.includes("expired")) return "EXPIRED";
+    if (s.includes("expired") || s.includes("out of warranty") || s.includes("out-of-warranty")) return "EXPIRED";
     if (s === "active" || s.includes("in warranty")) return "IN_WARRANTY";
+    if (s === "limited" || s.includes("limited warranty") || s.includes("lifetime")) return "VENDOR_SUPPORT";
     if (s.includes("end of service")) return "END_OF_SERVICE_LIFE";
     if (s.includes("end of support")) return "END_OF_SUPPORT";
     if (s.includes("vendor")) return "VENDOR_SUPPORT";
@@ -52,16 +55,16 @@ export function normalizeSelectValue(rawValue: unknown, options: readonly Option
     if (s.includes("active") || s.includes("ongoing")) return "IN_PROGRESS";
     return "NA";
   }
+  if (options === SUPPORT_STATUS_OPTIONS) {
+    if (s.includes("expired") || s.includes("blocked")) return "BLOCKED";
+    if (s.includes("active") || s.includes("ongoing") || s.includes("in progress")) return "IN_PROGRESS";
+    return "NA";
+  }
   if (options === RISK_RATING_OPTIONS) {
     return "NA";
   }
   if (options === MIGRATION_STATUS_OPTIONS) {
-    if (s.includes("remediation")) return "REMEDIATION_REQUIRED";
-    if (s.includes("issue")) return "ISSUE_FOUND";
-    if (s.includes("in progress")) return "IN_PROGRESS";
-    if (s.includes("ready")) return "READY";
-    if (s.includes("not checked")) return "NOT_CHECKED";
-    return "NA";
+    return normalizeMigrationStatusValue(raw);
   }
   if (options === PHYSICAL_VIRTUAL_OPTIONS) {
     if (s.startsWith("phys")) return "PHYSICAL";
