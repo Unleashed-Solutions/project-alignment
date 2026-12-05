@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/select";
 import type { TaskItem, TaskCostFields } from "@/components/projects/kanban-board";
 import { TASK_STATUS_OPTIONS } from "@/lib/enums";
+import { workflowHours } from "@/lib/workflow-input";
 
 type NumericCostKey =
   | "oldHardwareCost"
@@ -118,10 +119,12 @@ export function TaskCard({
     groupName: task.groupName ?? "",
     assignee: task.assignee ?? "",
     criticality: task.criticality,
+    plannedHours: toStr(task.plannedHours ?? null),
     status: task.status,
     startDate: toDateInputStr(task.startDate),
     dueDate: toDateInputStr(task.dueDate),
   });
+  const [editError, setEditError] = React.useState("");
 
   function parseCost(value: string) {
     if (value.trim() === "") return null;
@@ -142,12 +145,17 @@ export function TaskCard({
     : undefined;
 
   function saveTaskEdit() {
+    let plannedHours: number | null;
+    try { plannedHours = workflowHours(editValues.plannedHours === "" ? null : Number(editValues.plannedHours)); }
+    catch (error) { setEditError(error instanceof Error ? error.message : "Invalid planned hours."); return; }
+    setEditError("");
     onUpdateCost(task.id, {
       title: editValues.title.trim() || task.title,
       description: editValues.description || null,
       notes: editValues.notes || null,
       groupName: editValues.groupName || null,
       assignee: editValues.assignee || null,
+      plannedHours,
       criticality: editValues.criticality,
       status: editValues.status,
       startDate: editValues.startDate || null,
@@ -208,6 +216,7 @@ export function TaskCard({
             <User className="size-3" /> {task.assignee}
           </span>
         )}
+        {task.plannedHours != null && <span className="text-[10px] text-muted-foreground">{task.plannedHours} planned hours</span>}
         {task.origin === "CYBER_QUESTIONNAIRE" ? (
           <Badge
             variant="outline"
@@ -217,7 +226,7 @@ export function TaskCard({
           </Badge>
         ) : (
           <Badge variant="outline" className="text-[10px]">
-            Audit
+            {task.origin === "PRESALES" ? "Pre-sales Scope of Works" : "Audit"}
           </Badge>
         )}
         {task.dueDate && (
@@ -428,6 +437,8 @@ export function TaskCard({
                 placeholder="Engineer"
               />
             </div>
+            <label className="block text-sm">Planned hours (blank = not allocated)<Input type="number" min={0} max={10000} step="any" value={editValues.plannedHours} onChange={(e) => setEditValues((v) => ({ ...v, plannedHours: e.target.value }))} /></label>
+            {editError && <p role="alert" className="text-sm text-red-600">{editError}</p>}
             <div className="grid grid-cols-2 gap-3">
               <Select
                 value={editValues.status}

@@ -24,6 +24,7 @@ export interface TaskItem {
   description: string | null;
   groupName: string | null;
   assignee: string | null;
+  plannedHours?: number | null;
   criticality: "STANDARD" | "CRITICAL";
   status: string;
   startDate: string | null;
@@ -69,6 +70,7 @@ export type TaskCostFields = Pick<
   | "contractEndDate"
   | "groupName"
   | "assignee"
+  | "plannedHours"
   | "criticality"
 >;
 

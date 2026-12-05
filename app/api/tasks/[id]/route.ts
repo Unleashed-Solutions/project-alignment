@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getPlatformScope } from "@/lib/platform-scope";
+import { WorkflowError, workflowHours } from "@/lib/workflow-input";
 
 function numOrNull(v: unknown): number | null {
   if (v === undefined || v === null || v === "") return null;
@@ -26,8 +28,13 @@ export async function PATCH(
 ) {
   const { id } = await params;
   const body = await request.json();
-  const existing = await prisma.projectTask.findUnique({
-    where: { id },
+  const scope = await getPlatformScope();
+  const projectScope = { OR: [{ clientId: { in: scope.clientIds } }, { parentAccount: { clients: { some: { id: { in: scope.clientIds } } } } }, { clientId: null, parentAccountId: null }] };
+  let plannedHours: number | null | undefined;
+  try { if (body.plannedHours !== undefined) plannedHours = workflowHours(body.plannedHours); }
+  catch (error) { if (error instanceof WorkflowError) return NextResponse.json({ error: error.message }, { status: error.status }); throw error; }
+  const existing = await prisma.projectTask.findFirst({
+    where: { id, project: projectScope },
     select: { status: true },
   });
   if (!existing) return NextResponse.json({ error: "Task not found" }, { status: 404 });
@@ -42,12 +49,13 @@ export async function PATCH(
     COST_FIELDS.filter((f) => body[f] !== undefined).map((f) => [f, numOrNull(body[f])])
   );
   const task = await prisma.projectTask.update({
-    where: { id },
+    where: { id, project: projectScope },
     data: {
       ...(body.title !== undefined ? { title: body.title } : {}),
       ...(body.description !== undefined ? { description: body.description || null } : {}),
       ...(body.groupName !== undefined ? { groupName: body.groupName || null } : {}),
       ...(body.assignee !== undefined ? { assignee: body.assignee || null } : {}),
+      ...(plannedHours !== undefined ? { plannedHours } : {}),
       ...(body.criticality !== undefined
         ? { criticality: body.criticality === "CRITICAL" ? "CRITICAL" : "STANDARD" }
         : {}),

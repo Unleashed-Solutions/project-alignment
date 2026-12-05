@@ -35,6 +35,14 @@ Existing per-person/tool/account browser copies remain available through explici
 
 **Recommendations** has one heading with planned structures for lead qualification/scoring, lead-to-client journey, next-best actions, evidence-backed recommendations, commercial decisions, delivery/benefits and data freshness/provenance. No recommendation engine, access/approval controls, duplicated Lead Finder or new operational backend is introduced.
 
+**Service Desk** is an internal, Client-scoped manual ticket workspace: triage P1/P2/P3/P4, staff display assignment, Incident/Change classification, immutable event history and same-Client Problem references. Problem grouping retains individual tickets, Client references and response histories; there are no destructive merges. Email-to-ticket intake and engineer email sending are explicitly pending in Marketing's Connections checklist. No mailbox, Halo or sending connection is activated.
+
+The **first human response SLA** starts once on first triage. Targets are P1 15 minutes, P2 1 hour, P3 4 hours and P4 **24 business hours**, all Monday-Friday **09:00-17:30 Europe/London**, excluding England/Wales bank holidays. Time outside that window does not accrue. Published GOV.UK dates are held locally for **2026-2029**, verified 5 December 2026; update the local calendar when additional holidays are announced. Dates outside coverage surface a calendar-required state, never a holiday-free assumption. Deadlines/countdowns use server timestamps and calendar calculations, not browser timers; a deadline already missed remains breached even when the working clock is paused.
+
+Reprioritisation uses the **new target with the original triage start and retained breach history**. The first explicit human Customer communication records author/time/text, moves to Customer contacted and permanently freezes the first-response snapshot. Internal notes, automatic acknowledgements and status changes do not stop it. Further lifecycle is In progress / Waiting Client info / Closed; reopen, assignment, classification and Problem changes never restart the first-response clock. There is no resolution SLA. Staff selection is display attribution, not authentication.
+
+**Pre-sales Scope of Works** lives under Marketing. Shared, user-authored scopes hold Client/opportunity references, description, deliverables, assumptions, exclusions, optional manual pricing and planned tasks/engineers/hours. Save explicitly; **Add to projects** requires a saved scope, a Client, description/deliverables and named tasks with positive planned hours. It adds tasks once to the linked existing Client/Parent project, or creates one new planned Client project. Repeated handover returns the same project without duplicating tasks. The original scope becomes a retained read-only snapshot; project tasks remain editable through existing Projects, including explicit planned-hours Save. Tasks have **PRESALES** origin, not audit evidence. No sale is marked won, existing opportunity facts overwritten, costs invented from hours, scope generated or scheduling/invoicing engine added.
+
 | Section | Contents | Colour |
 |---|---|---|
 | **Client overview** | Details, contacts, current services, licensing, activity, opportunities, service health | Navy |
@@ -58,14 +66,15 @@ Cross-client views: **All-client pipeline**, **Service reporting (all clients)**
 ## Decisions so far
 
 - **Staff only**, client access possibly later.
-- **HaloPSA is undecided** (keep or retire). The app must not depend on Halo: CRM has its own tables; Halo becomes an optional sync source later. CRM and service-desk functions are built last.
+- **HaloPSA is undecided** (keep or retire). The app must not depend on Halo: CRM and the internal Service Desk own their records. Halo and mailbox connections remain optional, deferred sources.
 - **CyberSmart** via its REST API using an API key — never a user login.
 - **Code stays on GitHub** (`Unleashed-Solutions/project-alignment`). The repo is **public**, so it must never contain client data, credentials or `.env` files.
 - **Build the platform first, sign-in last.** Features are built and used locally without auth; Entra ID, roles and the audit log are added before the app is hosted in Azure. Code keeps user and client-scope lookups in single helpers so this is a drop-in change.
 - **Repo goes private at launch** (when hosting in Azure). Until then real client data stays in the git-ignored local database only.
 - **Everything is client-driven** (see Structure). Opportunities live in Strategic Planning as project pipeline stages, not a separate CRM table.
 - **A workshop is an assessment**; if an assessment flags something, that's an opportunity.
-- **Marketing page structures are available.** Functional generation, external connections, sending/posting and document workflows remain deferred.
+- **Marketing internal shared drafts and proposal snapshots are available.** AI generation, external connections, knowledge sources and sending/posting remain deferred.
+- **Internal Service Desk and pre-sales handover are available locally.** Business-calendar first-response SLA and reprioritisation policy are defined above; mailbox intake/replies remain pending. No new auth/approval controls or integrations are introduced.
 - **Microsoft Defender is in Service Reporting** alongside CyberSmart, HaloPSA and Acronis. Connectors are stubbed and run on demo data until API keys are added.
 - **Halo opportunities later:** stages will map to Halo, and creating an opportunity here should create one in Halo (`haloOpportunityId` field and `HALO_STAGE_MAP` placeholder in place).
 

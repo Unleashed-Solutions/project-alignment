@@ -116,6 +116,7 @@ enum AssetCategory {
 enum ProjectTaskOrigin {
   AUDIT
   CYBER_QUESTIONNAIRE
+  PRESALES
 }
 
 // ---------- Core ----------
@@ -789,6 +790,7 @@ model ProjectTask {
   completedAt       DateTime?
   notes             String?
   order             Int             @default(0)
+  plannedHours      Float?
   oldHardwareCost   Float?
   oldSoftwareCost   Float?
   oldSupportCost    Float?
@@ -811,6 +813,75 @@ model ProjectTask {
 
   projectId String
   project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ServiceTicket {
+  id                    String   @id @default(cuid())
+  clientId              String
+  clientLabel           String
+  subject               String
+  description           String
+  contactName           String?
+  contactEmail          String?
+  kind                  String   @default("INCIDENT")
+  status                String   @default("UNTRIAGED")
+  priority              String?
+  engineerKey           String?
+  engineerLabel         String?
+  problemId             String?
+  triagedAt             DateTime?
+  slaTargetMinutes      Int?
+  firstResponseAt       DateTime?
+  responseMinutes       Float?
+  breachedAt            DateTime?
+  revision              Int      @default(1)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([clientId, status])
+  @@index([problemId])
+}
+
+model ServiceTicketEvent {
+  id        String   @id @default(cuid())
+  clientId  String
+  ticketId  String
+  type      String
+  text      String
+  actor     String
+  createdAt DateTime @default(now())
+
+  @@index([clientId, ticketId, createdAt])
+}
+
+model ServiceProblem {
+  id          String   @id @default(cuid())
+  clientId    String
+  clientLabel String
+  title       String
+  description String
+  createdBy   String
+  createdAt   DateTime @default(now())
+
+  @@index([clientId])
+}
+
+model ScopeOfWork {
+  id            String   @id @default(cuid())
+  title         String
+  clientId      String?
+  clientLabel   String?
+  opportunityId String?
+  content       String
+  ownerLabel    String
+  revision      Int      @default(1)
+  status        String   @default("DRAFT")
+  projectId     String?
+  handedOverAt  DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([clientId, updatedAt])
 }
 
 // =====================================================================

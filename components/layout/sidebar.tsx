@@ -64,9 +64,15 @@ const WORKSPACE: NavItem[] = [
 ];
 
 const GLOBAL_SECTIONS: NavSection[] = [
+  { title: "Service Desk", accent: "cyan", items: [
+    { href: "/service-desk", label: "Ticket queue", icon: ClipboardCheck },
+    { href: "/service-desk/problems", label: "Problems", icon: FolderKanban, indent: true },
+    { href: "/service-desk?kind=CHANGE", label: "Changes", icon: ArrowRightLeft, indent: true },
+  ] },
   { title: "Marketing", accent: "pink", items: [
     { href: "/marketing", label: "Marketing overview", icon: FileText },
     ...MARKETING_TOOLS.map((tool) => ({ href: `/marketing/${tool.key}`, label: tool.title, icon: FileText, indent: true })),
+    { href: "/marketing/scopes", label: "Pre-sales Scope of Works", icon: FolderKanban, indent: true },
   ] },
   { title: "Recommendations", accent: "purple", items: [
     { href: "/recommendations", label: "Recommendations overview", icon: BrainCircuit },

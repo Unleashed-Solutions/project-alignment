@@ -5,6 +5,7 @@ import { getFlaggedItemsWithAllocation, getAllAssetItems } from "@/lib/flagged-i
 import { getFlaggedQuestionnaireItems } from "@/lib/cyber-flagged";
 import { ASSET_CATEGORIES } from "@/lib/asset-config";
 import { enrichProjectTaskSourceIdentity } from "@/lib/project-task-source-identity";
+import { getPlatformScope } from "@/lib/platform-scope";
 
 export default async function ProjectPage({
   params,
@@ -12,8 +13,9 @@ export default async function ProjectPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const project = await prisma.project.findUnique({
-    where: { id },
+  const scope = await getPlatformScope();
+  const project = await prisma.project.findFirst({
+    where: { id, OR: [{ clientId: { in: scope.clientIds } }, { parentAccount: { clients: { some: { id: { in: scope.clientIds } } } } }, { clientId: null, parentAccountId: null }] },
     include: { tasks: { orderBy: { order: "asc" } }, client: true, parentAccount: true },
   });
 
@@ -77,6 +79,7 @@ export default async function ProjectPage({
         description: t.description,
         groupName: t.groupName,
         assignee: t.assignee,
+        plannedHours: t.plannedHours,
         criticality: t.criticality,
         status: t.status,
         startDate: t.startDate ? t.startDate.toISOString() : null,
