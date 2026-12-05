@@ -162,6 +162,30 @@ model LeadReview {
   @@index([profileId, updatedAt])
 }
 
+// Historical references and captured labels keep proposal snapshots independent
+// of later Client/project changes; access and references are checked by the app.
+model MarketingDraft {
+  id           String   @id @default(cuid())
+  toolKey      String
+  title        String
+  content      String
+  clientId     String?
+  projectId    String?
+  clientLabel  String?
+  projectLabel String?
+  ownerLabel   String?
+  status       String   @default("DRAFT")
+  revision     Int      @default(1)
+  basedOnId    String?
+  finalisedAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([toolKey, updatedAt])
+  @@index([clientId, updatedAt])
+  @@index([basedOnId])
+}
+
 model IntegrationApiKey {
   id          String    @id @default(cuid())
   name        String

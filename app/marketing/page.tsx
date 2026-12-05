@@ -1,6 +1,23 @@
 import { StructureIndex } from "@/components/workspace/structure-index";
 import { MARKETING_TOOLS } from "@/lib/workspace-structures";
+import { MarketingSavedList } from "@/components/workspace/marketing-saved-list";
+import { listMarketingDrafts } from "@/lib/marketing-drafts.server";
+import { Pill, Section } from "@/components/platform/ui";
+import Link from "next/link";
 
-export default function MarketingPage() {
-  return <StructureIndex title="Marketing" description="Prepare manual briefs, explicitly save drafts in this browser and preview your own text. AI generation, SharePoint, Outlook, LinkedIn connections, document export and sending / posting are not connected." basePath="/marketing" entries={MARKETING_TOOLS} />;
+export default async function MarketingPage() {
+  const drafts = await listMarketingDrafts();
+  return <div className="space-y-6">
+    <StructureIndex title="Marketing" description="Write your own briefs, explicitly save shared drafts in the app and retain old browser copies. Proposals can be finalised as in-app snapshots and revised as new drafts; nothing is sent or published. AI, knowledge sources and external connections remain deferred." basePath="/marketing" entries={MARKETING_TOOLS} />
+    <MarketingSavedList drafts={drafts} />
+    <Section title="Connections / Knowledge sources to connect" description="Pending checklist only. No connections, accounts, downloads, OAuth or generation are being activated.">
+      <div className="space-y-3">{[
+        ["AI draft generation", "Provider choice pending; Claude / local options discussed. No key setup, model download or inference."],
+        ["SharePoint knowledge source", "Pending - no knowledge base or document access."],
+        ["Outlook email", "Pending - no mailbox access or sending."],
+        ["LinkedIn publishing", "Pending - no account connection or posting."],
+      ].map(([title, detail]) => <div key={title} className="rounded-xl border p-4"><div className="flex flex-wrap justify-between gap-2"><h3 className="font-semibold">{title}</h3><Pill>Pending / not connected</Pill></div><p className="mt-2 text-sm text-muted-foreground">{detail}</p></div>)}</div>
+      <div className="mt-4 rounded-xl border border-dashed p-4 text-sm"><p className="font-semibold">Existing Lead Finder pending source: Companies House free API key</p><p className="mt-1 text-muted-foreground">Private configuration is still needed; no new connection is being made here.</p><Link className="mt-2 inline-block font-semibold underline" href="/lead-finder">View existing Lead Finder coverage</Link></div>
+    </Section>
+  </div>;
 }

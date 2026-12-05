@@ -7,7 +7,7 @@ export const MARKETING_TOOLS: MarketingTool[] = [
     sections: [
       { title: "Client brief", fields: [{ key: "context", label: "Business context and audience" }, { key: "outcomes", label: "Desired outcomes and success measures" }] },
       { title: "Proposed scope", fields: [{ key: "services", label: "Services, deliverables and responsibilities" }, { key: "evidence", label: "Supporting audit / evidence references", hint: "Use verified references; no automatic audit-content generation is connected." }] },
-      { title: "Commercial outline", fields: [{ key: "investment", label: "Costs, assumptions and exclusions" }, { key: "timing", label: "Timescale and next steps" }] },
+      { title: "Commercial outline", fields: [{ key: "investment", label: "Costs, assumptions and exclusions" }, { key: "pricing", label: "User-entered pricing (optional)", hint: "State amounts, currency, recurring / one-off basis and tax assumptions. No prices are generated or copied automatically." }, { key: "timing", label: "Timescale and next steps" }] },
     ],
   },
   {

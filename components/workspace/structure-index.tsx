@@ -14,7 +14,7 @@ export function StructureIndex({ title, description, basePath, entries }: {
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {entries.map((entry) => (
           <Link key={entry.key} href={`${basePath}/${entry.key}`} className="rounded-2xl border bg-card p-5 transition hover:border-brand-purple hover:shadow-md">
-            <Pill tone={basePath === "/marketing" ? "accent" : "neutral"}>{basePath === "/marketing" ? "Local draft structure" : "Planned structure"}</Pill>
+            <Pill tone={basePath === "/marketing" ? "accent" : "neutral"}>{basePath === "/marketing" ? "Manual draft workspace" : "Planned structure"}</Pill>
             <h2 className="mt-3 font-bold">{entry.title}</h2>
             <p className="mt-2 text-sm text-muted-foreground">{entry.description}</p>
             <p className="mt-4 text-sm font-semibold text-brand-purple">Open workspace &rarr;</p>
