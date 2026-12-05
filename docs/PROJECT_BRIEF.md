@@ -89,6 +89,8 @@ Monthly, upfront and whole-term cost/sell/GP are separate: whole term = monthly 
 
 **Design:** Unleashed brand from the proposal decks — navy `#071A3F`, cyan `#12C7E9`, purple `#7B36EE`, pink `#FF229E`, plus green `#138C68` and blue `#0B5BAD`; flat bold tiles, navy title bands.
 
+**Project Gantt** enhances the existing Timeline tab (and accepts `tab=gantt`) without replacing Kanban or task/pricing records. Day/week zoom, horizontal scrolling, a London Today marker, task status/engineer and explicitly planned hours use recorded dates only. Two dates create an inclusive bar; a single date is a labelled milestone. Undated or invalid/reversed tasks remain visible and unscheduled/invalid, never given guessed dates or dependencies. Selecting a task opens explicit Save dates with revision conflict protection; only start/due dates change, preserving all other task facts.
+
 ## Decisions so far
 
 - **Staff only**, client access possibly later.

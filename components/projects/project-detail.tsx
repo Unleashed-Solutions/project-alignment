@@ -64,7 +64,7 @@ export function ProjectDetail({ project }: { project: ProjectDetailData }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const requestedTab = searchParams.get("tab");
-  const tab = requestedTab && ["pricing", "kanban", "timeline"].includes(requestedTab) ? requestedTab : "pricing";
+  const tab = requestedTab === "gantt" ? "timeline" : requestedTab && ["pricing", "kanban", "timeline"].includes(requestedTab) ? requestedTab : "pricing";
   const [description, setDescription] = React.useState(project.description ?? "");
   const [priority, setPriority] = React.useState(project.priority);
   const [status, setStatus] = React.useState(project.status);
@@ -379,7 +379,7 @@ export function ProjectDetail({ project }: { project: ProjectDetailData }) {
           <TabsList>
             <TabsTrigger value="pricing">Pricing</TabsTrigger>
             <TabsTrigger value="kanban">Kanban Board</TabsTrigger>
-            <TabsTrigger value="timeline">Timeline</TabsTrigger>
+            <TabsTrigger value="timeline">Gantt / Timeline</TabsTrigger>
           </TabsList>
           <AddFlaggedItemDialog projectId={project.id} items={project.addableFlaggedItems ?? []} />
         </div>
