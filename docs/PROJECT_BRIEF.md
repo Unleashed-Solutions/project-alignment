@@ -35,6 +35,8 @@ Live data (Visibility) → flags & assessments → recommended projects → oppo
 - **HaloPSA is undecided** (keep or retire). The app must not depend on Halo: CRM has its own tables; Halo becomes an optional sync source later. CRM and service-desk functions are built last.
 - **CyberSmart** via its REST API using an API key — never a user login.
 - **Code stays on GitHub** (`Unleashed-Solutions/project-alignment`). The repo is **public**, so it must never contain client data, credentials or `.env` files.
+- **Build the platform first, sign-in last.** Features are built and used locally without auth; Entra ID, roles and the audit log are added before the app is hosted in Azure. Code keeps user and client-scope lookups in single helpers so this is a drop-in change.
+- **Repo goes private at launch** (when hosting in Azure). Until then real client data stays in the git-ignored local database only.
 - **Marketing sending tool:** still open (decide before module 4).
 
 ## Target architecture
@@ -53,12 +55,9 @@ Live data (Visibility) → flags & assessments → recommended projects → oppo
 
 ## Build order
 
-0. **Foundations** — Entra sign-in and roles, Azure SQL, App Service (UK South), Key Vault, audit log, CI/CD. No real client data until this is done.
-1. **Harden Alignment** — move existing modules onto the foundations, enforce role and client scoping, tidy reports. Add a **simple Contacts** table (name, email, role, client) for workshops and marketing.
-2. **Visibility** — Defender, Acronis, CyberSmart syncs; client health view; auto-updating assessments. (Halo later.)
-3. **Workshops.**
-4. **Marketing** (after choosing a sending tool).
-5. **CRM and service desk** — full pipeline; Halo decision made by then.
+1. **Platform features (local, no auth)** — harden Alignment; add Contacts; build Workshops, Marketing and Visibility (Defender, Acronis, CyberSmart). Order within this phase decided as we go.
+2. **CRM and service desk** — full pipeline; Halo decision made by then.
+3. **Launch foundations** — Entra sign-in and roles, audit log, Azure SQL, Key Vault, App Service (UK South), CI/CD, repo private. No hosting before this is done.
 
 ## Open questions
 
