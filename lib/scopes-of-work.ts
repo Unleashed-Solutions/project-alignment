@@ -1,15 +1,19 @@
 import { WorkflowError, workflowHours, workflowId, workflowObject, workflowRevision, workflowText } from "@/lib/workflow-input";
+import { PROJECT_SCOPE_TEMPLATES } from "@/lib/project-scope-templates";
 export type ScopeTask = { title: string; description: string; hours: number | null; engineerKey: string | null; engineerLabel?: string | null };
-export type ScopeContent = { description: string; deliverables: string; assumptions: string; exclusions: string; pricing: string; tasks: ScopeTask[] };
+export type ScopeContent = { description: string; deliverables: string; assumptions: string; exclusions: string; pricing: string; tasks: ScopeTask[]; projectType?: string | null };
 export type ScopeRecord = {
   id: string; title: string; clientId: string | null; clientLabel: string | null; opportunityId: string | null;
   content: ScopeContent; ownerLabel: string; revision: number; status: string; projectId: string | null;
   handedOverAt: string | null; updatedAt: string;
 };
 export function parseScopeContent(input: unknown, stored = false): ScopeContent {
-  const b = workflowObject(input, ["description", "deliverables", "assumptions", "exclusions", "pricing", "tasks"]);
+  const b = workflowObject(input, ["description", "deliverables", "assumptions", "exclusions", "pricing", "tasks", "projectType"]);
   if (!Array.isArray(b.tasks) || b.tasks.length > 50) throw new WorkflowError("Scope tasks must be a list of at most 50 entries.");
+  const projectType = b.projectType === null || b.projectType === undefined || b.projectType === "" ? null : workflowText(b.projectType, "Project type", 100);
+  if (projectType && !PROJECT_SCOPE_TEMPLATES.some(template => template.id === projectType)) throw new WorkflowError("Project type is not in the verified catalogue.");
   return {
+    ...(b.projectType !== undefined ? { projectType } : {}),
     description: workflowText(b.description, "Scope description"), deliverables: workflowText(b.deliverables, "Deliverables"),
     assumptions: workflowText(b.assumptions, "Assumptions"), exclusions: workflowText(b.exclusions, "Exclusions"), pricing: workflowText(b.pricing, "User-entered pricing"),
     tasks: b.tasks.map((value) => {

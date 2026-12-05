@@ -91,6 +91,8 @@ Monthly, upfront and whole-term cost/sell/GP are separate: whole term = monthly 
 
 **Project Gantt** enhances the existing Timeline tab (and accepts `tab=gantt`) without replacing Kanban or task/pricing records. Day/week zoom, horizontal scrolling, a London Today marker, task status/engineer and explicitly planned hours use recorded dates only. Two dates create an inclusive bar; a single date is a labelled milestone. Undated or invalid/reversed tasks remain visible and unscheduled/invalid, never given guessed dates or dependencies. Selecting a task opens explicit Save dates with revision conflict protection; only start/due dates change, preserving all other task facts.
 
+**Pre-sales project starting points** reuse the 14 names and short non-financial descriptions in the public Unleashed quote builder (`Unleashed-Solutions/unleashed-quote-builder`, index blob `8b503ccfc64e1c96830ee288f3824e6232afe320`). The old personal GitHub Pages URL no longer resolves; the repository redirects to the organisation. Explicit preview/apply changes the type/title/description only, with confirmation before replacing existing text. Saved drafts retain the type and tailored content; old scopes and handover snapshots remain compatible. There are no complete deliverable/assumption/exclusion templates in that source: these remain manual. Historic money, effort/day defaults and unverified licence entitlement claims are omitted; actual-migration scope is blank because its source description is only a pricing rule. The original Wi-Fi ranges overlap at 9 access points and are labelled for review, not silently redefined.
+
 ## Decisions so far
 
 - **Staff only**, client access possibly later.

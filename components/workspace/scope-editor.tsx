@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Section } from "@/components/platform/ui";
 import { postWorkflow, workflowSavedRecord } from "@/components/workspace/workflow-request";
 import { parseScopeContent, type ScopeContent, type ScopeRecord } from "@/lib/scopes-of-work";
+import { applyProjectScopeTemplate, PROJECT_SCOPE_SOURCE, PROJECT_SCOPE_TEMPLATES } from "@/lib/project-scope-templates";
 
 type Options = {
   clients: { id: string; name: string; parentAccountId: string | null }[];
@@ -29,6 +30,8 @@ export function ScopeEditor({ initial, options }: { initial?: ScopeRecord; optio
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
   const [projectId, setProject] = useState(initial?.projectId ?? "");
+  const [templateId, setTemplate] = useState(initial?.content.projectType ?? "");
+  const template = PROJECT_SCOPE_TEMPLATES.find(item => item.id === templateId);
   const dirty = saved !== JSON.stringify({ title, clientId, opportunityId, content });
   const readonly = initial?.status === "HANDED_OVER" || !!projectId;
   const parentId = options.clients.find((c) => c.id === clientId)?.parentAccountId;
@@ -63,6 +66,17 @@ export function ScopeEditor({ initial, options }: { initial?: ScopeRecord; optio
     {feedback && <p role="status" className="text-sm">{feedback}</p>}
     <Section title={readonly ? "Retained handover snapshot" : "Scope of Works"} description="Manual shared pre-sales scope. Explicit Save and Add to projects only; no generated scopes, won-stage changes or external connections.">
       <fieldset disabled={pending || readonly} className="space-y-3">
+        <div className="space-y-3 rounded-xl border p-4">
+          <label className="block text-sm">Verified project type / scope starting point<select aria-label="Verified project type" className={selectClass} value={templateId} onChange={event => setTemplate(event.target.value)}><option value="">Manual / custom scope</option>{PROJECT_SCOPE_TEMPLATES.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <p className="text-xs text-muted-foreground"><a href={PROJECT_SCOPE_SOURCE} target="_blank" rel="noreferrer" className="underline">Public reference</a> contains short project descriptions, not complete delivery scopes. No old prices, effort defaults or licence entitlements are imported. Verify licensing, quantities and Client-specific scope manually. Its Wi-Fi bands overlap at 9 access points; review the appropriate band.</p>
+          {template && <><p className="text-sm font-medium">{template.name}</p><p className="whitespace-pre-wrap text-sm">{template.description || "No non-financial scope text supplied. Enter the migration scope manually."}</p>
+            <Button type="button" variant="outline" onClick={() => {
+              if ((title.trim() || content.description.trim()) && !window.confirm("Replace the scope title and description with this starting point? All tasks, hours, engineers, pricing, deliverables, assumptions, exclusions and account references stay unchanged.")) return;
+              setTitle(template.name); setContent(current => applyProjectScopeTemplate(current, template.id)); setFeedback("Starting point applied locally. Tailor it and Save scope explicitly.");
+            }}>Apply type and description to draft</Button></>}
+          {content.projectType && <p className="text-xs text-muted-foreground">Applied project type: {PROJECT_SCOPE_TEMPLATES.find(item => item.id === content.projectType)?.name}. Selecting a different preview does not change the saved scope.</p>}
+          {!template && content.projectType && <Button type="button" variant="outline" onClick={() => setContent(current => ({ ...current, projectType: null }))}>Use manual type without changing any fields</Button>}
+        </div>
         <label className="block text-sm">Scope title<Input required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
         <label className="block text-sm">Client<select aria-label="Scope Client" className={selectClass} value={clientId} onChange={(e) => { setClient(e.target.value); setOpportunity(""); }}><option value="">Not yet associated</option>{options.clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label className="block text-sm">Existing opportunity / project (optional)<select aria-label="Scope opportunity" className={selectClass} value={opportunityId} onChange={(e) => setOpportunity(e.target.value)}><option value="">Create one new Client project at handover</option>{options.projects.filter((p) => p.clientId === clientId || (!!parentId && p.parentAccountId === parentId)).map((p) => <option key={p.id} value={p.id}>{p.name} · {p.pipelineStage}</option>)}</select></label>
