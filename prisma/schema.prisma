@@ -884,6 +884,17 @@ model ServiceTicketEvent {
   @@index([clientId, ticketId, createdAt])
 }
 
+model ServiceResolutionClock {
+  ticketId      String   @id
+  clientId      String
+  triagedAt     DateTime
+  targetMinutes Int
+  pauses        String   @default("[]")
+  breachedAt    DateTime?
+
+  @@index([clientId])
+}
+
 model ServiceProblem {
   id          String   @id @default(cuid())
   clientId    String

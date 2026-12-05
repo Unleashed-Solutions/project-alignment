@@ -6,6 +6,7 @@ import { parseLeadPrediction, parseQuoteContent, requireOfficialQuote } from "..
 import { parseActualFacts, parseRenewalFacts } from "../lib/renewals-profitability";
 import { parseScopeContent, assertScopeHandover } from "../lib/scopes-of-work";
 import { businessMinutesBetween, responseDueAt } from "../lib/service-calendar";
+import { RESOLUTION_TARGETS } from "../lib/service-resolution";
 import { parseWorkspacePeople } from "../lib/workspace-identity";
 import { MARKETING_TOOLS } from "../lib/workspace-structures";
 
@@ -209,6 +210,33 @@ async function main() {
         ...(t.triagedAt ? [{ id: `${t.id}-triage`, clientId, ticketId: t.id, type: "TRIAGE", text: `${demo} Synthetic ${t.priority} triage.`, actor, createdAt: t.triagedAt }] : []),
         ...(t.firstResponseAt ? [{ id: `${t.id}-response`, clientId, ticketId: t.id, type: "CUSTOMER_COMMUNICATION", text: `${demo} Synthetic historical diagnostic response - no email sent.`, actor, createdAt: t.firstResponseAt }] : []),
       ]), await tx.serviceTicketEvent.findMany({ where: { clientId }, select: { id: true } })) });
+      const currentTickets = await tx.serviceTicket.findMany({ where: { clientId, id: { in: ticketRows.filter(t => t.status !== "CLOSED").map(t => t.id) }, status: { not: "CLOSED" } } });
+      const closureEvents = await tx.serviceTicketEvent.findMany({ where: { clientId, type: "STATUS", text: { contains: "CLOSED" } }, select: { ticketId: true } });
+      const unknownClosure = new Set(closureEvents.map(event => event.ticketId));
+      const clockRows = currentTickets.flatMap(ticket => {
+        if (!ticket.triagedAt || !ticket.priority || !(ticket.priority in RESOLUTION_TARGETS) || unknownClosure.has(ticket.id)) return [];
+        return [{ ticketId: ticket.id, clientId, triagedAt: ticket.triagedAt, targetMinutes: RESOLUTION_TARGETS[ticket.priority as keyof typeof RESOLUTION_TARGETS], pauses: "[]" }];
+      });
+      const existingClocks = new Set((await tx.serviceResolutionClock.findMany({ where: { clientId }, select: { ticketId: true } })).map(clock => clock.ticketId));
+      await tx.serviceResolutionClock.createMany({ data: clockRows.filter(clock => !existingClocks.has(clock.ticketId)) });
+      const resolutionTickets = ["closed", "reopened"].map((state, n) => ({
+        id: id(`ticket-resolution-${state}`), clientId, clientLabel: "MASTER TEST", subject: `DEMO internal resolution missed / ${state}`,
+        description: demo, kind: "INCIDENT", supportLine: "THIRD", priority: "P1", status: n ? "IN_PROGRESS" : "CLOSED",
+        engineerKey: engineers[2].key, engineerLabel: engineers[2].name, triagedAt: new Date("2026-12-04T09:00:00Z"),
+        slaTargetMinutes: 15, firstResponseAt: new Date("2026-12-04T09:05:00Z"), responseMinutes: 5,
+      }));
+      const newResolutionTickets = missing(resolutionTickets, await tx.serviceTicket.findMany({ where: { clientId }, select: { id: true } }));
+      await tx.serviceTicket.createMany({ data: newResolutionTickets });
+      await tx.serviceResolutionClock.createMany({ data: newResolutionTickets.map(ticket => ({
+        ticketId: ticket.id, clientId, triagedAt: ticket.triagedAt, targetMinutes: 60, breachedAt: new Date("2026-12-04T10:00:00Z"),
+        pauses: JSON.stringify([{ closedAt: "2026-12-04T10:05:00.000Z", reopenedAt: ticket.status === "CLOSED" ? null : "2026-12-04T14:00:00.000Z" }]),
+      })) });
+      await tx.serviceTicketEvent.createMany({ data: newResolutionTickets.flatMap(ticket => [
+        { id: `${ticket.id}-triaged`, clientId, ticketId: ticket.id, type: "TRIAGE", text: `${demo} Synthetic P1 triage; response 15 minutes, INTERNAL resolution 60 minutes.`, actor, createdAt: ticket.triagedAt },
+        { id: `${ticket.id}-responded`, clientId, ticketId: ticket.id, type: "CUSTOMER_COMMUNICATION", text: `${demo} Synthetic on-time response; no email sent.`, actor, createdAt: ticket.firstResponseAt },
+        { id: `${ticket.id}-closed`, clientId, ticketId: ticket.id, type: "STATUS", text: `${demo} Synthetic closure with missed internal target; response remains on time.`, actor, createdAt: new Date("2026-12-04T10:05:00Z") },
+        ...(ticket.status !== "CLOSED" ? [{ id: `${ticket.id}-reopened`, clientId, ticketId: ticket.id, type: "REOPEN_REASON", text: `${demo} Synthetic recurrence; closed time excluded, prior 65 minutes/breach retained.`, actor, createdAt: new Date("2026-12-04T14:00:00Z") }] : []),
+      ]) });
       await tx.activity.createMany({ data: missing([{ id: id("activity-note"), clientId, contactId: id("contact-0"), type: "NOTE", subject: "DEMO test account guide", body: demo, owner: actor }, { id: id("activity-task"), clientId, projectId: projects[4].id, type: "TASK", subject: "DEMO review next milestone", body: demo, dueAt: date("2026-12-11"), owner: actor }], await tx.activity.findMany({ where: { clientId }, select: { id: true } })) });
       await tx.marketingDraft.createMany({ data: missing(MARKETING_TOOLS.map(tool => ({
         id: id(`marketing-${tool.key}`), clientId, clientLabel: "MASTER TEST", toolKey: tool.key, title: `DEMO ${tool.title}`, ownerLabel: actor,

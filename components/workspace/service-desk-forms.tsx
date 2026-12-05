@@ -7,11 +7,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Section } from "@/components/platform/ui";
 import { PRIORITIES, SUPPORT_LINES, ticketRoute, ticketRouteLabel, type TicketView } from "@/lib/service-desk";
 import { postWorkflow, workflowSavedRecord } from "@/components/workspace/workflow-request";
+import { COMMUNICATION_TEMPLATES, communicationTemplate, type CommunicationTemplate } from "@/lib/service-communications";
 
 type Options = {
   clients: { id: string; name: string }[];
   people: { key: string; name: string; title: string }[];
   problems: { id: string; clientId: string; title: string }[];
+  routing: Partial<Record<"FIRST" | "SECOND" | "THIRD", string>>;
+  helpline: string;
 };
 const selectClass = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 export function CreateTicket({ options, initialClientId = "" }: { options: Options; initialClientId?: string }) {
@@ -53,6 +56,11 @@ export function TicketActions({ ticket, options }: { ticket: TicketView; options
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [summary, setSummary] = useState("");
+  const [reopenReason, setReopenReason] = useState("");
+  const [template, setTemplate] = useState<CommunicationTemplate>("receipt");
+  const [messageDraft, setMessageDraft] = useState("");
+  const [confirmedContact, setConfirmedContact] = useState(false);
   async function save(payload: Record<string, unknown>, communication = false) {
     setPending(true); setError(""); setFeedback("");
     try {
@@ -73,22 +81,40 @@ export function TicketActions({ ticket, options }: { ticket: TicketView; options
         <Button type="submit" disabled={pending}>Save routing</Button>
       </form>
     </Section>
-    <Section title="Triage / engineer" description="First triage starts the clock once. Reprioritisation changes the target, never its original start or breach history. After human response the SLA stays frozen.">
+    <Section title="Triage / engineer" description="First triage starts the clocks once. Reprioritisation retains start and breach history. Human response freezes response only; internal resolution continues until Close.">
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void save({ action: "update", ...(priority ? { priority } : {}), engineerKey: engineerKey || null }); }}>
         <label className="block text-sm">Priority<select aria-label="Ticket priority" className={selectClass} value={priority} onChange={(e) => setPriority(e.target.value)}><option value="" disabled={!!ticket.triagedAt}>Untriaged</option>{PRIORITIES.map((p) => <option key={p}>{p}</option>)}</select></label>
         <label className="block text-sm">Engineer (display assignment, not authentication)<select className={selectClass} value={engineerKey} onChange={(e) => setEngineer(e.target.value)}><option value="">Unassigned</option>{options.people.map((p) => <option key={p.key} value={p.key}>{p.name} — {p.title}</option>)}</select></label>
+        {SUPPORT_LINES.some(line => line === route) && options.routing[route as typeof SUPPORT_LINES[number]] && <Button type="button" variant="outline" onClick={() => {
+          const key = options.routing[route as typeof SUPPORT_LINES[number]];
+          const person = options.people.find(p => p.key === key);
+          if (person && window.confirm(`Suggest ${person.name} for ${ticketRouteLabel(route)}? This only changes the unsaved engineer selection; click Save to assign.`)) setEngineer(person.key);
+        }}>Use configured line engineer suggestion</Button>}
         <Button type="submit" disabled={pending}>Save triage / assignment</Button>
       </form>
     </Section>
+    <Section title="Customer message templates - drafts only" description="Receipt, triage and assignment notices do not count as the first human diagnostic response. Applying, editing or copying a draft sends nothing and changes no SLA.">
+      <select aria-label="Customer message template" className={selectClass} value={template} onChange={e => setTemplate(e.target.value as CommunicationTemplate)}>{COMMUNICATION_TEMPLATES.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select>
+      <Button type="button" variant="outline" className="my-3" onClick={() => { if (!messageDraft || window.confirm("Replace the current message draft with this template? Existing ticket history is preserved.")) setMessageDraft(communicationTemplate(template, ticket, options.helpline, summary)); }}>Apply template to editable preview</Button>
+      <label className="block text-sm">Editable customer message<Textarea aria-label="Customer message draft" value={messageDraft} onChange={e => setMessageDraft(e.target.value)} maxLength={10000} /></label>
+      <p className="my-2 text-sm">Mailbox connection pending - no automatic sending or receipt. Helpline: {options.helpline || "Not configured"}. Internal resolution targets are never promised in these messages.</p>
+      <Button type="button" variant="outline" disabled={!messageDraft} onClick={async () => { try { await navigator.clipboard.writeText(messageDraft); setFeedback("Draft copied only. No email sent and no SLA stopped."); } catch { setError("Copy failed. Select the editable text and copy manually."); } }}>Copy draft only</Button>
+      <Button type="button" variant="outline" className="ml-2" disabled={!messageDraft} onClick={() => { if (!text || window.confirm("Replace the unsaved communication text with this draft?")) { setText(messageDraft); setType("INTERNAL_NOTE"); setConfirmedContact(false); } }}>Use as unsaved communication text</Button>
+    </Section>
     <Section title="Human customer communication / internal note" description="Record actual human contact with the Client. Only Customer communication stops first-response SLA. Internal notes and status changes do not; there is no email sending connection.">
-      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void save({ action: "communicate", type, text }, true); }}>
+      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (type === "CUSTOMER_COMMUNICATION" && !confirmedContact) { setError("Confirm that actual human diagnostic contact took place outside this app before recording it."); return; } void save({ action: "communicate", type, text }, true); }}>
         <label className="block text-sm">Event type<select aria-label="Communication type" className={selectClass} value={type} onChange={(e) => setType(e.target.value)}><option value="INTERNAL_NOTE">Internal note — does not stop SLA</option><option value="CUSTOMER_COMMUNICATION">Customer communication — actual human contact</option></select></label>
         <label className="block text-sm">Communication / note<Textarea aria-label="Communication text" required maxLength={10000} value={text} onChange={(e) => setText(e.target.value)} /></label>
+        {type === "CUSTOMER_COMMUNICATION" && <label className="flex gap-2 text-sm"><input type="checkbox" checked={confirmedContact} onChange={e => setConfirmedContact(e.target.checked)} />Actual human diagnostic contact took place; this is not just a prepared/automatic acknowledgement.</label>}
         <Button type="submit" disabled={pending}>Record communication / note</Button>
       </form>
     </Section>
-    <Section title="Lifecycle" description="Human contact records Customer contacted. Then progress, wait for Client information or close. Reopening retains the original stopped first-response SLA.">
-      <form className="flex flex-wrap gap-3" onSubmit={(e) => { e.preventDefault(); void save({ action: "update", status }); }}><select aria-label="Ticket next status" className={selectClass} value={status} onChange={(e) => setStatus(e.target.value)}><option value="IN_PROGRESS">In progress / reopen</option><option value="WAITING_CLIENT_INFO">Waiting Client info</option><option value="CLOSED">Closed</option></select><Button type="submit" disabled={pending}>Save status</Button></form>
+    <Section title="Lifecycle / close / reopen" description="Waiting Client info continues internal resolution. Close freezes it; reopen resumes accumulated business time, excluding Closed intervals and retaining breaches. First response never restarts. Closing prepares an unsent thanks message, not a sent email.">
+      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void save({ action: "update", status, resolutionSummary: summary, reopenReason }); }}><select aria-label="Ticket next status" className={selectClass} value={status} onChange={(e) => setStatus(e.target.value)}><option value="IN_PROGRESS">{ticket.status === "CLOSED" ? "Reopen - resume previous resolution clock" : "In progress"}</option><option value="WAITING_CLIENT_INFO">Waiting Client info - clock continues</option>{ticket.status !== "CLOSED" && <option value="CLOSED">Close - freeze internal resolution</option>}</select>
+        {status === "CLOSED" && <label className="block text-sm">Actual resolution summary<Textarea required value={summary} onChange={e => setSummary(e.target.value)} maxLength={4000} /></label>}
+        {ticket.status === "CLOSED" && <label className="block text-sm">Reason for reopening<Textarea required value={reopenReason} onChange={e => setReopenReason(e.target.value)} maxLength={2000} /></label>}
+        <Button type="submit" disabled={pending}>{ticket.status === "CLOSED" ? "Reopen ticket - preserve clocks" : status === "CLOSED" ? "Close ticket / prepare unsent thanks message" : "Save status"}</Button>
+      </form>
     </Section>
     <Section title="Problem reference" description="Grouping retains every individual ticket, Client, history and SLA. Problems are scoped to one Client.">
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void save({ action: "update", problemId: problemId || null }); }}><select aria-label="Ticket Problem" className={selectClass} value={problemId} onChange={(e) => setProblem(e.target.value)}><option value="">No Problem</option>{options.problems.filter((p) => p.clientId === ticket.clientId).map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select><Button type="submit" disabled={pending}>Save Problem reference</Button></form>

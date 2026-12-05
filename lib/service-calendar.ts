@@ -36,6 +36,12 @@ export function isServiceWorkingTime(at: Date): boolean {
   const window = windowFor(parts(at).day);
   return !!window && at.getTime() >= window[0] && at.getTime() < window[1];
 }
+export function nextServiceWorkingAt(at: Date): Date {
+  for (let day = parts(at).day; ; day = nextDay(day)) {
+    const window = windowFor(day);
+    if (window && at.getTime() < window[1]) return new Date(Math.max(at.getTime(), window[0]));
+  }
+}
 export function businessMinutesBetween(start: Date, end: Date): number {
   const first = parts(start).day, last = parts(end).day;
   covered(first); covered(last);
@@ -49,7 +55,7 @@ export function businessMinutesBetween(start: Date, end: Date): number {
 }
 export function responseDueAt(start: Date, minutes: number): Date {
   if (!Number.isFinite(minutes) || minutes <= 0) throw new Error("Invalid response target.");
-  let remaining = minutes * 60000;
+  let remaining = Math.round(minutes * 60000);
   for (let day = parts(start).day; ; day = nextDay(day)) {
     const window = windowFor(day);
     if (!window) continue;

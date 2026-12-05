@@ -1,5 +1,6 @@
 import { businessMinutesBetween, CalendarCoverageError, isServiceWorkingTime, responseDueAt } from "@/lib/service-calendar";
 import { WorkflowError, workflowChoice, workflowId, workflowObject, workflowRevision, workflowText } from "@/lib/workflow-input";
+import type { ClockSnapshot } from "@/lib/service-resolution";
 
 export const RESPONSE_TARGETS = { P1: 15, P2: 60, P3: 240, P4: 1440 } as const;
 export const PRIORITIES = ["P1", "P2", "P3", "P4"] as const;
@@ -10,10 +11,10 @@ export function ticketRoute(ticket: { kind: string; supportLine: string | null }
 export function ticketRouteLabel(route: string) { return route === "NEW" ? "New / unrouted" : route === "CHANGE" ? "Change" : route === "FIRST" ? "1st line" : route === "SECOND" ? "2nd line" : route === "THIRD" ? "3rd line" : route; }
 export function filterServiceTickets(tickets: TicketView[], query: URLSearchParams) {
   const get = (key: string) => query.get(key) ?? "";
-  return tickets.filter((t) => (!get("client") || t.clientId === get("client")) && (!get("priority") || t.priority === get("priority")) &&
+  return tickets.filter((t) => (!get("client") || get("client") === "all" || t.clientId === get("client")) && (!get("priority") || t.priority === get("priority")) &&
     (!get("status") || t.status === get("status")) && (!get("kind") || t.kind === get("kind")) &&
     (!get("route") || ticketRoute(t) === get("route")) && (!get("line") || (t.kind !== "CHANGE" && (t.supportLine ?? "UNASSIGNED") === get("line"))) &&
-    (!get("missed") || !!t.sla.breachedAt) && (!get("open") || t.status !== "CLOSED") && (!get("unassigned") || !t.engineerKey));
+    (!get("missed") || !!t.sla.breachedAt) && (!get("resolutionMissed") || !!t.resolution?.breachedAt) && (!get("open") || t.status !== "CLOSED") && (!get("unassigned") || !t.engineerKey));
 }
 export const TICKET_STATUSES = ["UNTRIAGED", "TRIAGED", "CUSTOMER_CONTACTED", "IN_PROGRESS", "WAITING_CLIENT_INFO", "CLOSED"] as const;
 export type SlaRecord = {
@@ -21,7 +22,7 @@ export type SlaRecord = {
   responseMinutes: number | null; breachedAt: Date | null;
 };
 export function responseSla(ticket: SlaRecord, now: Date) {
-  const base = { dueAt: null as string | null, elapsedMinutes: null as number | null, remainingMinutes: null as number | null, breachedAt: ticket.breachedAt?.toISOString() ?? null, error: null as string | null };
+  const base = { targetMinutes: ticket.slaTargetMinutes, dueAt: null as string | null, elapsedMinutes: null as number | null, remainingMinutes: null as number | null, breachedAt: ticket.breachedAt?.toISOString() ?? null, error: null as string | null };
   if (!ticket.triagedAt) return { ...base, state: "UNTRIAGED" };
   if (!ticket.slaTargetMinutes) throw new Error("Triaged ticket is missing its response target.");
   try {
@@ -52,7 +53,7 @@ export function parseTicketCreate(input: unknown) {
   };
 }
 export function parseTicketUpdate(input: unknown) {
-  const b = workflowObject(input, ["action", "id", "revision", "priority", "engineerKey", "kind", "status", "problemId", "supportLine"]);
+  const b = workflowObject(input, ["action", "id", "revision", "priority", "engineerKey", "kind", "status", "problemId", "supportLine", "resolutionSummary", "reopenReason"]);
   if (["priority", "engineerKey", "kind", "status", "problemId", "supportLine"].every((key) => b[key] === undefined)) throw new WorkflowError("Select a ticket change to save.");
   return {
     id: workflowId(b.id, true)!, revision: workflowRevision(b.revision),
@@ -61,6 +62,8 @@ export function parseTicketUpdate(input: unknown) {
     kind: b.kind === undefined ? undefined : workflowChoice(b.kind, TICKET_KINDS),
     supportLine: b.supportLine === undefined ? undefined : b.supportLine === null ? null : workflowChoice(b.supportLine, SUPPORT_LINES),
     status: b.status === undefined ? undefined : workflowChoice(b.status, ["IN_PROGRESS", "WAITING_CLIENT_INFO", "CLOSED"] as const),
+    resolutionSummary: workflowText(b.resolutionSummary, "Resolution summary", 4000),
+    reopenReason: workflowText(b.reopenReason, "Reopening reason", 2000),
     problemId: b.problemId === undefined ? undefined : workflowId(b.problemId),
   };
 }
@@ -79,5 +82,5 @@ export type TicketSla = ReturnType<typeof responseSla>;
 export type TicketView = {
   id: string; clientId: string; clientLabel: string; subject: string; description: string; contactName: string | null; contactEmail: string | null;
   kind: string; supportLine: string | null; status: string; priority: string | null; engineerKey: string | null; engineerLabel: string | null; problemId: string | null;
-  triagedAt: string | null; firstResponseAt: string | null; revision: number; sla: TicketSla; calculatedAt: string;
+  triagedAt: string | null; firstResponseAt: string | null; revision: number; sla: TicketSla; resolution?: ClockSnapshot; calculatedAt: string;
 };

@@ -61,6 +61,7 @@ test("line / Change routing is independent of triage and engineer; Client and mi
   const onTime = ticket("on-time", "FIRST", { status: "CLOSED", firstResponseAt: "2026-12-07T09:15:00Z", sla: responseSla({ ...record, firstResponseAt: at("2026-12-07T09:15:00Z"), responseMinutes: 15 }, at("2030-01-02T12:00:00Z")) });
   const retained = ticket("retained", "FIRST", { sla: responseSla({ ...record, slaTargetMinutes: 1440, breachedAt: at("2026-12-07T09:15:00Z") }, now) });
   const rows = [ticket("new", null), ticket("first", "FIRST"), ticket("second", "SECOND"), ticket("change", "FIRST", { kind: "CHANGE" }), ticket("other-client", "FIRST", { clientId: "other-client" }), late, onTime, retained];
+  assert.equal(filterServiceTickets(rows, new URLSearchParams("client=all")).length, rows.length);
   assert.equal(ticketRoute(rows[0]), "NEW");
   assert.deepEqual(filterServiceTickets(rows, new URLSearchParams("client=demo-client&line=FIRST&missed=1")).map((t) => t.id), ["first", "late", "retained"]);
   assert.deepEqual(filterServiceTickets(rows, new URLSearchParams("client=demo-client&route=CHANGE")).map((t) => t.id), ["change"]);

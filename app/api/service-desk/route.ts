@@ -6,7 +6,9 @@ import { filterServiceTickets } from "@/lib/service-desk";
 export async function GET(request: Request) {
   try {
     const id = new URL(request.url).searchParams.get("id");
-    return NextResponse.json(id ? await getServiceTicket(id) : { tickets: filterServiceTickets(await listServiceTickets(), new URL(request.url).searchParams) });
+    const query = new URL(request.url).searchParams;
+    const client = query.get("client");
+    return NextResponse.json(id ? await getServiceTicket(id) : { tickets: filterServiceTickets(await listServiceTickets(client === "all" ? undefined : client || undefined), query) });
   } catch (error) { return workflowFailure(error); }
 }
 export async function POST(request: Request) {
