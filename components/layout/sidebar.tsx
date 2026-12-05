@@ -27,6 +27,7 @@ import {
   Network,
   PlugZap,
   Server,
+  Search,
   Settings,
   ShieldAlert,
   ShieldCheck,
@@ -53,6 +54,7 @@ const ACCENT_ICON: Record<Accent, string> = {
 
 const WORKSPACE: NavItem[] = [
   { href: "/clients", label: "Clients", icon: Building2 },
+  { href: "/lead-finder", label: "Lead Finder", icon: Search },
   { href: "/pipeline", label: "All-client pipeline", icon: Kanban },
   { href: "/service-reporting", label: "Service reporting", icon: Activity },
   { href: "/home", label: "Portfolio overview", icon: Home },

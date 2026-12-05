@@ -54,6 +54,46 @@ Project Alignment is a lifecycle management & cybersecurity assessment tool for 
    If another checkout already runs on port 3000, leave it running and use
    `npm run dev -- --port 3001`, then open `http://localhost:3001`.
 
+## Lead Finder (local, staff-only)
+
+`/lead-finder` provides bounded Companies House incorporation/SIC searches and
+explicitly saved, profile-owned reviews. Configure `COMPANIES_HOUSE_API_KEY`
+privately in the server environment (Azure Key Vault at deployment), then restart.
+Do not paste keys into the UI, chat or tracked files. Missing configuration and
+upstream failures are shown explicitly; no demo results replace real searches.
+
+The five shared windows are last 12/6/3 calendar months, seven inclusive UK
+calendar dates, and Today, using Europe/London. Month ends are clamped safely.
+Company searches request 25 records per click, cap coverage at 500, and use
+incorporation dates, not retrieval dates. Sector filters accept official
+five-digit SIC codes. Registered offices are not proof of trading location.
+
+Headcount remains Unknown unless explicitly saved as a manual exact count or
+range with a user-reviewed organisation source/date. LinkedIn, Beauhurst and
+CompanyData links are labelled searches, not verified matches or paid API access.
+Charity, recruitment, CEO appointment and tender discovery use manual source
+guidance in this version, not automated UK-wide feeds. OSCR restricts marketing
+use, so Scottish register data is not ingested as leads. Guardian Jobs has closed.
+Source dates, unknown dates, future starts, awards, closing dates and unconfirmed
+status remain distinct; All leads covers only the displayed saved dataset.
+
+Apply the additive `20261205030000_lead_reviews` migration only after backing up
+an existing database and rehearsing on a separate copy. Never seed/reset customer
+data. The table uses client-independent staff-profile ownership, not automatic
+client creation. This app must remain localhost-only until sign-in is implemented.
+
+Official references: [Companies House search](https://developer-specs.company-information.service.gov.uk/companies-house-public-data-api/reference/search/advanced-company-search),
+[rate limits](https://developer.company-information.service.gov.uk/developer-guidelines/),
+[SIC codes](https://resources.companieshouse.gov.uk/sic/),
+[Charity Commission API](https://api-portal.charitycommission.gov.uk/),
+[OSCR usage restrictions](https://www.oscr.org.uk/about-charities/search-the-register/download-the-scottish-charity-register/oscr-public-apis/),
+[CCNI register](https://www.charitycommissionni.org.uk/charity-search/),
+[Find a Tender API](https://www.find-tender.service.gov.uk/Developer/Documentation),
+[Contracts Finder API](https://www.contractsfinder.service.gov.uk/apidocumentation/Notices/1/GET-Published-Notice-OCDS-Search).
+
+Focused checks (Node 24 / PowerShell):
+`node --conditions=react-server --import tsx --test tests\lead-finder.test.ts`.
+
 ## Data Model
 
 The app models six IT audit asset categories, each with its own field set and enum lookups (Status, Warranty Status, Criticality, Risk Rating, Migration Status):

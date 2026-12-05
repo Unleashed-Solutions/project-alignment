@@ -130,6 +130,36 @@ model UserProfile {
 
   assignedClients    Client[]            @relation("AccountManagerClients")
   integrationApiKeys IntegrationApiKey[]
+  leadReviews        LeadReview[]
+}
+
+model LeadReview {
+  profileId        String
+  recordKey        String
+  sourceKind       String
+  organisationName String
+  companyNumber    String?
+  title            String?
+  role             String?
+  reference        String?
+  jurisdiction     String?
+  purposes         String?
+  eventDate        DateTime?
+  dateBasis        String
+  effectiveDate    DateTime?
+  sourceUrl        String?
+  checkedOn        DateTime?
+  status           String
+  deadlineDate     DateTime?
+  publishedValue   String?
+  headcountKind    String    @default("UNKNOWN")
+  headcountMin     Int?
+  headcountMax     Int?
+  updatedAt        DateTime  @updatedAt
+  profile          UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, recordKey])
+  @@index([profileId, updatedAt])
 }
 
 model IntegrationApiKey {
