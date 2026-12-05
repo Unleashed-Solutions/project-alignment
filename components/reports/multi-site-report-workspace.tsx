@@ -102,7 +102,7 @@ export function MultiSiteReportWorkspace({ schools }: { schools: SchoolOption[] 
                 </div>
                 {reportType === "compliance" && <CheckCircle2 className="size-6 text-pink-500" />}
               </div>
-              <CardTitle className="mt-3">CTO Best Practice</CardTitle>
+              <CardTitle className="mt-3">CTO Foundations</CardTitle>
               <CardDescription>
                 Consolidated 78-question response, portfolio maturity, framework analysis and school-level exceptions.
               </CardDescription>

@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Project Alignment",
-  description: "IT audit lifecycle management & cybersecurity assessment tool",
+  title: "Align IQ",
+  description: "Every client. Every service. One connected view.",
 };
 
 export default function RootLayout({

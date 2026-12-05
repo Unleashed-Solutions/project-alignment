@@ -585,6 +585,10 @@ export async function generateRecommendedProjects(
         endDate: lifecycleDueDate,
         clientId,
         siteId,
+        // Assessment findings enter the sales pipeline as "Flagged".
+        pipelineStage: "FLAGGED",
+        probability: 5,
+        source: "ASSESSMENT",
       },
       include: { tasks: true },
     });

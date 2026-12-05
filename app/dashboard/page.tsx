@@ -575,7 +575,7 @@ export default async function DashboardPage() {
     },
     {
       href: "/best-practice-cyber-compliance",
-      title: "Best Practice and Cyber Compliance",
+      title: "CTO Foundations",
       description: "Open the compliance overview for VCTO answers, Cyber Essentials readiness, CIS/CE+ alignment, Brilliant Basics, and Backup & DR.",
       meta: `${cyberScore.answeredCount.toLocaleString("en-GB")} VCTO answers · ${cyberEssentialsReadiness ? `${cyberEssentialsReadiness.blockers.length.toLocaleString("en-GB")} CE blockers` : "select a site for CE readiness"}`,
     },
