@@ -1,4 +1,5 @@
 import { WorkflowError, workflowChoice, workflowObject, workflowText } from "@/lib/workflow-input";
+import { quoteSelection } from "@/lib/quote-selections";
 
 export const OFFERINGS = [
   { value: "MANAGED_SERVICE", label: "Managed service" }, { value: "FRACTIONAL_CTO", label: "Fractional CTO" },
@@ -15,6 +16,7 @@ export type LeadPrediction = CommercialAmounts & { version: 1; offering: Offerin
 export type QuoteLine = {
   offering: Offering | null; description: string; billing: "MONTHLY" | "UPFRONT" | null;
   quantityMilli: number | null; unitCostPence: number | null; unitSellPence: number | null;
+  catalogueId?: string | null;
 };
 export type QuoteContent = { version: 1; termMonths: number | null; taxNote: string; lines: QuoteLine[] };
 const empty = (value: unknown) => value === null || value === undefined || value === "";
@@ -42,6 +44,12 @@ function months(value: unknown): number | null {
   return n;
 }
 function offering(value: unknown): Offering | null { return empty(value) ? null : workflowChoice(value, OFFERING_VALUES); }
+function catalogue(value: unknown, lineOffering: Offering | null, billing: QuoteLine["billing"]) {
+  if (empty(value)) return null;
+  const id = workflowText(value, "Catalogue selection", 100), selected = quoteSelection(id);
+  if (!selected || selected.offering !== lineOffering || selected.billing !== billing) throw new WorkflowError("Catalogue selection must match the line offering and billing basis. Use a manual line for a different service.");
+  return id;
+}
 export function parseLeadPrediction(input: unknown): LeadPrediction {
   const b = workflowObject(input, ["offering", "termMonths", "monthlyCost", "monthlySell", "upfrontCost", "upfrontSell", "taxNote"]);
   const prediction: LeadPrediction = { version: 1, offering: offering(b.offering), termMonths: months(b.termMonths),
@@ -72,11 +80,12 @@ export function parseQuoteContent(input: unknown): QuoteContent {
   if (!Array.isArray(b.lines) || b.lines.length > 100) throw new WorkflowError("Quote must contain at most 100 manual lines.");
   return { version: 1, termMonths: months(b.termMonths), taxNote: workflowText(b.taxNote, "VAT / pricing note", 1000),
     lines: b.lines.map((value) => {
-      const line = workflowObject(value, ["offering", "description", "billing", "quantity", "unitCost", "unitSell"]);
+      const line = workflowObject(value, ["offering", "description", "billing", "quantity", "unitCost", "unitSell", "catalogueId"]);
       const quantityMilli = decimalUnits(line.quantity, 3, "Quantity");
       if (quantityMilli === 0) throw new WorkflowError("Line quantity must be greater than zero, or blank in a draft.");
-      return { offering: offering(line.offering), description: workflowText(line.description, "Line description", 1000),
-        billing: empty(line.billing) ? null : workflowChoice(line.billing, ["MONTHLY", "UPFRONT"] as const),
+      const lineOffering = offering(line.offering), billing = empty(line.billing) ? null : workflowChoice(line.billing, ["MONTHLY", "UPFRONT"] as const);
+      return { offering: lineOffering, description: workflowText(line.description, "Line description", 1000),
+        billing, ...(line.catalogueId !== undefined ? { catalogueId: catalogue(line.catalogueId, lineOffering, billing) } : {}),
         quantityMilli, unitCostPence: moneyPence(line.unitCost, "Unit cost"), unitSellPence: moneyPence(line.unitSell, "Unit sell") };
     }) };
 }
@@ -84,11 +93,12 @@ export function readQuoteContent(raw: string): QuoteContent {
   const b = workflowObject(json(raw), ["version", "termMonths", "taxNote", "lines"]);
   if (b.version !== 1 || !Array.isArray(b.lines) || b.lines.length > 100) throw new WorkflowError("Invalid saved quote version or lines.", 500);
   return { version: 1, termMonths: months(b.termMonths), taxNote: workflowText(b.taxNote, "VAT / pricing note", 1000), lines: b.lines.map((value) => {
-    const line = workflowObject(value, ["offering", "description", "billing", "quantityMilli", "unitCostPence", "unitSellPence"]);
+    const line = workflowObject(value, ["offering", "description", "billing", "quantityMilli", "unitCostPence", "unitSellPence", "catalogueId"]);
     const quantityMilli = integer(line.quantityMilli, "Quantity");
     if (quantityMilli === 0) throw new WorkflowError("Saved quote has zero quantity.", 500);
-    return { offering: offering(line.offering), description: workflowText(line.description, "Description", 1000),
-      billing: empty(line.billing) ? null : workflowChoice(line.billing, ["MONTHLY", "UPFRONT"] as const),
+    const lineOffering = offering(line.offering), billing = empty(line.billing) ? null : workflowChoice(line.billing, ["MONTHLY", "UPFRONT"] as const);
+    return { offering: lineOffering, description: workflowText(line.description, "Description", 1000),
+      billing, ...(line.catalogueId !== undefined ? { catalogueId: catalogue(line.catalogueId, lineOffering, billing) } : {}),
       quantityMilli, unitCostPence: integer(line.unitCostPence, "Unit cost"), unitSellPence: integer(line.unitSellPence, "Unit sell") };
   }) };
 }
