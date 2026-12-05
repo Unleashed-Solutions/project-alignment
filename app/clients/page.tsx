@@ -13,11 +13,12 @@ export default async function ClientsPage() {
     (t, a) => ({
       open: t.open + a.pipeline.openValue,
       weighted: t.weighted + a.pipeline.weighted,
+      unknown: t.unknown + a.pipeline.unknownCount,
       gaps: t.gaps + a.coverage.gaps.length,
       flagged: t.flagged + a.flaggedItems,
       attention: t.attention + (a.visibility && ["CRITICAL", "WARNING"].includes(a.visibility.overall) ? 1 : 0),
     }),
-    { open: 0, weighted: 0, gaps: 0, flagged: 0, attention: 0 }
+    { open: 0, weighted: 0, unknown: 0, gaps: 0, flagged: 0, attention: 0 }
   );
 
   return (
@@ -34,7 +35,7 @@ export default async function ClientsPage() {
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <MetricCard label="Accounts" value={accounts.length} />
-        <MetricCard label="Open pipeline" value={money.format(totals.open)} detail={`${money.format(totals.weighted)} weighted`} tone="info" />
+        <MetricCard label="Open pipeline (year one)" value={money.format(totals.open)} detail={`${money.format(totals.weighted)} weighted · ${totals.unknown} unknown excluded`} tone="info" />
         <MetricCard label="Assessment flags" value={totals.flagged} detail="items flagged across inventories" tone="danger" />
         <MetricCard label="Service gaps" value={totals.gaps} detail="managed services not with Unleashed" tone="warning" />
         <MetricCard label="Need attention" value={totals.attention} detail="security, backup or service health" tone="danger" />

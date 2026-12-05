@@ -11,6 +11,7 @@ import { Pill, formatDate, money } from "@/components/platform/ui";
 import { PIPELINE_STAGE, PROJECT_SOURCE } from "@/lib/platform-constants";
 import type { PipelineRow } from "@/lib/pipeline";
 import { cn } from "@/lib/utils";
+import { CommercialTotals } from "@/components/workspace/commercial-fields";
 
 const STAGE_HEAD: Record<string, string> = {
   FLAGGED: "bg-brand-pink text-white",
@@ -21,7 +22,7 @@ const STAGE_HEAD: Record<string, string> = {
   CLOSED_LOST: "bg-brand-slate text-white",
 };
 
-const annual = (r: Pick<PipelineRow, "oneOff" | "monthly">) => r.oneOff + r.monthly * 12;
+const annual = (r: Pick<PipelineRow, "oneOff" | "monthly">) => r.oneOff === null || r.monthly === null ? null : r.oneOff + r.monthly * 12;
 
 export function PipelineDialog({
   trigger,
@@ -61,14 +62,14 @@ export function PipelineDialog({
           </Field>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      {!row || row.commercialSource === "LEGACY" ? <div className="grid grid-cols-2 gap-3">
         <Field label="One-off value £ (if not priced by tasks)">
-          <TextInput name="capExCost" inputMode="decimal" defaultValue={row && row.taskCount === 0 ? row.oneOff : ""} />
+          <TextInput name="capExCost" inputMode="decimal" defaultValue={row?.legacyCapExCost ?? ""} />
         </Field>
         <Field label="Monthly £">
-          <TextInput name="monthlyCost" inputMode="decimal" defaultValue={row && row.taskCount === 0 ? row.monthly : ""} />
+          <TextInput name="monthlyCost" inputMode="decimal" defaultValue={row?.legacyMonthlyCost ?? ""} />
         </Field>
-      </div>
+      </div> : <><CommercialTotals amounts={row.commercialAmounts} label={row.commercialSource === "OFFICIAL" ? "Official figures" : "Retained predictions"} /><Link className="text-sm underline" href={`/opportunities/quotes/${row.id}`}>Build / revise official quote</Link></>}
       <div className="grid grid-cols-2 gap-3">
         <Field label="Expected close">
           <TextInput name="expectedClose" type="date" defaultValue={row?.expectedClose?.slice(0, 10) ?? ""} />
@@ -84,21 +85,18 @@ export function PipelineDialog({
 
 export function PipelineBoard({ rows, showClient, clients, stageFilter = "" }: { rows: PipelineRow[]; showClient: boolean; clients?: { id: string; name: string }[]; stageFilter?: string }) {
   const { call } = useAction();
-  // Optimistic stage changes while the server catches up.
-  const [moved, setMoved] = React.useState<Record<string, string>>({});
-  const items = rows.map((r) => (moved[r.id] ? { ...r, stage: moved[r.id] } : r));
+  const items = rows;
   const [clientFilter, setClientFilter] = React.useState("");
   const [owner, setOwner] = React.useState("");
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const owners = [...new Set(rows.map((r) => r.owner).filter(Boolean))] as string[];
 
-  function onDragEnd(e: DragEndEvent) {
+  async function onDragEnd(e: DragEndEvent) {
     const id = String(e.active.id);
     const stage = e.over ? String(e.over.id) : null;
     const item = items.find((o) => o.id === id);
     if (!stage || !item || item.stage === stage) return;
-    setMoved((prev) => ({ ...prev, [id]: stage }));
-    call(() => moveProjectStage(id, stage), `Moved to ${PIPELINE_STAGE.label(stage)}`);
+    await call(() => moveProjectStage(id, stage), `Moved to ${PIPELINE_STAGE.label(stage)}`);
   }
 
   const visible = items.filter((o) => (!clientFilter || o.clientId === clientFilter) && (!owner || o.owner === owner) && (!stageFilter || o.stage === stageFilter));
@@ -110,14 +108,14 @@ export function PipelineBoard({ rows, showClient, clients, stageFilter = "" }: {
           <NativeSelect className="w-56 bg-white" value={clientFilter} onChange={(e) => setClientFilter(e.target.value)} placeholder="All clients" options={clients.map((c) => ({ value: c.id, label: c.name }))} />
         ) : null}
         {owners.length ? <NativeSelect className="w-48 bg-white" value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="All owners" options={owners.map((o) => ({ value: o, label: o }))} /> : null}
-        <p className="text-xs text-brand-slate">Drag cards between columns to move them through the pipeline. Values are one-off plus 12 months of recurring.</p>
+        <p className="text-xs text-brand-slate">Year-one sell = upfront + 12 monthly sells; not contract term. Unknown values excluded. Apply an official quote before Quoting.</p>
       </div>
       <DndContext id="pipeline-board" sensors={sensors} onDragEnd={onDragEnd}>
         <div className="grid auto-cols-[minmax(230px,1fr)] grid-flow-col gap-3 overflow-x-auto pb-3">
           {PIPELINE_STAGE.list.filter((stage) => !stageFilter || stage.value === stageFilter).map((stage) => {
             const cards = visible.filter((o) => o.stage === stage.value);
             return (
-              <Column key={stage.value} id={stage.value} label={stage.label} count={cards.length} total={cards.reduce((s, o) => s + annual(o), 0)}>
+              <Column key={stage.value} id={stage.value} label={stage.label} count={cards.length} total={cards.reduce((s, o) => s + (annual(o) ?? 0), 0)}>
                 {cards.map((o) => <Card key={o.id} o={o} showClient={showClient} />)}
               </Column>
             );
@@ -158,11 +156,11 @@ function Card({ o, showClient }: { o: PipelineRow; showClient: boolean }) {
         ) : null}
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-1">
-        <span className="text-base font-black tabular-nums">{money.format(annual(o))}</span>
+        <span className="text-base font-black tabular-nums">{annual(o) === null ? "Unknown" : money.format(annual(o)!)}</span>
         <span className="text-[11px] font-bold text-brand-slate">{o.probability}%</span>
       </div>
       <p className="text-[11px] text-brand-slate">
-        {money.format(o.oneOff)} one-off{o.monthly ? ` + ${money.format(o.monthly)}/mo` : ""}
+        {o.oneOff === null ? "Unknown" : money.format(o.oneOff)} upfront + {o.monthly === null ? "Unknown" : money.format(o.monthly)}/mo · {o.commercialSource === "OFFICIAL" ? "official quote" : o.commercialSource === "PREDICTION" ? "prediction" : "legacy"}
       </p>
       <div className="mt-2 flex items-center justify-between gap-1">
         <Pill tone={PROJECT_SOURCE.tone(o.source)}>{PROJECT_SOURCE.label(o.source)}</Pill>
@@ -170,6 +168,7 @@ function Card({ o, showClient }: { o: PipelineRow; showClient: boolean }) {
       </div>
       <div className="mt-1.5 flex items-center justify-between" onPointerDown={(e) => e.stopPropagation()}>
         <span className="truncate text-[11px] text-brand-slate">{o.owner ?? "Unassigned"}</span>
+        <Link className="text-xs underline" href={`/opportunities/quotes/${o.id}`}>Quote builder</Link>
         <PipelineDialog row={o} trigger={<Button variant="ghost" size="icon-xs" aria-label="Edit"><Pencil /></Button>} />
       </div>
     </div>

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FormDialog, NativeSelect, TextArea, TextInput } from "@/components/platform/form-controls";
 import { saveLeadReview } from "@/app/actions/lead-finder";
 import { LEAD_ROLES, type CompanyLead, type LeadSourceKind, type SavedLeadReview } from "@/lib/lead-finder";
+import { LeadPredictionFields } from "@/components/workspace/commercial-fields";
 
 export function LeadReviewDialog({
   kind, today, company, saved: persisted, suggested, onSaved,
@@ -128,6 +129,7 @@ export function LeadReviewDialog({
         I checked that this source refers to this organisation / notice, not a personal profile. This is a manual review, not automatic verification.
       </label>
       <p className="text-xs text-muted-foreground">Undated records cannot pass a dated filter. An announcement or a removed job advert is not proof that a post is filled; future appointments are not treated as already effective.</p>
+      <LeadPredictionFields initial={saved?.predictedCommercial ?? null} revision={saved?.commercialRevision ?? 1} readOnly={!!saved?.opportunityId} />
     </FormDialog>
   );
 }

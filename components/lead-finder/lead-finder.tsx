@@ -317,6 +317,7 @@ export function LeadFinder({
           <p className="text-xs text-muted-foreground">Source checked: {review.checkedOn ?? "Unknown"}; manual review, not automatic verification.</p>
           <div className="flex flex-wrap gap-2">{review.sourceUrl ? <ExternalLink href={review.sourceUrl}>User-reviewed source</ExternalLink> : null}
             {profileAvailable ? <LeadReviewDialog kind={review.sourceKind} today={asOf} saved={review} onSaved={onSaved} /> : null}
+            <a href={`/lead-finder/commercial?key=${encodeURIComponent(review.recordKey)}`} className="text-sm font-semibold underline">Commercial figures / convert</a>
           </div>
         </article>)}</div> : !availableCompanies.length && !availableTenders.length ? <EmptyState>No available / saved records match this type and dated window. Search an available source above; this does not mean no organisations or opportunities exist.</EmptyState> : null}
       </Section>

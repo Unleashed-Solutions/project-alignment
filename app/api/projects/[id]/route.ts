@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { promoteProjectCostsToActuals } from "@/lib/asset-db";
+import { assertClientAccess, getPlatformScope } from "@/lib/platform-scope";
 
 export async function GET(
   _request: Request,
@@ -70,6 +71,14 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  const project = await prisma.project.findUnique({ where: { id }, select: { clientId: true, parentAccountId: true, _count: { select: { quotes: true } } } });
+  if (!project) return NextResponse.json({ error: "Project not found" }, { status: 404 });
+  if (project.clientId) await assertClientAccess(project.clientId);
+  else {
+    const scope = await getPlatformScope();
+    if (!project.parentAccountId || !await prisma.client.count({ where: { id: { in: scope.clientIds }, parentAccountId: project.parentAccountId } })) return NextResponse.json({ error: "Project is outside the permitted Client scope" }, { status: 403 });
+  }
+  if (project._count.quotes || await prisma.leadReview.count({ where: { opportunityId: id } })) return NextResponse.json({ error: "This opportunity retains quote or converted-lead history. Close it instead of deleting its financial provenance." }, { status: 409 });
   await prisma.project.delete({ where: { id } });
   return NextResponse.json({ ok: true });
 }

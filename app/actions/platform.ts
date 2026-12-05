@@ -19,6 +19,8 @@ import { VENDOR_ORDER } from "@/lib/integrations/registry";
 import type { VendorKey } from "@/lib/integrations/types";
 import { canCreateServiceGap, parseManagedServiceChoices, ServiceChoiceError } from "@/lib/client-service-state";
 import { getClientServiceStates } from "@/lib/client-services.server";
+import { assertQuoting } from "@/lib/commercial";
+import { WorkflowError } from "@/lib/workflow-input";
 
 export type ActionResult = { ok: true; id?: string } | { ok: false; error: string };
 
@@ -58,7 +60,7 @@ async function run(fn: () => Promise<string | void>): Promise<ActionResult> {
     revalidatePath("/", "layout");
     return { ok: true, ...(id ? { id } : {}) };
   } catch (error) {
-    if (error instanceof Error && (error instanceof UserError || error.name === "ClientAccessError")) {
+    if (error instanceof Error && (error instanceof UserError || error instanceof WorkflowError || error.name === "ClientAccessError")) {
       return { ok: false, error: error.message };
     }
     console.error(error);
@@ -245,8 +247,9 @@ async function projectInScope(id: string) {
 
 export async function moveProjectStage(id: string, stage: string) {
   return run(async () => {
-    await projectInScope(id);
+    const project = await projectInScope(id);
     const next = PIPELINE_STAGE.parse(stage, "LIVE_PROJECT");
+    assertQuoting(next, project.pipelineStage, project.officialQuoteId);
     await prisma.project.update({
       where: { id },
       data: {
@@ -270,16 +273,18 @@ export async function savePipelineProject(fd: FormData) {
       probability: num(fd, "probability") ?? STAGE_PROBABILITY[stage],
       expectedClose: date(fd, "expectedClose"),
       owner: str(fd, "owner") ?? actorName,
-      capExCost: num(fd, "capExCost"),
-      monthlyCost: num(fd, "monthlyCost"),
+      ...(fd.has("capExCost") ? { capExCost: num(fd, "capExCost") } : {}),
+      ...(fd.has("monthlyCost") ? { monthlyCost: num(fd, "monthlyCost") } : {}),
       closedAt: CLOSED_STAGES.includes(stage) ? new Date() : null,
     };
     if (id) {
-      await projectInScope(id);
+      const project = await projectInScope(id);
+      assertQuoting(stage, project.pipelineStage, project.officialQuoteId);
       await prisma.project.update({ where: { id }, data: { name: req(fd, "name", "Name"), ...pipeline } });
       return id;
     }
     const clientId = req(fd, "clientId", "Client");
+    assertQuoting(stage, null, null);
     await assertClientAccess(clientId);
     const client = await prisma.client.findUnique({ where: { id: clientId }, select: { parentAccountId: true } });
     const project = await prisma.project.create({

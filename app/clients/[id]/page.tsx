@@ -28,11 +28,11 @@ export default async function ClientOverviewPage({ params }: { params: Promise<{
   if (!client) notFound();
   const account = accounts[0];
   const health = account.visibility?.overall ?? "UNKNOWN";
-  const open = pipeline.filter((p) => OPEN_STAGES.includes(p.stage)).sort((a, b) => OPEN_STAGES.indexOf(b.stage) - OPEN_STAGES.indexOf(a.stage) || dealValue(b) - dealValue(a));
+  const open = pipeline.filter((p) => OPEN_STAGES.includes(p.stage)).sort((a, b) => OPEN_STAGES.indexOf(b.stage) - OPEN_STAGES.indexOf(a.stage) || (dealValue(b) ?? 0) - (dealValue(a) ?? 0));
   const serviceStates = account.services;
 
   const kpis = [
-    { label: "Open pipeline", value: money.format(account.pipeline.openValue), sub: `${account.pipeline.openCount} opportunities`, color: "text-brand-cyan" },
+    { label: "Open pipeline (year one)", value: money.format(account.pipeline.openValue), sub: `${account.pipeline.openCount} opportunities · ${account.pipeline.unknownCount} unknown excluded`, color: "text-brand-cyan" },
     { label: "Weighted", value: money.format(account.pipeline.weighted), sub: `${money.format(account.pipeline.wonValue)} won`, color: "text-white" },
     { label: "Assessment flags", value: String(account.flaggedItems), sub: "inventory items", color: "text-brand-pink" },
     { label: "Service gaps", value: String(account.coverage.gaps.length), sub: "not with Unleashed", color: "text-amber-300" },
@@ -114,7 +114,7 @@ export default async function ClientOverviewPage({ params }: { params: Promise<{
                     <Pill tone={PIPELINE_STAGE.tone(p.stage)} className="w-24 justify-center">{PIPELINE_STAGE.label(p.stage)}</Pill>
                     <Link href={`/projects/${p.id}`} className="min-w-0 flex-1 truncate text-sm font-bold hover:text-brand-purple">{p.name}</Link>
                     <span className="text-xs text-brand-slate">{p.expectedClose ? formatDate(p.expectedClose) : ""}</span>
-                    <span className="w-24 text-right text-sm font-black tabular-nums">{money.format(dealValue(p))}</span>
+                    <span className="w-24 text-right text-sm font-black tabular-nums">{dealValue(p) === null ? "Unknown" : money.format(dealValue(p)!)}</span>
                   </li>
                 ))}
               </ul>

@@ -156,6 +156,10 @@ model LeadReview {
   headcountKind    String      @default("UNKNOWN")
   headcountMin     Int?
   headcountMax     Int?
+  predictedCommercial String?
+  commercialRevision  Int      @default(1)
+  opportunityId       String?
+  convertedAt         DateTime?
   updatedAt        DateTime    @updatedAt
   profile          UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
@@ -759,6 +763,10 @@ model Project {
   closedAt             DateTime?
   /// Set once the opportunity is pushed to HaloPSA (future two-way sync).
   haloOpportunityId    String?
+  predictedCommercial  String?
+  officialCommercial   String?
+  officialQuoteId      String?
+  commercialRevision   Int             @default(1)
   createdAt            DateTime        @default(now())
   updatedAt            DateTime        @updatedAt
 
@@ -771,10 +779,31 @@ model Project {
 
   tasks      ProjectTask[]
   activities Activity[]
+  quotes     OpportunityQuote[]
 
   @@index([clientId])
   @@index([parentAccountId])
   @@index([siteId])
+}
+
+model OpportunityQuote {
+  id              String   @id @default(cuid())
+  projectId       String
+  clientId        String
+  clientLabel     String
+  title           String
+  content         String
+  status          String   @default("DRAFT")
+  revision        Int      @default(1)
+  previousQuoteId String?
+  createdBy       String
+  appliedAt       DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  project         Project @relation(fields: [projectId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([projectId, createdAt])
+  @@index([clientId])
 }
 
 model ProjectTask {

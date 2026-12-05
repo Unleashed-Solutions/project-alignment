@@ -195,6 +195,9 @@ export type SavedLeadReview = {
   headcountMin: number | null;
   headcountMax: number | null;
   updatedAt: string;
+  predictedCommercial?: LeadPrediction | null;
+  commercialRevision?: number;
+  opportunityId?: string | null;
 };
 
 export function safeCompanySourceUrl(value: string): string {
@@ -324,3 +327,4 @@ export function parseLeadReview(fd: FormData, now = new Date()) {
     deadlineDate, publishedValue, purposes: sourceKind === "CHARITY" ? text("purposes", 2000) : null,
   };
 }
+import type { LeadPrediction } from "@/lib/commercial";

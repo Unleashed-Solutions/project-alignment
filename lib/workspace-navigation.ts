@@ -33,6 +33,8 @@ export function workspaceNavigation(clientId: string | null, serviceClientId: st
     ] },
     { title: "Opportunity management", accent: "pink", items: [
       item("New leads", "/lead-finder", "opportunity", { prefix: true }), item("All opportunities / values", "/pipeline", "opportunity"),
+      item("Saved lead commercial figures", "/lead-finder/commercial", "opportunity"),
+      item("Quote builder", "/opportunities/quotes", "opportunity", { prefix: true }),
       ...[["Flagged", "FLAGGED"], ["Live project", "LIVE_PROJECT"], ["Quoting", "QUOTING"], ["Forecast", "FORECAST"], ["Closed won", "WON"], ["Closed lost", "CLOSED_LOST"]].map(([l,s]) => item(l, `/pipeline?stage=${s}`, "opportunity")),
       item("Sales reports", "/reports?section=SALES", "reports"),
     ] },
