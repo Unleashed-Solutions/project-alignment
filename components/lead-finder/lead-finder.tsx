@@ -52,7 +52,7 @@ export function LeadFinder({
   const range = leadDateRange(timeframe, asOf);
   const reviewMap = new Map(initialReviews.map((r) => [r.recordKey, r]));
   for (const review of Object.values(localReviews)) reviewMap.set(review.recordKey, review);
-  const sourceReviews = [...reviewMap.values()].filter((review) =>
+  const sourceReviews = [...reviewMap.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 100).filter((review) =>
     (reviewType === "ALL" || review.sourceKind === reviewType) &&
     (review.sourceKind !== "RECRUITMENT" || roles.includes(review.role ?? "")));
   const visibleReviews = sourceReviews.filter((review) => showAllReviews || dateInLeadRange(review.eventDate, range));
