@@ -67,7 +67,7 @@ export function computeCoverage(rows: { serviceKey: string; status: string; vend
   };
 }
 
-async function flaggedCounts(clientIds: string[]) {
+export async function flaggedCounts(clientIds: string[]) {
   const where = { clientId: { in: clientIds }, flagged: true };
   const groups = await Promise.all([
     prisma.dataInfraAsset.groupBy({ by: ["clientId"], where, _count: true }),

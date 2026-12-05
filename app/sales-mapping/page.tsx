@@ -1,0 +1,16 @@
+import Link from "next/link";
+import { MetricCard, PageHeader } from "@/components/dashboard/focused-dashboard";
+import { Section } from "@/components/platform/ui";
+import { DashboardScope, SectionFunctions } from "@/components/workspace/section-dashboard";
+import { getSectionDashboardScope } from "@/lib/section-dashboard-scope";
+import { getClientServiceStates } from "@/lib/client-services.server";
+import { computeCoverage, flaggedCounts } from "@/lib/accounts";
+import { prisma } from "@/lib/prisma";
+export default async function SalesMappingDashboard({ searchParams }: { searchParams: Promise<{ client?: string }> }) {
+  const query = await searchParams, scope = await getSectionDashboardScope(query.client);
+  const [states, flags, controlCount] = await Promise.all([getClientServiceStates(scope.clientIds), flaggedCounts(scope.clientIds), prisma.cyberControl.count({ where: { clientId: { in: scope.clientIds } } })]);
+  const rows = scope.clients.filter((c)=>scope.clientIds.includes(c.id)).map((c)=>({client:c,coverage:computeCoverage(states.get(c.id) ?? []),services:states.get(c.id) ?? [], flags:flags.get(c.id) ?? 0}));
+  return <div className="space-y-6"><PageHeader title="Sales mapping dashboard" eyebrow={scope.label} accent="purple" description="Actual CTO / CISO workshop status, assessment flags and recorded product controls. Completion means recorded work / answers, not certification. No new assessment or vendor feed is generated." /><DashboardScope scope={scope} />
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><MetricCard label="CTO workshops complete" value={rows.reduce((s,r)=>s+r.coverage.ctoDone,0)} detail={`of ${rows.reduce((s,r)=>s+r.coverage.ctoTotal,0)} Client workshop slots`} /><MetricCard label="CISO workshops complete" value={rows.reduce((s,r)=>s+r.coverage.cisoDone,0)} detail={`of ${rows.reduce((s,r)=>s+r.coverage.cisoTotal,0)} Client workshop slots`} /><MetricCard label="Flagged inventory findings" value={rows.reduce((s,r)=>s+r.flags,0)} tone="warning" /><MetricCard label="Recorded cyber / product controls" value={controlCount} detail="Existing records; not live alerts" /></div>
+    <Section title="Workshop / assessment coverage by Client">{rows.length ? <div className="space-y-3">{rows.map((r)=><div className="rounded border p-3 text-sm" key={r.client.id}><Link className="font-semibold underline" href={`/account-management?client=${r.client.id}`}>{r.client.name}</Link><p>CTO {r.coverage.ctoDone}/{r.coverage.ctoTotal} complete · CISO {r.coverage.cisoDone}/{r.coverage.cisoTotal} complete · {r.flags} flagged items</p><p>{r.coverage.ctoActive+r.coverage.cisoActive} planned / active workshops. Other incomplete / unknown slots remain explicitly uncompleted.</p></div>)}</div> : <p>No Client assessment coverage available.</p>}</Section><SectionFunctions title="Sales mapping" scope={scope} /></div>;
+}

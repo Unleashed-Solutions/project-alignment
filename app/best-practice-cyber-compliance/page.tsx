@@ -17,8 +17,9 @@ import { getBrilliantBasics } from "@/lib/flagged-items";
 import { getBackupDrStatuses } from "@/lib/backup-dr";
 import { getUsedDataCapacityTb } from "@/lib/data-infra-capacity";
 import { prisma } from "@/lib/prisma";
+import Link from "next/link";
 
-const COMPLIANCE_TABS = ["questionnaire", "brilliant-basics", "backup-dr"] as const;
+const COMPLIANCE_TABS = ["questionnaire", "cyber-essentials-readiness", "brilliant-basics", "backup-dr"] as const;
 
 type ComplianceTab = (typeof COMPLIANCE_TABS)[number];
 
@@ -120,8 +121,9 @@ export default async function BestPracticeCyberComplianceDashboardPage({
     <FocusedDashboardShell
       title="CTO Foundations"
       scopeName={scope.scopeName}
-      description="Focused dashboard combining the VCTO questionnaire and Cyber Essentials readiness so compliance gaps can be reported together."
+      description="One CTO Foundations workshop: CTO Questionnaire, Cyber Essentials Readiness, Brilliant Basics, and Backup and DR. These are components, not four separate peer audits. Existing questionnaire completion is not proof of independent technical assurance."
     >
+      <nav aria-label="CTO Foundations components" className="flex flex-wrap gap-3">{[["questionnaire","CTO Questionnaire"],["cyber-essentials-readiness","Cyber Essentials Readiness"],["brilliant-basics","Brilliant Basics"],["backup-dr","Backup and DR"]].map(([tab,label])=><Link key={tab} aria-current={defaultTab===tab ? "page" : undefined} className="rounded border px-3 py-2 text-sm font-semibold" href={`/best-practice-cyber-compliance?tab=${tab}`}>{label}</Link>)}<Link className="rounded border px-3 py-2 text-sm font-semibold" href={`/reports?section=SALES_MAPPING&report=compliance&client=${scope.client.id}`}>CTO Foundations Report</Link></nav>
       {defaultTab === "questionnaire" && (
         <>
           <div className="grid gap-4 md:grid-cols-4">
@@ -163,6 +165,7 @@ export default async function BestPracticeCyberComplianceDashboardPage({
       )}
 
       {defaultTab === "brilliant-basics" && <BrilliantBasicsCard basics={basics} siteBasics={siteBasics} />}
+      {defaultTab === "cyber-essentials-readiness" && <CyberEssentialsReadinessCard readiness={readiness} aggregateView={false} />}
 
       {defaultTab === "backup-dr" && (
         <BackupDrCard

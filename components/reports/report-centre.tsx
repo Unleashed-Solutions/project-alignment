@@ -37,20 +37,22 @@ export function ReportCentre({
   reports,
   parents,
   initialParentId,
+  initialClientId,
 }: {
   reports: ReportCatalogueItem[];
   parents: ParentOption[];
   initialParentId?: string;
+  initialClientId?: string;
 }) {
   const router = useRouter(), pathname = usePathname(), searchParams = useSearchParams();
   const section = searchParams.get("section") || "ALL";
   const visibleReports = React.useMemo(() => filterReportCatalogue(reports, section), [reports, section]);
-  const initialParent = parents.find((parent) => parent.id === initialParentId) ?? parents[0];
+  const initialParent = parents.find((parent)=>parent.children.some(c=>c.id===initialClientId)) ?? parents.find((parent) => parent.id === initialParentId) ?? parents[0];
   const [parentId, setParentId] = React.useState(initialParent?.id ?? "");
   const [selectedClients, setSelectedClients] = React.useState<string[]>(
-    initialParent?.children[0]?.id ? [initialParent.children[0].id] : [],
+    initialClientId && initialParent?.children.some(c=>c.id===initialClientId) ? [initialClientId] : initialParent?.children[0]?.id ? [initialParent.children[0].id] : [],
   );
-  const [selectedReport, setSelectedReport] = React.useState<string>("");
+  const [selectedReport, setSelectedReport] = React.useState<string>(()=>reports.some(r=>r.key===searchParams.get("report")) ? searchParams.get("report")! : "");
   const [generating, setGenerating] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const parent = parents.find((item) => item.id === parentId);

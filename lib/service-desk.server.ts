@@ -25,10 +25,11 @@ export async function serviceDeskOptions() {
   ]);
   return { clients: clients.map((c) => ({ id: c.id, name: c.isParentRecord ? c.parentAccount?.name ?? c.name : c.name })), people: scope.people, problems: problems.map((p) => ({ ...p, createdAt: p.createdAt.toISOString() })) };
 }
-export async function listServiceTickets() {
+export async function listServiceTickets(clientId?: string) {
   const scope = await getPlatformScope();
+  if(clientId&&!scope.clientIds.includes(clientId))throw new WorkflowError("Client is unavailable in the permitted scope.",403);
   const now = new Date();
-  return (await prisma.serviceTicket.findMany({ where: scope.clientWhere, orderBy: { updatedAt: "desc" } })).map((row) => view(row, now));
+  return (await prisma.serviceTicket.findMany({ where: {...scope.clientWhere,...(clientId?{clientId}:{})}, orderBy: { updatedAt: "desc" } })).map((row) => view(row, now));
 }
 export async function getServiceTicket(id: string) {
   workflowId(id, true);

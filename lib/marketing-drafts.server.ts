@@ -32,11 +32,12 @@ async function context() {
   return { ...scope, attribution: identity?.person.name ?? scope.actorName };
 }
 
-export async function listMarketingDrafts(toolKey?: string) {
+export async function listMarketingDrafts(toolKey?: string, clientId?: string) {
   if (toolKey) marketingTool(toolKey);
   const scope = await getPlatformScope();
+  if (clientId && !scope.clientIds.includes(clientId)) throw new MarketingError("Client is unavailable in the permitted scope.", 403);
   const rows = await prisma.marketingDraft.findMany({
-    where: { ...where(scope.clientIds), ...(toolKey ? { toolKey } : {}) }, take: 100, orderBy: { updatedAt: "desc" },
+    where: { ...where(scope.clientIds), ...(toolKey ? { toolKey } : {}), ...(clientId ? {clientId} : {}) }, take: 100, orderBy: { updatedAt: "desc" },
     select: { id: true, toolKey: true, title: true, clientId: true, projectId: true, clientLabel: true, projectLabel: true, ownerLabel: true, status: true, revision: true, basedOnId: true, createdAt: true, updatedAt: true, finalisedAt: true },
   });
   return rows.map(summary);

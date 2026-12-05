@@ -4,11 +4,17 @@ import { MarketingSavedList } from "@/components/workspace/marketing-saved-list"
 import { listMarketingDrafts } from "@/lib/marketing-drafts.server";
 import { Pill, Section } from "@/components/platform/ui";
 import Link from "next/link";
+import { MetricCard } from "@/components/dashboard/focused-dashboard";
+import { DashboardScope, SectionFunctions } from "@/components/workspace/section-dashboard";
+import { getSectionDashboardScope } from "@/lib/section-dashboard-scope";
 
-export default async function MarketingPage() {
-  const drafts = await listMarketingDrafts();
+export default async function MarketingPage({ searchParams }: { searchParams: Promise<{ client?: string }> }) {
+  const query=await searchParams, scope=await getSectionDashboardScope(query.client);
+  const drafts = await listMarketingDrafts(undefined,scope.clientId??undefined);
   return <div className="space-y-6">
     <StructureIndex title="Marketing" description="Write your own briefs, explicitly save shared drafts in the app and retain old browser copies. Proposals can be finalised as in-app snapshots and revised as new drafts; nothing is sent or published. AI, knowledge sources and external connections remain deferred." basePath="/marketing" entries={MARKETING_TOOLS} />
+    <DashboardScope scope={scope} />
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><MetricCard label="Loaded saved drafts" value={drafts.length} detail="Latest up to 100 accessible records; filtered by Client" /><MetricCard label="Draft proposals" value={drafts.filter(d=>d.toolKey==="proposals"&&d.status==="DRAFT").length} /><MetricCard label="Finalised proposal snapshots" value={drafts.filter(d=>d.toolKey==="proposals"&&d.status==="FINALISED").length} detail="Not sent / accepted / won" /><MetricCard label="Other content drafts" value={drafts.filter(d=>d.toolKey!=="proposals").length} detail="Email / LinkedIn / collateral; manual only" /></div>
     <MarketingSavedList drafts={drafts} />
     <Section title="Pre-sales / project handover" description="User-authored Scope of Works, planned engineer/task/time allocation and an explicit duplicate-safe handover. No generated scope or automatic sale-won change."><Link href="/marketing/scopes" className="font-semibold underline">Open Scope of Works</Link></Section>
     <div id="connections"><Section title="Connections / Knowledge sources to connect" description="Pending checklist only. No connections, accounts, downloads, OAuth or generation are being activated.">
@@ -25,5 +31,6 @@ export default async function MarketingPage() {
       ].map(([title, detail]) => <div key={title} className="rounded-xl border p-4"><div className="flex flex-wrap justify-between gap-2"><h3 className="font-semibold">{title}</h3><Pill>Pending / not connected</Pill></div><p className="mt-2 text-sm text-muted-foreground">{detail}</p></div>)}</div>
       <div className="mt-4 rounded-xl border border-dashed p-4 text-sm"><p className="font-semibold">Existing Lead Finder pending source: Companies House free API key</p><p className="mt-1 text-muted-foreground">Private configuration is still needed; no new connection is being made here.</p><Link className="mt-2 inline-block font-semibold underline" href="/lead-finder">View existing Lead Finder coverage</Link></div>
     </Section></div>
+    <SectionFunctions title="Marketing" scope={scope} />
   </div>;
 }
