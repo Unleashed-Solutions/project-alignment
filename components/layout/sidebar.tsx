@@ -5,6 +5,7 @@ import { useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/layout/logo";
+import { MARKETING_TOOLS, RECOMMENDATION_AREAS } from "@/lib/workspace-structures";
 import {
   AppWindow,
   ArrowRightLeft,
@@ -53,12 +54,24 @@ const ACCENT_ICON: Record<Accent, string> = {
 };
 
 const WORKSPACE: NavItem[] = [
+  { href: "/homepage", label: "Homepage", icon: Home },
   { href: "/clients", label: "Clients", icon: Building2 },
   { href: "/lead-finder", label: "Lead Finder", icon: Search },
   { href: "/pipeline", label: "All-client pipeline", icon: Kanban },
   { href: "/service-reporting", label: "Service reporting", icon: Activity },
   { href: "/home", label: "Portfolio overview", icon: Home },
   { href: "/reports", label: "Report Centre", icon: FileText },
+];
+
+const GLOBAL_SECTIONS: NavSection[] = [
+  { title: "Marketing", accent: "pink", items: [
+    { href: "/marketing", label: "Marketing overview", icon: FileText },
+    ...MARKETING_TOOLS.map((tool) => ({ href: `/marketing/${tool.key}`, label: tool.title, icon: FileText, indent: true })),
+  ] },
+  { title: "Recommendations", accent: "purple", items: [
+    { href: "/recommendations", label: "Recommendations overview", icon: BrainCircuit },
+    ...RECOMMENDATION_AREAS.map((area) => ({ href: `/recommendations/${area.key}`, label: area.title, icon: ClipboardCheck, indent: true })),
+  ] },
 ];
 
 function clientSections(clientId: string): NavSection[] {
@@ -158,11 +171,30 @@ export function Sidebar({
     return [...params.entries()].every(([key, value]) => searchParams.get(key) === value);
   }
 
-  const activeSection = sections.find((s) => s.items.some((i) => isActiveHref(i.href)));
+  const activeSection = [...GLOBAL_SECTIONS, ...sections].find((s) => s.items.some((i) => isActiveHref(i.href)));
   const openSection = manual && manual.path === pathname ? manual.title : activeSection?.title ?? null;
   const setOpenSection = (title: string | null) => setManual({ path: pathname, title });
 
   const overviewHref = currentClient ? `/clients/${currentClient.id}` : null;
+
+  function renderSection(section: NavSection) {
+    const open = openSection === section.title;
+    const active = activeSection?.title === section.title;
+    return (
+      <div key={section.title}>
+        <button type="button" onClick={() => setOpenSection(open ? null : section.title)}
+          className={cn("flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[11px] font-black uppercase tracking-[0.16em] transition-colors", active ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/6 hover:text-white")}
+          aria-expanded={open}>
+          <span className={cn("h-4 w-1 shrink-0 rounded-full", ACCENT_BAR[section.accent])} />
+          <span className="flex-1">{section.title}</span>
+          <ChevronDown className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")} />
+        </button>
+        {open ? <div className="mt-1 space-y-0.5">{section.items.map((item) => (
+          <NavLink key={item.href} item={item} active={item.href === "/marketing" || item.href === "/recommendations" ? pathname === item.href : isActiveHref(item.href)} accent={section.accent} />
+        ))}</div> : null}
+      </div>
+    );
+  }
 
   return (
     <aside className="sticky top-0 hidden h-screen bg-navy text-[#d6e2f4] md:flex md:w-[280px] md:flex-col">
@@ -182,6 +214,8 @@ export function Sidebar({
           ))}
         </div>
 
+        <div className="space-y-2">{GLOBAL_SECTIONS.map(renderSection)}</div>
+
         {currentClient ? (
           <div className="space-y-2">
             <Link
@@ -196,34 +230,7 @@ export function Sidebar({
               <p className={cn("mt-0.5 text-xs", pathname === overviewHref ? "text-brand-slate" : "text-white/55")}>Client overview →</p>
             </Link>
 
-            {sections.map((section) => {
-              const open = openSection === section.title;
-              const active = activeSection?.title === section.title;
-              return (
-                <div key={section.title}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenSection(open ? null : section.title)}
-                    className={cn(
-                      "flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[11px] font-black uppercase tracking-[0.16em] transition-colors",
-                      active ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/6 hover:text-white"
-                    )}
-                    aria-expanded={open}
-                  >
-                    <span className={cn("h-4 w-1 shrink-0 rounded-full", ACCENT_BAR[section.accent])} />
-                    <span className="flex-1">{section.title}</span>
-                    <ChevronDown className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")} />
-                  </button>
-                  {open ? (
-                    <div className="mt-1 space-y-0.5">
-                      {section.items.map((item) => (
-                        <NavLink key={item.href} item={item} active={isActiveHref(item.href)} accent={section.accent} />
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-              );
-            })}
+            {sections.map(renderSection)}
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-white/20 p-4 text-sm text-white/70">

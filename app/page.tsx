@@ -53,7 +53,7 @@ export default function LandingPage() {
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-4">
             <Link
-              href="/clients"
+              href="/enter"
               className="inline-flex h-14 items-center gap-3 rounded-full bg-brand-cyan px-8 text-base font-black text-navy shadow-[0_18px_40px_-12px_rgba(18,199,233,0.7)] transition hover:bg-white"
             >
               Enter Align IQ <ArrowRight className="size-5" />

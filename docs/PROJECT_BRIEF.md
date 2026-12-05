@@ -21,7 +21,15 @@ Live data (Visibility) → flags & assessments → recommended projects → oppo
 
 ## Structure: everything is driven by the client
 
-Landing page → **Clients** (CRM list) → open a client → everything for that account:
+Landing page → **Enter Align IQ** (person/workstream selection, not sign-in) → **Homepage** → open a Client → everything for that account:
+
+**Homepage** provides display-only executive, technology, client-excellence, service-desk and commercial focuses using existing scoped read models. Sales, Marketing and Senior leadership workstreams are independent of the person's title. Everyone retains full local access and all accounts remain visible; no assignments or permission controls are introduced. Existing Portfolio overview and all operational navigation remain in place. The local backend profile stub remains unchanged; choosing a display identity is not an authenticated identity or a reassignment of existing profile-owned records.
+
+Requested staff display names/titles are supplied privately through `ALIGN_IQ_WORKSPACE_PEOPLE` (a JSON array of `key`, `name`, `title`, `focus`), never tracked in this public repository. Supported focuses: `executive`, `technology`, `client-excellence`, `service-desk`, `commercial`. Without configuration the entry page lists existing local profiles; invalid configuration surfaces an error. Selection uses separate HTTP-only presentation cookies and does not overwrite profile/customer rows.
+
+**Marketing** has one heading with Sales proposal builder, LinkedIn post generator, Email campaign builder and Sales collateral. These are manual briefs with explicit browser-only Save/Load and draft previews, separated by selected display person/tool/account. No automatic server writes, AI content generation, document export, SharePoint, Outlook, LinkedIn connection or send/post actions are enabled.
+
+**Recommendations** has one heading with planned structures for lead qualification/scoring, lead-to-client journey, next-best actions, evidence-backed recommendations, commercial decisions, delivery/benefits and data freshness/provenance. No recommendation engine, access/approval controls, duplicated Lead Finder or new operational backend is introduced.
 
 | Section | Contents | Colour |
 |---|---|---|
@@ -53,7 +61,7 @@ Cross-client views: **All-client pipeline**, **Service reporting (all clients)**
 - **Repo goes private at launch** (when hosting in Azure). Until then real client data stays in the git-ignored local database only.
 - **Everything is client-driven** (see Structure). Opportunities live in Strategic Planning as project pipeline stages, not a separate CRM table.
 - **A workshop is an assessment**; if an assessment flags something, that's an opportunity.
-- **Marketing is paused.**
+- **Marketing page structures are available.** Functional generation, external connections, sending/posting and document workflows remain deferred.
 - **Microsoft Defender is in Service Reporting** alongside CyberSmart, HaloPSA and Acronis. Connectors are stubbed and run on demo data until API keys are added.
 - **Halo opportunities later:** stages will map to Halo, and creating an opportunity here should create one in Halo (`haloOpportunityId` field and `HALO_STAGE_MAP` placeholder in place).
 

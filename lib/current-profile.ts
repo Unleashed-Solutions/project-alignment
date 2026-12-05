@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import type { Prisma, UserProfile } from "@prisma/client";
 
+export { getWorkspaceIdentity, getWorkspacePeople } from "@/lib/workspace-identity.server";
+
 export const CURRENT_PROFILE_COOKIE = "currentProfileId";
 
 export async function getAllProfiles() {

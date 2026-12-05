@@ -27,7 +27,7 @@ export function ShellFrame({
   currentClient,
 }: ShellFrameProps) {
   const pathname = usePathname();
-  const isLandingPage = pathname === "/";
+  const isLandingPage = pathname === "/" || pathname === "/enter";
 
   if (isLandingPage) {
     return (
