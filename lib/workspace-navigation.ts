@@ -36,6 +36,7 @@ export function workspaceNavigation(clientId: string | null, serviceClientId: st
   return [
     { title: "Account management", accent: "cyan", items: [
       item("All Parents / Clients", "/clients", "account", { prefix: true }),
+      item("Renewals", `/account-management/renewals?client=${encodeURIComponent(clientId ?? "all")}`, "account"),
       item("Details / address / contacts", client("/details") ?? "/account-management?pick=details&client=all", "account"),
       item("Contacts", client("/contacts") ?? "/account-management?pick=contacts&client=all", "account"), item("Current services procured", client("#current-services"), "service"),
       scoped("Client inventory", "/core-asset-inventory", "Client inventory"),
@@ -80,6 +81,7 @@ export function workspaceNavigation(clientId: string | null, serviceClientId: st
       item("Planning reports", "/reports?section=PLANNING", "reports"),
     ] },
     { title: "Project management", accent: "navy", items: [
+      item("Delivered profitability", `/project-management/profitability?client=${encodeURIComponent(clientId ?? "all")}`, "project"),
       item("Live projects", "/project-management?view=live", "project"),
       item("Project planning board", "/project-management", "project"),
       item("Project reports", "/reports?section=PROJECT_MANAGEMENT", "reports"),

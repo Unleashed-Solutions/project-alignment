@@ -79,6 +79,7 @@ export async function DELETE(
     if (!project.parentAccountId || !await prisma.client.count({ where: { id: { in: scope.clientIds }, parentAccountId: project.parentAccountId } })) return NextResponse.json({ error: "Project is outside the permitted Client scope" }, { status: 403 });
   }
   if (project._count.quotes || await prisma.leadReview.count({ where: { opportunityId: id } })) return NextResponse.json({ error: "This opportunity retains quote or converted-lead history. Close it instead of deleting its financial provenance." }, { status: 409 });
+  if (await prisma.projectActualSnapshot.count({ where: { projectId: id, clientId: project.clientId, parentAccountId: project.parentAccountId } })) return NextResponse.json({ error: "This project retains delivered-actuals history. Close it instead of deleting its financial provenance." }, { status: 409 });
   await prisma.project.delete({ where: { id } });
   return NextResponse.json({ ok: true });
 }

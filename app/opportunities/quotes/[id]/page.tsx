@@ -17,5 +17,6 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
     <Section title={selected ? `${selected.title} · ${selected.status}${project.officialQuoteId === selected.id ? " · Current" : ""}` : "Create a manual draft quote"}><QuoteEditor key={selected ? `${selected.id}:${selected.revision}` : "new"} project={project} quote={selected ?? null} /></Section>
     <Section title="Quote history" description="Official snapshots cannot be edited. Linked draft revisions preserve their previous quote; applying another official snapshot changes only the current selection."><Link className="mr-4 inline-block underline" href={`/opportunities/quotes/${id}`}>New blank draft</Link>{quotes.length ? <div className="mt-3 space-y-2">{quotes.map((q) => <Link key={q.id} className="block rounded border p-3 text-sm" href={`/opportunities/quotes/${id}?quote=${q.id}`}>{q.title} · {q.status} · {new Date(q.createdAt).toLocaleDateString("en-GB")}{q.previousQuoteId ? " · linked revision" : ""}{q.id === project.officialQuoteId ? " · CURRENT OFFICIAL" : ""}</Link>)}</div> : <p className="mt-3">No saved quotes yet.</p>}</Section>
     <Link href={`/projects/${id}`} className="underline">Existing project / tasks</Link>
+    <Link href={`/projects/${id}/profitability`} className="ml-4 underline">Delivered actuals / profitability</Link>
   </div>;
 }

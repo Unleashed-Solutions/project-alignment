@@ -914,6 +914,37 @@ model ScopeOfWork {
   @@index([clientId, updatedAt])
 }
 
+model RenewalPlanSnapshot {
+  id        String   @id @default(cuid())
+  clientId  String
+  sourceKey String
+  revision  Int
+  content   String
+  actor     String
+  createdAt DateTime @default(now())
+
+  @@unique([clientId, sourceKey, revision])
+  @@index([clientId])
+}
+
+model ProjectActualSnapshot {
+  id              String   @id @default(cuid())
+  projectId       String
+  clientId        String?
+  parentAccountId String?
+  basis           String
+  periodKey       String
+  revision        Int
+  content         String
+  quoteSnapshot   String?
+  quoteId         String?
+  actor           String
+  createdAt       DateTime @default(now())
+
+  @@unique([projectId, basis, periodKey, revision])
+  @@index([clientId, projectId])
+}
+
 // =====================================================================
 // Align IQ client record: contacts, current services, licensing,
 // activity, and Service Reporting connectors. Status/type fields are plain
