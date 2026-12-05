@@ -51,7 +51,7 @@ export default async function ClientOverviewPage({ params }: { params: Promise<{
     { href: "/core-asset-inventory", title: "Client Inventory", text: `${account.flaggedItems} flagged items across compute, servers, network, cyber and software`, icon: ClipboardCheck, bar: "bg-brand-cyan" },
     { href: "/assessments/copilot-adoption", title: "CTO Workshops", text: `${account.coverage.ctoDone} of ${account.coverage.ctoTotal} complete`, icon: Layers, bar: "bg-brand-cyan" },
     { href: "/best-practice-cyber-compliance", title: "CISO Workshops", text: `${account.coverage.cisoDone} of ${account.coverage.cisoTotal} complete`, icon: ShieldCheck, bar: "bg-brand-purple" },
-    { href: "/project-microsoft", title: "Product Consolidation", text: "Microsoft and Acronis solution workstreams", icon: Building2, bar: "bg-brand-pink" },
+    { href: "/product-consolidation", title: "Product Consolidation", text: "Place cyber controls into Microsoft or Acronis", icon: Building2, bar: "bg-brand-pink" },
     { href: "/roadmap", title: "Strategic Planning", text: "Flagged items, projects and roadmap", icon: CalendarRange, bar: "bg-navy" },
     { href: "/reports", title: "Reports", text: "Client reports from the Report Centre", icon: FileText, bar: "bg-navy" },
   ];

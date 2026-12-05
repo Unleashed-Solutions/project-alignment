@@ -313,6 +313,36 @@ function matchesOtherMicrosoftArea(text: string) {
   return !isExcludedAutomaticMicrosoftMapping(text) && includesAny(text, OTHER_MICROSOFT_KEYWORDS);
 }
 
+/** Text used to auto-match a cyber control to a Microsoft workstream. */
+export function cyberControlMicrosoftText(control: {
+  controlArea: string;
+  solutionSupplier: string | null;
+  coverage: string | null;
+  evidenceNotes: string | null;
+  actionsRequired: string | null;
+  flagReasons: string | null;
+  warnReasons: string | null;
+}) {
+  return [
+    control.controlArea,
+    control.solutionSupplier,
+    control.coverage,
+    control.evidenceNotes,
+    control.actionsRequired,
+    control.flagReasons,
+    control.warnReasons,
+  ].join(" ");
+}
+
+/** The Microsoft workstream a cyber control would be auto-mapped to, if any (first match wins, as in the report). */
+export function suggestMicrosoftProjectKey(control: Parameters<typeof cyberControlMicrosoftText>[0]): MicrosoftProjectKey | null {
+  const text = cyberControlMicrosoftText(control);
+  return MICROSOFT_PROJECTS.find((project) => matchesMicrosoftProject(text, project))?.key ?? null;
+}
+
+/** Stored as a Microsoft assignment's projectKey when a consultant has decided a control is not Microsoft. */
+export const NOT_MICROSOFT_KEY = "NONE";
+
 function scopeLabel(client: Client, site: Site | null) {
   if (site) return site.name;
   return client.isMultiSite ? `${client.name} - all sites` : client.name;
@@ -367,6 +397,8 @@ export async function getMicrosoftProjectReport(clientId: string, siteId: string
       .filter((assignment) => projectKeySet.has(assignment.projectKey as MicrosoftProjectKey))
       .map((assignment) => [`${assignment.sourceType}:${assignment.scopeId}:${assignment.sourceId}`, assignment])
   );
+  // Any stored decision (a workstream, or NOT_MICROSOFT_KEY) switches off automatic mapping for that item.
+  const decidedItemKeys = new Set(assignments.map((assignment) => `${assignment.sourceType}:${assignment.scopeId}:${assignment.sourceId}`));
   const answerByScopeAndQuestion = new Map(answers.map((answer) => [`${answer.scopeId}:${answer.questionKey}`, answer]));
   const questionnaireScopes = site
     ? [{ scopeId: site.id, siteId: site.id }]
@@ -465,7 +497,7 @@ export async function getMicrosoftProjectReport(clientId: string, siteId: string
 
     const autoCyberControls = cyberControls
       .filter((control) => !assignedCyberControlIds.has(control.id))
-      .filter((control) => !assignmentByItemKey.has(cyberItemKey(control)))
+      .filter((control) => !decidedItemKeys.has(cyberItemKey(control)))
       .filter((control) =>
         matchesMicrosoftProject(cyberControlMappingText(control), project)
       );
@@ -528,7 +560,7 @@ export async function getMicrosoftProjectReport(clientId: string, siteId: string
 
   const otherCyberItems: MicrosoftOtherItem[] = cyberControls
     .filter((control) => !assignedCyberControlIds.has(control.id))
-    .filter((control) => !assignmentByItemKey.has(cyberItemKey(control)))
+    .filter((control) => !decidedItemKeys.has(cyberItemKey(control)))
     .filter((control) => matchesOtherMicrosoftArea(cyberControlMappingText(control)))
     .map((control) => ({
       id: `other-cyber-${control.id}`,
