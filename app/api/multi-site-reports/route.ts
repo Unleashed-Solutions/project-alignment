@@ -21,6 +21,7 @@ import {
   buildUbiquitiUnifiProfile,
 } from "@/lib/network-infra-summary";
 import { prisma } from "@/lib/prisma";
+import { getFoundationReportScopes } from "@/lib/cto-foundations-report.server";
 
 const CORE_CATEGORIES: AssetCategorySlug[] = [
   "data-infra",
@@ -255,7 +256,7 @@ function roundRobin<T extends { clientId: string }>(items: T[], clientIds: strin
   return selected;
 }
 
-async function buildComplianceReport(clientIds: string[], clients: Array<{ id: string; name: string }>) {
+async function buildComplianceReport(clientIds: string[], clients: Array<{ id: string; name: string; parentAccount?: { id: string; name: string } | null }>) {
   const rows = await prisma.cyberAssessmentAnswer.findMany({
     where: { clientId: { in: clientIds } },
     select: { clientId: true, questionKey: true, score: true, notes: true },
@@ -307,7 +308,9 @@ async function buildComplianceReport(clientIds: string[], clients: Array<{ id: s
   const totalScore = answered.reduce((sum, answer) => sum + (answer.score ?? 0), 0);
 
   return {
-    clientName: `${clients.length} School Portfolio`,
+    reportTitle: "CTO Foundations Report",
+    foundationScopes: await getFoundationReportScopes(clientIds),
+    clientName: clients.length === 1 ? clients[0].name : clients[0].parentAccount && clients.every(client => client.parentAccount?.id === clients[0].parentAccount?.id) ? clients[0].parentAccount.name : `${clients.length} Client Portfolio`,
     siteName: null,
     cyberScore: {
       percentage: answered.length ? Math.round((totalScore / (answered.length * 5)) * 100) : 0,
@@ -734,7 +737,7 @@ export async function POST(request: Request) {
   const profile = await getCurrentProfile();
   const clients = await prisma.client.findMany({
     where: { id: { in: requestedIds }, ...getClientScopeWhere(profile) },
-    select: { id: true, name: true },
+    select: { id: true, name: true, parentAccount: { select: { id: true, name: true } } },
     orderBy: { name: "asc" },
   });
   if (clients.length !== requestedIds.length) {

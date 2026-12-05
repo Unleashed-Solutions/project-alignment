@@ -4,6 +4,8 @@ import { canManageProfiles, getCurrentProfile, getVisibleClientIds } from "@/lib
 import { REPORT_CATALOGUE_BY_KEY } from "@/lib/report-catalogue";
 import { getServiceAssessment } from "@/lib/service-assessments";
 import type { ReportExportModule } from "@/lib/report-centre-pptx";
+import { getFoundationReportScopes } from "@/lib/cto-foundations-report.server";
+import { foundationCapture } from "@/lib/cto-foundations-report";
 
 function percentage(value: number, total: number) {
   return total > 0 ? `${Math.round((value / total) * 100)}%` : "0%";
@@ -538,9 +540,18 @@ export async function POST(request: Request) {
 
   const clients = await Promise.all(requestedClients.map(async (client) => {
     const stats = await getClientStats(client.id);
-    const reports = reportKeys.map((key) =>
-      moduleForServiceAssessment(key, stats) ?? moduleForStandardReport(key, stats),
-    );
+    const reports = await Promise.all(reportKeys.map(async key => {
+      const report = moduleForServiceAssessment(key, stats) ?? moduleForStandardReport(key, stats);
+      if (key === "compliance") {
+        const scopes = await getFoundationReportScopes([client.id]);
+        report.foundationScopes = scopes;
+        report.metrics = scopes[0]?.components.map((component, index) => {
+          const counts = scopes.map(scope => foundationCapture(scope.components[index]));
+          return { label: `${component.title} capture`, value: `${counts.reduce((sum, count) => sum + count.recorded, 0)}/${counts.reduce((sum, count) => sum + count.total, 0)}` };
+        }) ?? [];
+      }
+      return report;
+    }));
     return { id: client.id, name: client.name, reports };
   }));
 

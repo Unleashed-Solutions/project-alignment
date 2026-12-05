@@ -18,6 +18,7 @@ import { getBackupDrStatuses } from "@/lib/backup-dr";
 import { getUsedDataCapacityTb } from "@/lib/data-infra-capacity";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
+import { buildFoundationComponents, foundationCapture } from "@/lib/cto-foundations-report";
 
 const COMPLIANCE_TABS = ["questionnaire", "cyber-essentials-readiness", "brilliant-basics", "backup-dr"] as const;
 
@@ -55,7 +56,7 @@ export default async function BestPracticeCyberComplianceDashboardPage({
             getUsedDataCapacityTb(scope.client.id, site.id),
           ]);
           const [answers, readiness] = await Promise.all([
-            prisma.cyberAssessmentAnswer.findMany({ where: { scopeId: site.id }, select: { questionKey: true, score: true } }),
+            prisma.cyberAssessmentAnswer.findMany({ where: { clientId: scope.client.id, scopeId: site.id }, select: { questionKey: true, score: true, notes: true } }),
             getCyberEssentialsReadiness(scope.client.id, site.id, site.id, `${scope.client.name} - ${site.name}`, basics),
           ]);
           return {
@@ -66,6 +67,7 @@ export default async function BestPracticeCyberComplianceDashboardPage({
             totalDataToBackUpTb,
             score: computeQuestionnaireScore(Object.fromEntries(answers.map((answer) => [answer.questionKey, answer.score]))),
             readiness,
+            components: buildFoundationComponents(answers, basics, backupDr),
           };
         })
       )
@@ -81,7 +83,7 @@ export default async function BestPracticeCyberComplianceDashboardPage({
   const [answers, scopeReadiness] = isAggregateView
     ? [[], null]
     : await Promise.all([
-        prisma.cyberAssessmentAnswer.findMany({ where: { scopeId: scope.scopeId }, select: { questionKey: true, score: true } }),
+        prisma.cyberAssessmentAnswer.findMany({ where: { clientId: scope.client.id, scopeId: scope.scopeId }, select: { questionKey: true, score: true, notes: true } }),
         getCyberEssentialsReadiness(scope.client.id, scope.siteId, scope.scopeId, scope.scopeName, basics),
       ]);
   const cyberScore = isAggregateView
@@ -116,6 +118,9 @@ export default async function BestPracticeCyberComplianceDashboardPage({
     backupDr: rollup.backupDr,
     totalDataToBackUpTb: rollup.totalDataToBackUpTb,
   }));
+  const components = isAggregateView
+    ? siteRollups[0]?.components.map((component, index) => ({ ...component, rows: siteRollups.flatMap(rollup => rollup.components[index].rows) })) ?? []
+    : buildFoundationComponents(answers, basics, backupDrStatuses);
 
   return (
     <FocusedDashboardShell
@@ -123,6 +128,9 @@ export default async function BestPracticeCyberComplianceDashboardPage({
       scopeName={scope.scopeName}
       description="One CTO Foundations workshop: CTO Questionnaire, Cyber Essentials Readiness, Brilliant Basics, and Backup and DR. These are components, not four separate peer audits. Existing questionnaire completion is not proof of independent technical assurance."
     >
+      <section aria-label="CTO Foundations component capture" className="grid gap-4 md:grid-cols-4">
+        {components.map(component => { const capture = foundationCapture(component); return <MetricCard key={component.title} label={component.title} value={`${capture.recorded}/${capture.total}`} detail="Evidence capture only; not passed, certified or independently assured" tone={capture.recorded === capture.total ? "good" : "warning"} />; })}
+      </section>
       <nav aria-label="CTO Foundations components" className="flex flex-wrap gap-3">{[["questionnaire","CTO Questionnaire"],["cyber-essentials-readiness","Cyber Essentials Readiness"],["brilliant-basics","Brilliant Basics"],["backup-dr","Backup and DR"]].map(([tab,label])=><Link key={tab} aria-current={defaultTab===tab ? "page" : undefined} className="rounded border px-3 py-2 text-sm font-semibold" href={`/best-practice-cyber-compliance?tab=${tab}`}>{label}</Link>)}<Link className="rounded border px-3 py-2 text-sm font-semibold" href={`/reports?section=SALES_MAPPING&report=compliance&client=${scope.client.id}`}>CTO Foundations Report</Link></nav>
       {defaultTab === "questionnaire" && (
         <>

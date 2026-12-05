@@ -1,5 +1,6 @@
 import PptxGenJS from "pptxgenjs";
 import { loadReportLogoDataUrl } from "@/lib/report-logo";
+import type { FoundationReportScope } from "@/lib/cto-foundations-report";
 
 export interface CyberQuestionnairePresentationScore {
   percentage: number;
@@ -19,6 +20,8 @@ export interface CyberQuestionnairePresentationAnswer {
 }
 
 export interface CyberQuestionnairePresentationInput {
+  reportTitle?: string;
+  foundationScopes: FoundationReportScope[];
   clientName: string;
   siteName?: string | null;
   cyberScore: CyberQuestionnairePresentationScore;
@@ -591,6 +594,7 @@ function topQuestions(
 }
 
 export async function createCyberQuestionnairePresentation({
+  reportTitle = "CTO Questionnaire",
   clientName,
   siteName,
   questionnaireAnswers,
@@ -606,7 +610,7 @@ export async function createCyberQuestionnairePresentation({
   pptx.author = "Unleashed";
   pptx.company = "Unleashed";
   pptx.subject = "Best Practice and Cyber Compliance";
-  pptx.title = `${clientName} CTO Questionnaire`;
+  pptx.title = `${clientName} ${reportTitle}`;
   pptx.theme = {
     headFontFace: "Aptos Display",
     bodyFontFace: "Aptos",
@@ -771,7 +775,7 @@ export async function createCyberQuestionnairePresentation({
       margin: 0,
       fit: "shrink",
     });
-    slide.addText("CTO Questionnaire", {
+    slide.addText(reportTitle, {
       x: 0.85,
       y: 2.35,
       w: 8.8,

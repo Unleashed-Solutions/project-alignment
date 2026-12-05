@@ -176,7 +176,7 @@ export async function getBackupDrStatuses(clientId: string, siteId: string | nul
   );
   const [answers, backupDrControls] = await Promise.all([
     prisma.cyberAssessmentAnswer.findMany({
-      where: { scopeId, questionKey: { in: [...BACKUP_DR_QUESTION_KEYS] } },
+      where: { clientId, scopeId, questionKey: { in: [...BACKUP_DR_QUESTION_KEYS] } },
       select: { questionKey: true, score: true, notes: true },
     }),
     prisma.cyberControl.findMany({

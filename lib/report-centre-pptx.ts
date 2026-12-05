@@ -1,4 +1,6 @@
 import PptxGenJS from "pptxgenjs";
+import { appendFoundationComponents } from "@/lib/cto-foundations-pptx";
+import type { FoundationReportScope } from "@/lib/cto-foundations-report";
 import { getServiceAssessment } from "@/lib/service-assessments";
 import {
   createServiceAssessmentPresentation,
@@ -19,6 +21,7 @@ export interface ReportExportMetric {
 }
 
 export interface ReportExportModule {
+  foundationScopes?: FoundationReportScope[];
   key: string;
   title: string;
   group: string;
@@ -629,6 +632,7 @@ export async function createReportCentrePresentation(data: ReportExportData) {
         }
       }
       addStandardNarrativePages(pptx, client, report);
+      if (report.foundationScopes) appendFoundationComponents(pptx, report.foundationScopes);
       if (report.projects) addProjectRoadmapSlides(pptx, client, report);
       const slide = pptx.addSlide();
       addHeader(pptx, slide, report.title, `${client.name} · ${report.group}`, reportNumber);

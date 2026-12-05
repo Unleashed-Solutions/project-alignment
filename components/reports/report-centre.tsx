@@ -102,6 +102,8 @@ export function ReportCentre({
         if (report.reportType === "compliance") {
           const { createCyberQuestionnairePresentation } = await import("@/lib/cyber-questionnaire-pptx");
           const pptx = await createCyberQuestionnairePresentation(report);
+          const { appendFoundationComponents } = await import("@/lib/cto-foundations-pptx");
+          appendFoundationComponents(pptx, report.foundationScopes);
           await pptx.writeFile({ fileName, compression: true });
         } else {
           const { createCoreAssetInventoryPresentation } = await import("@/lib/core-asset-inventory-pptx");
