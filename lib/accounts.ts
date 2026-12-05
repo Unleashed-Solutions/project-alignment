@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma";
 import { SERVICES } from "@/lib/platform-constants";
 import { getPipeline, summarisePipeline, type PipelineRow } from "@/lib/pipeline";
 import { getVisibilityOverview, type ClientVisibility } from "@/lib/visibility";
+import { getClientServiceStates } from "@/lib/client-services.server";
+import { managedProvision, type ServiceState } from "@/lib/client-service-state";
 
 export type ServiceCoverage = {
   ctoDone: number;
@@ -27,6 +29,7 @@ export type AccountSummary = {
   userCount: number | null;
   primaryContact: { name: string; jobTitle: string | null; email: string | null } | null;
   contactCount: number;
+  services: ServiceState[];
   coverage: ServiceCoverage;
   licenceSeats: { platform: string; seats: number }[];
   flaggedItems: number;
@@ -39,10 +42,11 @@ const CTO = SERVICES.filter((s) => s.category === "FRACTIONAL_CTO");
 const CISO = SERVICES.filter((s) => s.category === "FRACTIONAL_CISO");
 const MANAGED = SERVICES.filter((s) => s.category === "MANAGED_IT");
 
-export function computeCoverage(rows: { serviceKey: string; status: string; vendor: string | null }[]): ServiceCoverage {
+export function computeCoverage(rows: { serviceKey: string; status: string; vendor: string | null; providedByUnleashed?: boolean | null }[]): ServiceCoverage {
   const byKey = new Map(rows.map((r) => [r.serviceKey, r]));
-  const status = (key: string) => byKey.get(key)?.status ?? "NONE";
-  const gaps = MANAGED.filter((s) => status(s.key) !== "UNLEASHED").map((s) => ({
+  const status = (key: string) => byKey.get(key)?.status ?? "UNKNOWN";
+  const provision = (key: string) => managedProvision(byKey.get(key));
+  const gaps = MANAGED.filter((s) => provision(s.key) === false).map((s) => ({
     key: s.key,
     label: s.label,
     status: status(s.key),
@@ -55,9 +59,9 @@ export function computeCoverage(rows: { serviceKey: string; status: string; vend
     cisoDone: CISO.filter((s) => status(s.key) === "COMPLETE").length,
     cisoActive: CISO.filter((s) => ["PLANNED", "IN_PROGRESS"].includes(status(s.key))).length,
     cisoTotal: CISO.length,
-    managedByUs: MANAGED.filter((s) => status(s.key) === "UNLEASHED").length,
-    managedElsewhere: MANAGED.filter((s) => ["THIRD_PARTY", "IN_HOUSE"].includes(status(s.key))).length,
-    managedMissing: MANAGED.filter((s) => status(s.key) === "NONE").length,
+    managedByUs: MANAGED.filter((s) => provision(s.key) === true).length,
+    managedElsewhere: MANAGED.filter((s) => provision(s.key) === false && ["PRESENT", "THIRD_PARTY", "IN_HOUSE"].includes(status(s.key))).length,
+    managedMissing: MANAGED.filter((s) => ["ABSENT", "NONE"].includes(status(s.key))).length,
     managedTotal: MANAGED.length,
     gaps,
   };
@@ -85,7 +89,7 @@ export async function getAccountSummaries(clientIds: string[]): Promise<{ accoun
       orderBy: { name: "asc" },
     }),
     prisma.contact.findMany({ where: { clientId: { in: clientIds } }, orderBy: [{ isPrimary: "desc" }, { lastName: "asc" }] }),
-    prisma.clientService.findMany({ where: { clientId: { in: clientIds } } }),
+    getClientServiceStates(clientIds),
     prisma.clientLicence.findMany({ where: { clientId: { in: clientIds } } }),
     flaggedCounts(clientIds),
     getPipeline(clientIds),
@@ -108,7 +112,8 @@ export async function getAccountSummaries(clientIds: string[]): Promise<{ accoun
       userCount: c.userCount,
       primaryContact: primary ? { name: `${primary.firstName} ${primary.lastName}`, jobTitle: primary.jobTitle, email: primary.email } : null,
       contactCount: cContacts.length,
-      coverage: computeCoverage(services.filter((s) => s.clientId === c.id)),
+      services: services.get(c.id) ?? [],
+      coverage: computeCoverage(services.get(c.id) ?? []),
       licenceSeats: [...seats.entries()].map(([platform, n]) => ({ platform, seats: n })),
       flaggedItems: flagged.get(c.id) ?? 0,
       pipeline: summarisePipeline(pipeline.filter((p) => p.clientId === c.id)),

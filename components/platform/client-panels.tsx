@@ -25,10 +25,11 @@ import {
   serviceStatusOptions,
 } from "@/lib/platform-constants";
 import { cn } from "@/lib/utils";
+import { canCreateServiceGap, type ServiceState } from "@/lib/client-service-state";
 
 // ---------- Services ----------
 
-export type ServiceState = { serviceKey: string; status: string; vendor: string | null; product: string | null; renewalDate: string | null; notes: string | null };
+export type { ServiceState } from "@/lib/client-service-state";
 
 const BLOCK: Record<ServiceCategory, { title: string; eyebrow: string; head: string; ring: string; dot: string }> = {
   FRACTIONAL_CTO: { title: "Fractional CTO", eyebrow: "Technology and AI workshops", head: "bg-brand-cyan text-navy", ring: "border-brand-cyan/50", dot: "bg-brand-cyan" },
@@ -43,7 +44,7 @@ export function ServiceBlock({ clientId, category, states }: { clientId: string;
   const { call, pending } = useAction();
   const done = defs.filter((d) => {
     const st = states.find((s) => s.serviceKey === d.key)?.status;
-    return category === "MANAGED_IT" ? st === "UNLEASHED" : st === "COMPLETE";
+    return category === "MANAGED_IT" ? states.find((s) => s.serviceKey === d.key)?.providedByUnleashed === true : st === "COMPLETE";
   }).length;
 
   return (
@@ -61,8 +62,8 @@ export function ServiceBlock({ clientId, category, states }: { clientId: string;
       <ul className="divide-y">
         {defs.map((d) => {
           const st = states.find((s) => s.serviceKey === d.key);
-          const status = st?.status ?? "NONE";
-          const isGap = category === "MANAGED_IT" && status !== "UNLEASHED";
+          const status = st?.status ?? (category === "MANAGED_IT" ? "UNKNOWN" : "NONE");
+          const isGap = category === "MANAGED_IT" && !!st && canCreateServiceGap(st);
           return (
             <li key={d.key} className="flex items-center gap-3 px-4 py-2.5">
               <span className={cn("size-2 shrink-0 rounded-full", status === "NONE" ? "bg-border" : b.dot)} />
@@ -76,8 +77,12 @@ export function ServiceBlock({ clientId, category, states }: { clientId: string;
                   <p className="truncate text-xs text-brand-slate">{[st.vendor, st.product].filter(Boolean).join(" · ")}</p>
                 ) : null}
                 {d.includes ? <p className="truncate text-[11px] text-brand-slate">{d.includes.map((i) => i.label).join(" · ")}</p> : null}
+                {st?.provenance ? <p className="mt-1 text-[11px] text-brand-slate">{st.provenance}</p> : null}
               </div>
-              <Pill tone={opts.tone(status)}>{opts.label(status)}</Pill>
+              <div className="grid shrink-0 gap-1 text-right">
+                <Pill tone={opts.tone(status)}>{category === "MANAGED_IT" ? "Has service: " : ""}{opts.label(status)}</Pill>
+                {category === "MANAGED_IT" ? <span className="text-[11px] text-brand-slate">Unleashed: {st?.providedByUnleashed == null ? "\u2014" : st.providedByUnleashed ? "Yes" : "No"}</span> : null}
+              </div>
               {isGap ? (
                 <Button size="icon-xs" variant="ghost" title="Create opportunity" aria-label="Create opportunity" disabled={pending} onClick={() => call(() => createServiceGapProject(clientId, d.key), `Opportunity flagged: ${d.label}`)}>
                   <Sparkles className="text-brand-purple" />
@@ -90,9 +95,23 @@ export function ServiceBlock({ clientId, category, states }: { clientId: string;
               >
                 <input type="hidden" name="clientId" value={clientId} />
                 <input type="hidden" name="serviceKey" value={d.key} />
-                <Field label="Status">
-                  <NativeSelect name="status" defaultValue={status} options={opts.list} />
-                </Field>
+                {category === "MANAGED_IT" ? <>
+                  <Field label="Client has service (presence)">
+                    <NativeSelect name="presence" defaultValue={st?.presenceOverride == null ? "AUDIT" : st.presenceOverride ? "YES" : "NO"} options={[
+                      { value: "AUDIT", label: "Use mapped Cyber Controls Installed Yes/No" },
+                      { value: "YES", label: "Yes (manual override)" }, { value: "NO", label: "No (manual override)" },
+                    ]} />
+                  </Field>
+                  <Field label="Provided by Unleashed">
+                    <NativeSelect name="providedByUnleashed" defaultValue={st?.providedByUnleashed == null ? "" : st.providedByUnleashed ? "YES" : "NO"} options={[
+                      { value: "", label: "\u2014" }, { value: "YES", label: "Yes" }, { value: "NO", label: "No" },
+                    ]} />
+                  </Field>
+                </> : <Field label="Status">
+                  <NativeSelect name="status" defaultValue={st?.manualStatus ?? (d.key === "cto-foundations" ? "AUDIT" : status)} options={[
+                    ...(d.key === "cto-foundations" ? [{ value: "AUDIT", label: "Use questionnaire completeness" }] : []), ...opts.list,
+                  ]} />
+                </Field>}
                 {category === "MANAGED_IT" ? (
                   <div className="grid grid-cols-2 gap-3">
                     <Field label="Vendor / provider"><TextInput name="vendor" defaultValue={st?.vendor ?? ""} placeholder="e.g. Sophos, Datto, in-house" /></Field>

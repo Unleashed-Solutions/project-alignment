@@ -11,12 +11,14 @@ import {
   PROJECT_SOURCE,
   SERVICES,
   STAGE_PROBABILITY,
-  serviceStatusOptions,
+  WORKSHOP_SERVICE_STATUS,
 } from "@/lib/platform-constants";
 import { syncVendor, type SyncSummary } from "@/lib/integrations/sync";
 import { placeControl } from "@/lib/product-consolidation";
 import { VENDOR_ORDER } from "@/lib/integrations/registry";
 import type { VendorKey } from "@/lib/integrations/types";
+import { canCreateServiceGap, parseManagedServiceChoices, ServiceChoiceError } from "@/lib/client-service-state";
+import { getClientServiceStates } from "@/lib/client-services.server";
 
 export type ActionResult = { ok: true; id?: string } | { ok: false; error: string };
 
@@ -110,10 +112,30 @@ export async function saveClientService(fd: FormData) {
     const serviceKey = req(fd, "serviceKey");
     const def = SERVICES.find((s) => s.key === serviceKey);
     if (!def) throw new UserError("Unknown service.");
-    const status = serviceStatusOptions(def.category).parse(str(fd, "status"), "NONE");
+    let statusData;
+    if (def.category === "MANAGED_IT") {
+      try {
+        const choices = parseManagedServiceChoices(fd);
+        statusData = {
+          status: choices.status,
+          presenceOverride: choices.presenceOverride === null ? null : choices.presenceOverride ? 1 : 0,
+          providedByUnleashed: choices.providedByUnleashed === null ? null : choices.providedByUnleashed ? 1 : 0,
+        };
+      }
+      catch (error) {
+        if (error instanceof ServiceChoiceError) throw new UserError(error.message);
+        throw error;
+      }
+    } else {
+      const status = str(fd, "status");
+      if (!status || !(WORKSHOP_SERVICE_STATUS.values.some((value) => value === status) || (serviceKey === "cto-foundations" && status === "AUDIT"))) {
+        throw new UserError("Choose a valid workshop status.");
+      }
+      statusData = { status };
+    }
     const data = {
       category: def.category,
-      status,
+      ...statusData,
       vendor: str(fd, "vendor"),
       product: str(fd, "product"),
       renewalDate: date(fd, "renewalDate"),
@@ -132,14 +154,15 @@ export async function createServiceGapProject(clientId: string, serviceKey: stri
   return run(async () => {
     await assertClientAccess(clientId);
     const def = SERVICES.find((s) => s.key === serviceKey);
-    if (!def) throw new UserError("Unknown service.");
+    if (!def || def.category !== "MANAGED_IT") throw new UserError("Unknown managed service.");
     const client = await prisma.client.findUnique({ where: { id: clientId }, select: { parentAccountId: true } });
-    const existing = await prisma.clientService.findUnique({ where: { clientId_serviceKey: { clientId, serviceKey } } });
+    const existing = (await getClientServiceStates([clientId])).get(clientId)?.find((s) => s.serviceKey === serviceKey);
+    if (!existing || !canCreateServiceGap(existing)) throw new UserError("Record Provided by Unleashed as No before flagging a service opportunity.");
     const { actorName } = await getPlatformScope();
     const project = await prisma.project.create({
       data: {
-        name: existing?.status === "THIRD_PARTY" ? `Move ${def.label} to Unleashed` : `Introduce ${def.label}`,
-        description: existing?.vendor ? `Currently with ${existing.vendor}${existing.product ? ` (${existing.product})` : ""}.` : `No ${def.label} in place today.`,
+        name: existing.status === "PRESENT" ? `Review ${def.label} provision with Unleashed` : `Review ${def.label}`,
+        description: `Provided by Unleashed explicitly recorded as No. Client presence: ${existing.status}.${existing.vendor ? ` Recorded vendor: ${existing.vendor}${existing.product ? ` (${existing.product})` : ""}.` : ""}`,
         clientId,
         parentAccountId: client?.parentAccountId ?? null,
         pipelineStage: "FLAGGED",

@@ -152,10 +152,10 @@ model LeadReview {
   status           String
   deadlineDate     DateTime?
   publishedValue   String?
-  headcountKind    String    @default("UNKNOWN")
+  headcountKind    String      @default("UNKNOWN")
   headcountMin     Int?
   headcountMax     Int?
-  updatedAt        DateTime  @updatedAt
+  updatedAt        DateTime    @updatedAt
   profile          UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
   @@id([profileId, recordKey])
@@ -820,16 +820,18 @@ model Contact {
 /// What a client already has: a Fractional CTO/CISO workshop, or a managed
 /// IT service and who provides it. One row per client per service.
 model ClientService {
-  id          String    @id @default(cuid())
-  category    String
-  serviceKey  String
-  status      String    @default("NONE")
-  vendor      String?
-  product     String?
-  renewalDate DateTime?
-  notes       String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id                  String    @id @default(cuid())
+  category            String
+  serviceKey          String
+  status              String    @default("NONE")
+  presenceOverride    Int? // 0 = No, 1 = Yes, null = use audit; checked by the migration
+  providedByUnleashed Int? // 0 = No, 1 = Yes, null = unset; checked by the migration
+  vendor              String?
+  product             String?
+  renewalDate         DateTime?
+  notes               String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
   clientId String
   client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)

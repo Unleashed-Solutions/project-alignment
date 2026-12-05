@@ -17,12 +17,11 @@ export default async function ClientOverviewPage({ params }: { params: Promise<{
   const scope = await getPlatformScope();
   if (!scope.clientIds.includes(id)) notFound();
 
-  const [client, current, { accounts, pipeline }, contacts, services, licences, activities] = await Promise.all([
+  const [client, current, { accounts, pipeline }, contacts, licences, activities] = await Promise.all([
     prisma.client.findUnique({ where: { id }, include: { parentAccount: { select: { name: true } }, accountManager: { select: { name: true } } } }),
     getCurrentClient(),
     getAccountSummaries([id]),
     prisma.contact.findMany({ where: { clientId: id }, orderBy: [{ isPrimary: "desc" }, { lastName: "asc" }] }),
-    prisma.clientService.findMany({ where: { clientId: id } }),
     prisma.clientLicence.findMany({ where: { clientId: id }, orderBy: [{ platform: "asc" }, { licenceType: "asc" }] }),
     prisma.activity.findMany({ where: { clientId: id }, include: { contact: { select: { firstName: true, lastName: true } } }, orderBy: { occurredAt: "desc" }, take: 25 }),
   ]);
@@ -30,14 +29,7 @@ export default async function ClientOverviewPage({ params }: { params: Promise<{
   const account = accounts[0];
   const health = account.visibility?.overall ?? "UNKNOWN";
   const open = pipeline.filter((p) => OPEN_STAGES.includes(p.stage)).sort((a, b) => OPEN_STAGES.indexOf(b.stage) - OPEN_STAGES.indexOf(a.stage) || dealValue(b) - dealValue(a));
-  const serviceStates = services.map((s) => ({
-    serviceKey: s.serviceKey,
-    status: s.status,
-    vendor: s.vendor,
-    product: s.product,
-    renewalDate: s.renewalDate?.toISOString() ?? null,
-    notes: s.notes,
-  }));
+  const serviceStates = account.services;
 
   const kpis = [
     { label: "Open pipeline", value: money.format(account.pipeline.openValue), sub: `${account.pipeline.openCount} opportunities`, color: "text-brand-cyan" },
@@ -101,7 +93,7 @@ export default async function ClientOverviewPage({ params }: { params: Promise<{
             <p className="text-[11px] font-black uppercase tracking-[0.22em] text-brand-purple">Current services</p>
             <h2 className="text-xl font-black">What {client.name} has today</h2>
           </div>
-          <p className="max-w-sm text-right text-xs text-brand-slate">Use ✦ on any managed service not with Unleashed to flag it as an opportunity.</p>
+          <p className="max-w-sm text-right text-xs text-brand-slate">Presence comes from mapped cyber Installed Yes/No or a manual override. Record Unleashed provision separately; only an explicit No enables a service opportunity.</p>
         </div>
         <div className="grid gap-5 xl:grid-cols-3">
           <ServiceBlock clientId={id} category="FRACTIONAL_CTO" states={serviceStates} />

@@ -129,10 +129,11 @@ export const WORKSHOP_SERVICE_STATUS = options([
 ] as const);
 
 export const MANAGED_SERVICE_STATUS = options([
-  { value: "NONE", label: "Not in place", tone: "danger" },
-  { value: "UNLEASHED", label: "Provided by Unleashed", tone: "good" },
-  { value: "THIRD_PARTY", label: "Other provider", tone: "warning" },
-  { value: "IN_HOUSE", label: "In-house", tone: "info" },
+  { value: "PRESENT", label: "Yes", tone: "good" },
+  { value: "ABSENT", label: "No", tone: "danger" },
+  { value: "UNKNOWN", label: "Unknown", tone: "neutral" },
+  { value: "PARTIAL", label: "Partial across sites", tone: "warning" },
+  { value: "CONFLICT", label: "Conflicting evidence", tone: "warning" },
 ] as const);
 
 export function serviceStatusOptions(category: ServiceCategory) {
