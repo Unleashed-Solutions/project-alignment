@@ -11,14 +11,14 @@ export interface ReportCatalogueItem {
 const STANDARD_REPORTS: ReportCatalogueItem[] = [
   {
     key: "core",
-    title: "Core IT Asset and Cyber Audit Report",
+    title: "Client Inventory Report",
     group: "Fractional CTO Services",
     coverage: "Data infrastructure, network infrastructure, client compute, software, cyber controls, audited examples, flagged examples and strategic actions.",
     href: "/core-asset-inventory",
   },
   {
     key: "compliance",
-    title: "CTO Best Practice Report",
+    title: "CTO Foundations Report",
     group: "Fractional CISO",
     coverage: "CTO questionnaire, Cyber Essentials readiness, Brilliant Basics, Backup and DR, CIS alignment and Cyber Essentials Plus alignment.",
     href: "/best-practice-cyber-compliance",
@@ -60,22 +60,22 @@ const STANDARD_REPORTS: ReportCatalogueItem[] = [
   },
   {
     key: "project-consolidation",
-    title: "Project Consolidation Report",
-    group: "Project Consolidation",
+    title: "Product Consolidation Report",
+    group: "Product Consolidation",
     coverage: "Microsoft and Acronis solution alignment, evidence mapping, commercial scope and delivery workstreams.",
     href: "/unleashed-specific",
   },
   {
     key: "microsoft-project",
     title: "Microsoft Project Alignment Report",
-    group: "Project Consolidation",
+    group: "Product Consolidation",
     coverage: "Microsoft solution mapping, linked audit evidence, licensing and delivery requirements, scope, status and recommended workstreams.",
     href: "/project-microsoft",
   },
   {
     key: "acronis-project",
     title: "Acronis Project Alignment Report",
-    group: "Project Consolidation",
+    group: "Product Consolidation",
     coverage: "Acronis solution mapping, backup and cyber protection evidence, commercial scope, delivery requirements and implementation workstreams.",
     href: "/project-acronis",
   },

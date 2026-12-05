@@ -1,71 +1,45 @@
-import { prisma } from "@/lib/prisma";
-import { ClientsManager } from "@/components/clients/clients-manager";
-import { getCurrentProfile } from "@/lib/current-profile";
-import { getAvailableParentAccounts } from "@/lib/current-parent-account";
+import { UserPlus } from "lucide-react";
+import Link from "next/link";
+import { MetricCard, PageHeader } from "@/components/dashboard/focused-dashboard";
+import { ClientsGrid } from "@/components/platform/clients-grid";
+import { money } from "@/components/platform/ui";
+import { getAccountSummaries } from "@/lib/accounts";
+import { getPlatformScope } from "@/lib/platform-scope";
 
 export default async function ClientsPage() {
-  const currentProfile = await getCurrentProfile();
-  const isCeo = currentProfile?.role === "CEO";
-  const [clients, profiles, parentAccounts] = await Promise.all([
-    prisma.client.findMany({
-      where: {
-        isParentRecord: false,
-        ...(currentProfile?.role === "ACCOUNT_MANAGER" ? { accountManagerId: currentProfile.id } : {}),
-      },
-      orderBy: { name: "asc" },
-      include: {
-        accountManager: { select: { id: true, name: true } },
-        parentAccount: { select: { id: true, name: true } },
-        sites: { orderBy: { name: "asc" } },
-      },
+  const scope = await getPlatformScope();
+  const { accounts } = await getAccountSummaries(scope.clientIds);
+  const totals = accounts.reduce(
+    (t, a) => ({
+      open: t.open + a.pipeline.openValue,
+      weighted: t.weighted + a.pipeline.weighted,
+      gaps: t.gaps + a.coverage.gaps.length,
+      flagged: t.flagged + a.flaggedItems,
+      attention: t.attention + (a.visibility && ["CRITICAL", "WARNING"].includes(a.visibility.overall) ? 1 : 0),
     }),
-    isCeo
-      ? prisma.userProfile.findMany({
-          where: { role: "ACCOUNT_MANAGER" },
-          orderBy: { name: "asc" },
-          select: { id: true, name: true },
-        })
-      : Promise.resolve([]),
-    getAvailableParentAccounts(),
-  ]);
-  const serialized = clients.map((c) => ({
-    id: c.id,
-    name: c.name,
-    contact: c.contact,
-    contactEmail: c.contactEmail,
-    contactPhone: c.contactPhone,
-    address: c.address,
-    userCount: c.userCount,
-    mailboxCount: c.mailboxCount,
-    totalLocalDataTb: c.totalLocalDataTb,
-    auditor: c.auditor,
-    auditDate: c.auditDate ? c.auditDate.toISOString() : null,
-    notes: c.notes,
-    isMultiSite: c.isMultiSite,
-    accountManagerId: c.accountManagerId,
-    accountManagerName: c.accountManager?.name ?? null,
-    parentAccountId: c.parentAccountId,
-    parentAccountName: c.parentAccount?.name ?? null,
-    sites: c.sites.map((s) => ({
-      id: s.id,
-      name: s.name,
-      address: s.address,
-      contact: s.contact,
-      totalLocalDataTb: s.totalLocalDataTb,
-      auditor: s.auditor,
-      auditDate: s.auditDate ? s.auditDate.toISOString() : null,
-      notes: s.notes,
-    })),
-  }));
+    { open: 0, weighted: 0, gaps: 0, flagged: 0, attention: 0 }
+  );
 
   return (
-    <ClientsManager
-      clients={serialized}
-      canAssignAccountManager={isCeo}
-      canDeleteClients={isCeo}
-      currentProfileName={currentProfile?.name ?? null}
-      accountManagers={profiles.map((profile) => ({ id: profile.id, name: profile.name }))}
-      parentAccounts={parentAccounts}
-    />
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Clients"
+        title="Your accounts"
+        description="Every client at a glance: open pipeline, assessment flags, service gaps and live health. Open a client to work on everything for that account in one place."
+        actions={
+          <Link href="/clients/manage?add=1" className="inline-flex h-10 items-center gap-2 rounded-full bg-brand-cyan px-5 text-sm font-black text-navy transition hover:bg-white">
+            <UserPlus className="size-4" /> Add client
+          </Link>
+        }
+      />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <MetricCard label="Accounts" value={accounts.length} />
+        <MetricCard label="Open pipeline" value={money.format(totals.open)} detail={`${money.format(totals.weighted)} weighted`} tone="info" />
+        <MetricCard label="Assessment flags" value={totals.flagged} detail="items flagged across inventories" tone="danger" />
+        <MetricCard label="Service gaps" value={totals.gaps} detail="managed services not with Unleashed" tone="warning" />
+        <MetricCard label="Need attention" value={totals.attention} detail="security, backup or service health" tone="danger" />
+      </div>
+      <ClientsGrid accounts={accounts} />
+    </div>
   );
 }

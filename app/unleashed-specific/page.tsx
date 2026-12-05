@@ -16,7 +16,7 @@ const preciseMoney = new Intl.NumberFormat("en-GB", { style: "currency", currenc
 export default async function UnleashedSpecificDashboardPage() {
   const scope = await getFocusedDashboardScope();
   if (!scope) {
-    return <EmptyFocusedDashboard title="Unleashed Specific" message="Select a client or site to review Unleashed-specific Acronis and Microsoft project dashboards." />;
+    return <EmptyFocusedDashboard title="Product Consolidation" message="Select a client or site to review Unleashed-specific Acronis and Microsoft project dashboards." />;
   }
 
   const [acronis, microsoft] = await Promise.all([
@@ -34,7 +34,7 @@ export default async function UnleashedSpecificDashboardPage() {
 
   return (
     <FocusedDashboardShell
-      title="Unleashed Specific"
+      title="Product Consolidation"
       scopeName={scope.scopeName}
       description="Focused dashboard combining the Unleashed-specific Project Acronis and Project Microsoft views, including mapped evidence, budgets, and priority gaps."
     >

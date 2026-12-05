@@ -37,7 +37,7 @@ export default async function BestPracticeCyberComplianceDashboardPage({
   if (!scope) {
     return (
       <EmptyFocusedDashboard
-        title="Best Practice and Cyber Compliance"
+        title="CTO Foundations"
         message="Select a client or site to review questionnaire and Cyber Essentials readiness."
       />
     );
@@ -118,7 +118,7 @@ export default async function BestPracticeCyberComplianceDashboardPage({
 
   return (
     <FocusedDashboardShell
-      title="Best Practice and Cyber Compliance"
+      title="CTO Foundations"
       scopeName={scope.scopeName}
       description="Focused dashboard combining the VCTO questionnaire and Cyber Essentials readiness so compliance gaps can be reported together."
     >
@@ -137,7 +137,7 @@ export default async function BestPracticeCyberComplianceDashboardPage({
           <section className="grid gap-4 lg:grid-cols-2">
             <DashboardLinkCard
               href="/assessments/cyber"
-              title="VCTO Questionnaire"
+              title="CTO Questionnaire"
               description="Review and update the best-practice questionnaire answers that drive strategic recommendations and Cyber Essentials evidence."
               meta={`${cyberScore.answeredCount.toLocaleString("en-GB")} answered · ${unansweredCount.toLocaleString("en-GB")} unanswered`}
             />

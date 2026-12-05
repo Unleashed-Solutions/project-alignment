@@ -1,0 +1,82 @@
+# Align IQ — Project Brief
+
+Align IQ (this repo, `project-alignment`) is Unleashed's internal platform for managing, mapping and roadmapping clients. It grows the existing Project Alignment audit and roadmap tool into one staff-facing web app with five modules that share a single client record.
+
+## Goal
+
+One place where staff can see everything about a client — its estate, risks, live security and backup posture, projects, workshops, marketing and pipeline — and turn that into a roadmap and revenue.
+
+The core loop:
+
+```
+Live data (Visibility) → flags & assessments → recommended projects → opportunities (CRM)
+        ↑                                                         ↓
+   Workshops  ←──────────── Marketing segments & campaigns ←──────┘
+```
+
+## Users
+
+- **Staff only** for now (sales, vCIO/technical, service desk, marketing, admins).
+- **Clients may get access later.** Design for it now: every record is scoped to a client, and every query filters by client, so a client login later is a new role, not a rebuild.
+
+## Structure: everything is driven by the client
+
+Landing page → **Clients** (CRM list) → open a client → everything for that account:
+
+| Section | Contents | Colour |
+|---|---|---|
+| **Client overview** | Details, contacts, current services, licensing, activity, opportunities, service health | Navy |
+| **Client Inventory** | (was Core IT and Cyber Audit) compute, servers, network, cyber, software | Cyan |
+| **CTO Workshops** | AI Copilot Adoption, AI Data Readiness, Backup & Business Continuity, MSP / IT Services Evaluation | Cyan |
+| **CISO Workshops** | CTO Foundations (CTO Questionnaire, CE Readiness, Brilliant Basics, Backup & DR), CE Full, CE Plus, ISO 27001, M365 Hardening, Core IT Policy | Purple |
+| **Product Consolidation** | (was Project Consolidation) Microsoft, Acronis | Pink |
+| **Strategic Planning** | Flagged items, pipeline, projects, roadmap | Blue |
+| **Service Reporting** | CyberSmart, HaloPSA, Microsoft Defender, Acronis tiles, trends and connections | Pink |
+
+Cross-client views: **All-client pipeline**, **Service reporting (all clients)**, Portfolio overview, Report Centre.
+
+**Current services** on each client record: Fractional CTO workshops, Fractional CISO workshops (status each), Managed IT services (Core IT Support, RMM, 365 Backup, EDR, Email Security, ISPM, XDR, MDR, Security Awareness Training, Local Backup, Cloud Backup, Disaster Recovery — status and vendor/product), and Licensing (Microsoft/Google licence types, seats, cost, renewal). Any managed service not with Unleashed is a gap that can be flagged as an opportunity.
+
+**Pipeline:** projects are the opportunities. Stages: **Flagged → Live project → Quoting → Forecast → Won / Closed lost.** Assessment flags and service gaps enter as Flagged; Won makes the project live delivery work. Value = priced tasks (or the project's one-off + 12 × monthly).
+
+**Design:** Unleashed brand from the proposal decks — navy `#071A3F`, cyan `#12C7E9`, purple `#7B36EE`, pink `#FF229E`, plus green `#138C68` and blue `#0B5BAD`; flat bold tiles, navy title bands.
+
+## Decisions so far
+
+- **Staff only**, client access possibly later.
+- **HaloPSA is undecided** (keep or retire). The app must not depend on Halo: CRM has its own tables; Halo becomes an optional sync source later. CRM and service-desk functions are built last.
+- **CyberSmart** via its REST API using an API key — never a user login.
+- **Code stays on GitHub** (`Unleashed-Solutions/project-alignment`). The repo is **public**, so it must never contain client data, credentials or `.env` files.
+- **Build the platform first, sign-in last.** Features are built and used locally without auth; Entra ID, roles and the audit log are added before the app is hosted in Azure. Code keeps user and client-scope lookups in single helpers so this is a drop-in change.
+- **Repo goes private at launch** (when hosting in Azure). Until then real client data stays in the git-ignored local database only.
+- **Everything is client-driven** (see Structure). Opportunities live in Strategic Planning as project pipeline stages, not a separate CRM table.
+- **A workshop is an assessment**; if an assessment flags something, that's an opportunity.
+- **Marketing is paused.**
+- **Microsoft Defender is in Service Reporting** alongside CyberSmart, HaloPSA and Acronis. Connectors are stubbed and run on demo data until API keys are added.
+- **Halo opportunities later:** stages will map to Halo, and creating an opportunity here should create one in Halo (`haloOpportunityId` field and `HALO_STAGE_MAP` placeholder in place).
+
+## Target architecture
+
+| Layer | Choice |
+|---|---|
+| App | Next.js (current stack), Azure App Service, **UK South** |
+| Database | **Azure SQL** (UK South), via Prisma — migrating from SQLite |
+| Files | Azure Blob Storage (documents, workshop decks, exports) |
+| Sign-in | **Microsoft Entra ID** SSO with MFA; app roles: Admin, Sales, Technical/vCIO, ServiceDesk, Marketing |
+| Integrations | Azure Functions on timers pulling vendor APIs into snapshot tables |
+| Secrets | **Azure Key Vault** for every API key and connection string |
+| Deploy | GitHub Actions → App Service staging slot → production |
+| Backup | Azure SQL point-in-time restore + long-term retention / immutable copies outside day-to-day admin reach |
+| Compliance | Audit log of who viewed, changed or exported client data (UK GDPR) |
+
+## Build order
+
+1. **Platform (local, no auth)** — client-driven structure, rebrand, client record, current services, licensing, pipeline, service reporting on demo data. ← in review
+2. **Connectors** — CyberSmart, HaloPSA, Defender, Acronis APIs replacing demo data; Halo opportunity sync.
+3. **Launch foundations** — Entra sign-in and roles, audit log, Azure SQL, Key Vault, App Service (UK South), CI/CD, repo private. No hosting before this is done.
+
+## Open questions
+
+- Keep or retire HaloPSA?
+- Confirm what the CyberSmart API exposes on the current plan.
+- Which Defender data source: per-tenant Graph via GDAP/Lighthouse, or Defender for Business portal APIs?
