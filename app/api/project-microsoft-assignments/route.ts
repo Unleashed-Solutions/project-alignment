@@ -61,6 +61,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, assigned: false });
   }
 
+  // A cyber control lives in one product only (see Product Consolidation board).
+  if (sourceType === "CYBER_CONTROL") {
+    await prisma.acronisProjectAssignment.deleteMany({ where: { scopeId, sourceType, sourceId } });
+  }
+
   await prisma.microsoftProjectAssignment.upsert({
     where: { scopeId_sourceType_sourceId: { scopeId, sourceType, sourceId } },
     create: { scopeId, sourceType, sourceId, projectKey, clientId, siteId: resolvedSiteId },

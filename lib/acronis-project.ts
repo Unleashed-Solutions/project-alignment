@@ -6,6 +6,7 @@ import {
   type PricebookItem,
 } from "@/lib/pricebook";
 import { prisma } from "@/lib/prisma";
+import { assignmentMaps, resolvePlacement } from "@/lib/product-consolidation";
 import {
   findAssignmentSourceItem,
   type SolutionAssignmentSource,
@@ -42,20 +43,8 @@ export interface AcronisProjectReport {
   };
 }
 
-const ACRONIS_PRODUCTS = new Set([
-  "Inside Agent (ISPM)",
-  "Email Security",
-  "Microsoft 365 Backup / Google Backup",
-  "Security Awareness Training",
-  "Data Loss Prevention",
-  "M365 Acronis ISPM",
-  "M365 App Security",
-  "Anti-virus / EDR",
-  "Acronis RMM",
-  "MDR / SOC",
-  "Local backup / cloud backup",
-  "Disaster recovery",
-]);
+export { ACRONIS_PRODUCTS } from "@/lib/acronis-products";
+import { ACRONIS_PRODUCTS } from "@/lib/acronis-products";
 
 export const ACRONIS_PRICEBOOK = PRICEBOOK.filter((item) => ACRONIS_PRODUCTS.has(item.product));
 
@@ -91,11 +80,17 @@ export async function getAcronisProjectReport(clientId: string, siteId: string |
     prisma.site.findMany({ where: { clientId }, orderBy: { name: "asc" } }),
   ]);
   const where = siteId ? { clientId, siteId } : { clientId };
-  const [cyberControls, clientComputeAssets, assignments] = await Promise.all([
+  const [allCyberControls, clientComputeAssets, assignments, microsoftAssignments] = await Promise.all([
     prisma.cyberControl.findMany({ where, orderBy: { controlArea: "asc" } }),
     prisma.clientComputeAsset.findMany({ where, select: { quantity: true } }),
     prisma.acronisProjectAssignment.findMany({ where: siteId ? { clientId, scopeId: siteId } : { clientId } }),
+    prisma.microsoftProjectAssignment.findMany({ where: { ...(siteId ? { clientId, scopeId: siteId } : { clientId }), sourceType: "CYBER_CONTROL" } }),
   ]);
+  // Only cyber controls placed in Acronis on the Product Consolidation board (or suggested there).
+  const placementMaps = assignmentMaps(microsoftAssignments, assignments);
+  const cyberControls = allCyberControls.filter(
+    (control) => resolvePlacement(clientId, control, placementMaps.microsoft, placementMaps.acronis).placement === "ACRONIS"
+  );
 
   const clientComputeQuantity = clientComputeAssets.reduce((sum, asset) => sum + (asset.quantity > 0 ? asset.quantity : 1), 0);
   const quantities = {
