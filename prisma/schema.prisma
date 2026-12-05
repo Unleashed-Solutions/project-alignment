@@ -212,6 +212,12 @@ model Client {
   migrationPreviousExperience MigrationPreviousExperience[]
   migrationCriticalFindings   MigrationCriticalFinding[]
   runbooks                    Runbook[]
+  contacts                    Contact[]
+  services                    ClientService[]
+  licences                    ClientLicence[]
+  activities                  Activity[]
+  integrationConnections      IntegrationConnection[]
+  integrationSnapshots        IntegrationSnapshot[]
 
   @@index([parentAccountId])
 }
@@ -688,17 +694,28 @@ model Project {
   capExCost            Float?
   monthlyCost          Float?
   contractLengthMonths Int?
+  // Sales pipeline (see PIPELINE_STAGE in lib/platform-constants.ts):
+  // FLAGGED → LIVE_PROJECT → QUOTING → FORECAST → WON / CLOSED_LOST
+  pipelineStage        String          @default("LIVE_PROJECT")
+  probability          Int?
+  expectedClose        DateTime?
+  owner                String?
+  source               String          @default("MANUAL")
+  closedAt             DateTime?
+  /// Set once the opportunity is pushed to HaloPSA (future two-way sync).
+  haloOpportunityId    String?
   createdAt            DateTime        @default(now())
   updatedAt            DateTime        @updatedAt
 
-  clientId String?
-  client   Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  clientId        String?
+  client          Client?        @relation(fields: [clientId], references: [id], onDelete: SetNull)
   parentAccountId String?
   parentAccount   ParentAccount? @relation(fields: [parentAccountId], references: [id], onDelete: SetNull)
-  siteId   String?
-  site     Site?   @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  siteId          String?
+  site            Site?          @relation(fields: [siteId], references: [id], onDelete: SetNull)
 
-  tasks ProjectTask[]
+  tasks      ProjectTask[]
+  activities Activity[]
 
   @@index([clientId])
   @@index([parentAccountId])
@@ -740,4 +757,131 @@ model ProjectTask {
 
   projectId String
   project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+// =====================================================================
+// Align IQ client record: contacts, current services, licensing,
+// activity, and Service Reporting connectors. Status/type fields are plain
+// strings (allowed values in lib/platform-constants.ts) because Azure SQL
+// does not support Prisma enums.
+// =====================================================================
+
+model Contact {
+  id             String   @id @default(cuid())
+  firstName      String
+  lastName       String
+  email          String?
+  phone          String?
+  jobTitle       String?
+  isPrimary      Boolean  @default(false)
+  marketingOptIn Boolean  @default(false)
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  activities Activity[]
+
+  @@index([clientId])
+}
+
+/// What a client already has: a Fractional CTO/CISO workshop, or a managed
+/// IT service and who provides it. One row per client per service.
+model ClientService {
+  id          String    @id @default(cuid())
+  category    String
+  serviceKey  String
+  status      String    @default("NONE")
+  vendor      String?
+  product     String?
+  renewalDate DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([clientId, serviceKey])
+  @@index([clientId])
+}
+
+/// Existing Microsoft / Google licences held by the client.
+model ClientLicence {
+  id          String    @id @default(cuid())
+  platform    String
+  licenceType String
+  quantity    Int       @default(1)
+  monthlyCost Float?
+  renewalDate DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+}
+
+model Activity {
+  id         String    @id @default(cuid())
+  type       String    @default("NOTE")
+  subject    String
+  body       String?
+  owner      String?
+  occurredAt DateTime  @default(now())
+  dueAt      DateTime?
+  completed  Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  contactId String?
+  contact   Contact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([clientId])
+  @@index([contactId])
+  @@index([projectId])
+}
+
+/// Links a client to its record in an external platform (Defender tenant,
+/// Acronis customer, CyberSmart organisation, HaloPSA client).
+model IntegrationConnection {
+  id             String    @id @default(cuid())
+  vendor         String
+  externalId     String?
+  enabled        Boolean   @default(true)
+  lastSyncAt     DateTime?
+  lastSyncStatus String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([vendor, clientId])
+  @@index([clientId])
+}
+
+/// One dated reading from an external platform. `metrics` is a JSON string
+/// (Azure SQL has no JSON column type in Prisma); shape per vendor lives in
+/// lib/integrations/types.ts.
+model IntegrationSnapshot {
+  id         String   @id @default(cuid())
+  vendor     String
+  capturedAt DateTime @default(now())
+  status     String
+  score      Float?
+  metrics    String
+  isDemo     Boolean  @default(false)
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId, vendor, capturedAt])
 }

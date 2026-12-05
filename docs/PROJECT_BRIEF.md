@@ -19,15 +19,27 @@ Live data (Visibility) → flags & assessments → recommended projects → oppo
 - **Staff only** for now (sales, vCIO/technical, service desk, marketing, admins).
 - **Clients may get access later.** Design for it now: every record is scoped to a client, and every query filters by client, so a client login later is a new role, not a rebuild.
 
-## Modules
+## Structure: everything is driven by the client
 
-| # | Module | Scope | Status |
-|---|---|---|---|
-| 1 | **CRM** | Contacts, opportunities/pipeline (stage, value, close date), activities (calls, meetings, notes), quotes linked to projects and the pricebook, account health | Simple contacts early; full CRM last |
-| 2 | **Alignment** | Asset inventory (6 categories), assessments (cyber, M365 hardening, BCDR, Copilot adoption, Cyber Essentials, ISPM/CIS, policy), flagging, recommended projects, Kanban, roadmap, budgets, PPTX/PDF/Excel reports | Exists — harden |
-| 3 | **Workshops** | Workshop catalogue, scheduled sessions, attendees, agendas, outputs; findings feed assessments, actions become projects or opportunities | New |
-| 4 | **Marketing** | Segments built from app data (e.g. "Windows 10 devices", "no Cyber Essentials", "backup not tested"), campaigns, events, leads, attribution to opportunities. Sending tool TBD (integrate, don't build email sending) | New |
-| 5 | **Visibility** | Scheduled syncs from Microsoft Defender (via Graph), Acronis, CyberSmart (REST API) and later HaloPSA. Per-client health, daily snapshots for trends, and assessments updated automatically | New (Microsoft/Acronis partly started) |
+Landing page → **Clients** (CRM list) → open a client → everything for that account:
+
+| Section | Contents | Colour |
+|---|---|---|
+| **Client overview** | Details, contacts, current services, licensing, activity, opportunities, service health | Navy |
+| **Client Inventory** | (was Core IT and Cyber Audit) compute, servers, network, cyber, software | Cyan |
+| **CTO Workshops** | AI Copilot Adoption, AI Data Readiness, Backup & Business Continuity, MSP / IT Services Evaluation | Cyan |
+| **CISO Workshops** | CTO Foundations (CTO Questionnaire, CE Readiness, Brilliant Basics, Backup & DR), CE Full, CE Plus, ISO 27001, M365 Hardening, Core IT Policy | Purple |
+| **Product Consolidation** | (was Project Consolidation) Microsoft, Acronis | Pink |
+| **Strategic Planning** | Flagged items, pipeline, projects, roadmap | Blue |
+| **Service Reporting** | CyberSmart, HaloPSA, Microsoft Defender, Acronis tiles, trends and connections | Pink |
+
+Cross-client views: **All-client pipeline**, **Service reporting (all clients)**, Portfolio overview, Report Centre.
+
+**Current services** on each client record: Fractional CTO workshops, Fractional CISO workshops (status each), Managed IT services (Core IT Support, RMM, 365 Backup, EDR, Email Security, ISPM, XDR, MDR, Security Awareness Training, Local Backup, Cloud Backup, Disaster Recovery — status and vendor/product), and Licensing (Microsoft/Google licence types, seats, cost, renewal). Any managed service not with Unleashed is a gap that can be flagged as an opportunity.
+
+**Pipeline:** projects are the opportunities. Stages: **Flagged → Live project → Quoting → Forecast → Won / Closed lost.** Assessment flags and service gaps enter as Flagged; Won makes the project live delivery work. Value = priced tasks (or the project's one-off + 12 × monthly).
+
+**Design:** Unleashed brand from the proposal decks — navy `#071A3F`, cyan `#12C7E9`, purple `#7B36EE`, pink `#FF229E`, plus green `#138C68` and blue `#0B5BAD`; flat bold tiles, navy title bands.
 
 ## Decisions so far
 
@@ -37,7 +49,11 @@ Live data (Visibility) → flags & assessments → recommended projects → oppo
 - **Code stays on GitHub** (`Unleashed-Solutions/project-alignment`). The repo is **public**, so it must never contain client data, credentials or `.env` files.
 - **Build the platform first, sign-in last.** Features are built and used locally without auth; Entra ID, roles and the audit log are added before the app is hosted in Azure. Code keeps user and client-scope lookups in single helpers so this is a drop-in change.
 - **Repo goes private at launch** (when hosting in Azure). Until then real client data stays in the git-ignored local database only.
-- **Marketing sending tool:** still open (decide before module 4).
+- **Everything is client-driven** (see Structure). Opportunities live in Strategic Planning as project pipeline stages, not a separate CRM table.
+- **A workshop is an assessment**; if an assessment flags something, that's an opportunity.
+- **Marketing is paused.**
+- **Microsoft Defender is in Service Reporting** alongside CyberSmart, HaloPSA and Acronis. Connectors are stubbed and run on demo data until API keys are added.
+- **Halo opportunities later:** stages will map to Halo, and creating an opportunity here should create one in Halo (`haloOpportunityId` field and `HALO_STAGE_MAP` placeholder in place).
 
 ## Target architecture
 
@@ -55,13 +71,12 @@ Live data (Visibility) → flags & assessments → recommended projects → oppo
 
 ## Build order
 
-1. **Platform features (local, no auth)** — harden Alignment; add Contacts; build Workshops, Marketing and Visibility (Defender, Acronis, CyberSmart). Order within this phase decided as we go.
-2. **CRM and service desk** — full pipeline; Halo decision made by then.
+1. **Platform (local, no auth)** — client-driven structure, rebrand, client record, current services, licensing, pipeline, service reporting on demo data. ← in review
+2. **Connectors** — CyberSmart, HaloPSA, Defender, Acronis APIs replacing demo data; Halo opportunity sync.
 3. **Launch foundations** — Entra sign-in and roles, audit log, Azure SQL, Key Vault, App Service (UK South), CI/CD, repo private. No hosting before this is done.
 
 ## Open questions
 
 - Keep or retire HaloPSA?
-- Marketing sending tool (HubSpot, Mailchimp, Dynamics, or export only)?
 - Confirm what the CyberSmart API exposes on the current plan.
 - Which Defender data source: per-tenant Graph via GDAP/Lighthouse, or Defender for Business portal APIs?

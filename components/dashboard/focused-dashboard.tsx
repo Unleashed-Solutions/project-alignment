@@ -17,17 +17,40 @@ export function FocusedDashboardShell({
 }) {
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border bg-[linear-gradient(135deg,rgba(14,165,233,0.12),rgba(255,255,255,0.88)_55%,rgba(148,163,184,0.12))] p-6 shadow-[0_24px_70px_-50px_rgba(15,23,42,0.55)] dark:bg-[linear-gradient(135deg,rgba(15,23,42,0.94),rgba(14,165,233,0.18))]">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">{scopeName}</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h1>
-            <p className="mt-2 max-w-4xl text-sm leading-6 text-muted-foreground">{description}</p>
-          </div>
-          {actions ? <div className="shrink-0">{actions}</div> : null}
-        </div>
-      </div>
+      <PageHeader eyebrow={scopeName} title={title} description={description} actions={actions} />
       {children}
+    </div>
+  );
+}
+
+/** Deck-style navy title band used at the top of every page. */
+export function PageHeader({
+  eyebrow,
+  title,
+  description,
+  actions,
+  accent = "cyan",
+}: {
+  eyebrow: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+  accent?: "cyan" | "purple" | "pink";
+}) {
+  const accentText = accent === "purple" ? "text-[#b48cff]" : accent === "pink" ? "text-brand-pink" : "text-brand-cyan";
+  return (
+    <div className="relative overflow-hidden rounded-3xl bg-navy text-white shadow-[0_24px_60px_-40px_rgba(7,26,63,0.9)]">
+      <div className="pointer-events-none absolute -right-16 -bottom-24 size-64 rounded-full bg-brand-purple" aria-hidden />
+      <div className="pointer-events-none absolute right-28 -top-10 size-20 rounded-full bg-brand-pink" aria-hidden />
+      <div className="relative flex flex-col gap-4 p-6 lg:flex-row lg:items-end lg:justify-between lg:p-8">
+        <div className="max-w-4xl">
+          <p className={`text-[11px] font-black uppercase tracking-[0.24em] ${accentText}`}>{eyebrow}</p>
+          <h1 className="mt-2 text-white">{title}</h1>
+          {description ? <p className="mt-3 text-sm leading-6 text-white/75">{description}</p> : null}
+        </div>
+        {actions ? <div className="relative shrink-0">{actions}</div> : null}
+      </div>
+      <div className="brand-stripe h-1" />
     </div>
   );
 }
@@ -57,18 +80,21 @@ export function MetricCard({
 }) {
   const toneClass =
     tone === "danger"
-      ? "text-red-600 dark:text-red-400"
+      ? "text-brand-pink"
       : tone === "warning"
-        ? "text-amber-600 dark:text-amber-400"
+        ? "text-amber-600"
         : tone === "good"
-          ? "text-emerald-600 dark:text-emerald-400"
+          ? "text-brand-green"
           : tone === "info"
-            ? "text-sky-600 dark:text-sky-400"
-            : "text-foreground";
+            ? "text-brand-purple"
+            : "text-navy";
+  const barClass =
+    tone === "danger" ? "bg-brand-pink" : tone === "warning" ? "bg-amber-500" : tone === "good" ? "bg-brand-green" : tone === "info" ? "bg-brand-purple" : "bg-brand-cyan";
   return (
-    <div className="rounded-2xl border bg-card p-4">
-      <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
-      <p className={`mt-2 text-2xl font-semibold tabular-nums ${toneClass}`}>{value}</p>
+    <div className="relative overflow-hidden rounded-2xl border bg-card p-4 pl-5">
+      <span className={`absolute inset-y-0 left-0 w-1.5 ${barClass}`} aria-hidden />
+      <p className="text-[11px] font-black uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
+      <p className={`mt-2 text-3xl font-black tabular-nums ${toneClass}`}>{value}</p>
       {detail ? <p className="mt-1 text-xs text-muted-foreground">{detail}</p> : null}
     </div>
   );

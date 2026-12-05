@@ -92,7 +92,7 @@ const CORE_LINKS: Record<AssetCategorySlug, { href: string; label: string; descr
 export default async function CoreAssetInventoryDashboardPage() {
   const scope = await getFocusedDashboardScope();
   if (!scope) {
-    return <EmptyFocusedDashboard title="Core Asset Inventory" message="Select a client or site to review the combined asset inventory dashboard." />;
+    return <EmptyFocusedDashboard title="Client Inventory" message="Select a client or site to review the combined asset inventory dashboard." />;
   }
 
   const [summary, flaggedItems, assetCostTotals, dataInfraAssets, networkAssets, clientComputeAssets] = await Promise.all([
@@ -124,7 +124,7 @@ export default async function CoreAssetInventoryDashboardPage() {
 
   return (
     <FocusedDashboardShell
-      title="Core Asset Inventory"
+      title="Client Inventory"
       scopeName={scope.scopeName}
       description="Combined dashboard for the five core inventory areas using the standard audit rule set: lifecycle for physical/SAN/network assets, OS-only for VMs and client compute, audit coverage for software, and installed yes/no for cyber controls."
     >

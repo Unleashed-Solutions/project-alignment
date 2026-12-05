@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "demo:enrich": "tsx prisma/enrich-demo-data.ts"
+    "demo:enrich": "tsx prisma/enrich-demo-data.ts",
+    "demo:platform": "tsx prisma/seed-platform.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",

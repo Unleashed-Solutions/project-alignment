@@ -23,6 +23,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       currentParentId={currentClient?.parentAccountId ?? currentParent?.id ?? null}
       currentChildId={currentClient?.id ?? null}
       isCeo={isCeo}
+      currentClient={currentClient ? { id: currentClient.id, name: currentClient.name } : null}
     >
       {children}
     </ShellFrame>
