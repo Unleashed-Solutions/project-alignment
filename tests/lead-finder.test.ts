@@ -2,8 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   dateInLeadRange, headcountLabel, leadDateRange, londonDate, parseCompanySearch, parseLeadReview, safeCompanySourceUrl,
+  leadWindowUtc,
 } from "../lib/lead-finder";
 import { CompaniesHouseError, searchCompaniesHouse } from "../lib/integrations/companies-house/client";
+import { searchTenderNotices, TenderSourceError } from "../lib/integrations/find-a-tender/client";
 
 const now = new Date("2026-12-05T02:00:00Z");
 const criteria = parseCompanySearch(new URLSearchParams("timeframe=3m"), now);
@@ -149,4 +151,73 @@ test("manual sources preserve event semantics and reject unconfirmed, future pub
   assert.equal(tender.dateBasis, "PUBLICATION");
   assert.equal(tender.status, "AWARD");
   assert.equal(tender.publishedValue, "EUR 100000.00");
+});
+
+const notice = {
+  id: "999999-2026", date: "2026-12-05T00:30:00Z", tag: ["tender"], buyer: { name: "Example Borough Council" },
+  tender: { title: "Managed IT support services", status: "active", tenderPeriod: { endDate: "2026-12-05T01:00:00Z" } },
+};
+const packageOf = (releases: unknown[], next?: string) => ({
+  releases, publishedDate: "2026-12-05T02:00:00Z",
+  license: "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  links: next ? { next } : {},
+});
+const nextLink = "https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?cursor=MTAw";
+
+test("UK candidate retrieval boundaries handle DST and never use future update cutoffs", () => {
+  const spring = leadWindowUtc(leadDateRange("today", "2026-03-29"), new Date("2026-03-30T12:00:00Z"));
+  assert.deepEqual(spring, { from: "2026-03-29T00:00:00", to: "2026-03-29T22:59:59" });
+  const autumn = leadWindowUtc(leadDateRange("today", "2026-10-25"), new Date("2026-10-26T12:00:00Z"));
+  assert.deepEqual(autumn, { from: "2026-10-24T23:00:00", to: "2026-10-25T23:59:59" });
+  assert.equal(leadWindowUtc(leadDateRange("today", "2026-12-05"), now).to, "2026-12-05T02:00:00");
+});
+
+test("real tender event filtering ignores export/update dates, amendments and unrelated security/hardware", async () => {
+  const result = await searchTenderNotices(new URLSearchParams("timeframe=today"), async (url) => {
+    const request = new URL(String(url));
+    assert.equal(request.origin, "https://www.find-tender.service.gov.uk");
+    assert.equal(request.searchParams.get("limit"), "100");
+    assert.equal(request.searchParams.get("updatedFrom"), "2026-12-05T00:00:00");
+    return Response.json(packageOf([
+      notice, { ...notice, id: "999998-2026", date: "2026-12-04T12:00:00Z" },
+      { ...notice, id: "999997-2026", tag: ["tenderUpdate"] },
+      { ...notice, id: "999996-2026", date: undefined },
+      { ...notice, id: "999995-2026", tender: { title: "Physical security guards", status: "active" } },
+      { ...notice, id: "999994-2026", tender: { title: "Supply of laptops", status: "active" } },
+    ]));
+  }, now);
+  assert.equal(result.notices.length, 1);
+  assert.equal(result.notices[0].publishedOn, "2026-12-05");
+  assert.equal(result.notices[0].status, "CLOSED");
+  assert.equal(result.notices[0].value, null);
+  assert.equal(result.excludedOutsideWindow, 1);
+  assert.equal(result.excludedUndated, 1);
+  assert.equal(result.excludedAmendments, 1);
+});
+
+test("tender paging stays on the official endpoint, rejects tampering/SSRF and caps candidates at 500", async () => {
+  const fetcher: typeof fetch = async () => Response.json(packageOf(Array(100).fill(notice), nextLink));
+  let result = await searchTenderNotices(new URLSearchParams(), fetcher, now);
+  await assert.rejects(searchTenderNotices(new URLSearchParams({ next: `${result.next}x` }), fetcher, now));
+  for (let page = 2; page <= 5; page++) {
+    assert.ok(result.next);
+    result = await searchTenderNotices(new URLSearchParams({ next: result.next! }), fetcher, now);
+  }
+  assert.equal(result.scanned, 500);
+  assert.equal(result.next, null);
+  assert.equal(result.capped, true);
+  await assert.rejects(searchTenderNotices(new URLSearchParams(), async () => Response.json(packageOf([notice], "http://127.0.0.1/?cursor=MTAw")), now), TenderSourceError);
+  await assert.rejects(searchTenderNotices(new URLSearchParams("topics=physical-security"), fetcher, now));
+  await assert.rejects(searchTenderNotices(new URLSearchParams(), async () => new Response("", { status: 429 }), now), TenderSourceError);
+  await assert.rejects(searchTenderNotices(new URLSearchParams(), async () => Response.json({ releases: [notice] }), now), TenderSourceError);
+});
+
+test("award tags cannot become open opportunities and future publication dates stay outside Today", async () => {
+  const result = await searchTenderNotices(new URLSearchParams("timeframe=today"), async () => Response.json(packageOf([
+    { ...notice, tag: ["tender", "award"], tender: { title: "Cyber security services", status: "active" } },
+    { ...notice, id: "999998-2026", date: "2026-12-06T00:00:00Z" },
+  ])), now);
+  assert.equal(result.notices.length, 1);
+  assert.equal(result.notices[0].status, "AWARD");
+  assert.equal(result.excludedOutsideWindow, 1);
 });

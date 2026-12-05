@@ -7,11 +7,12 @@ import { saveLeadReview } from "@/app/actions/lead-finder";
 import { LEAD_ROLES, type CompanyLead, type LeadSourceKind, type SavedLeadReview } from "@/lib/lead-finder";
 
 export function LeadReviewDialog({
-  kind, today, company, saved, onSaved,
+  kind, today, company, saved: persisted, suggested, onSaved,
 }: {
-  kind: LeadSourceKind; today: string; company?: CompanyLead; saved?: SavedLeadReview;
+  kind: LeadSourceKind; today: string; company?: CompanyLead; saved?: SavedLeadReview; suggested?: SavedLeadReview;
   onSaved: (review: SavedLeadReview) => void;
 }) {
+  const saved = persisted ?? suggested;
   const [headcount, setHeadcount] = useState(saved?.headcountKind ?? "UNKNOWN");
   const [basis, setBasis] = useState(saved?.dateBasis ?? "APPOINTMENT_ANNOUNCEMENT");
   const title = kind === "COMPANY" ? "Company and headcount review" :
@@ -20,7 +21,7 @@ export function LeadReviewDialog({
   return (
     <FormDialog
       wide title={title} submitLabel="Save review" success="Review saved"
-      trigger={<Button size="sm" variant="outline">{saved ? "Review / edit" : company ? "Review headcount" : `Add ${title.toLowerCase()}`}</Button>}
+      trigger={<Button size="sm" variant="outline">{persisted ? "Review / edit" : suggested ? "Review / Save" : company ? "Review headcount" : `Add ${title.toLowerCase()}`}</Button>}
       action={async (fd) => {
         const result = await saveLeadReview(fd);
         if (result.ok) onSaved(result.review);

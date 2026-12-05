@@ -71,8 +71,17 @@ five-digit SIC codes. Registered offices are not proof of trading location.
 Headcount remains Unknown unless explicitly saved as a manual exact count or
 range with a user-reviewed organisation source/date. LinkedIn, Beauhurst and
 CompanyData links are labelled searches, not verified matches or paid API access.
-Charity, recruitment, CEO appointment and tender discovery use manual source
-guidance in this version, not automated UK-wide feeds. OSCR restricts marketing
+Find a Tender is fetched directly on demand without a key: 100 candidate notices
+per click, capped at 500, filtered in-app by original tender-release publication
+date and managed-IT/cyber keywords. API update filters only bound candidate
+retrieval; package export dates and amendments never become new listing dates.
+Coverage, exclusions, last-fetched time and failures are explicit. Pagination
+tokens expire after 15 minutes or a server restart. Public data is used under OGL.
+All leads combines actual loaded company/tender records and saved reviews, with
+source-identifier deduplication. Other tender portals remain supplementary links.
+
+Charity, recruitment and CEO appointment discovery use manual source guidance in
+this version, not automated UK-wide feeds. OSCR restricts marketing
 use, so Scottish register data is not ingested as leads. Guardian Jobs has closed.
 Source dates, unknown dates, future starts, awards, closing dates and unconfirmed
 status remain distinct; All leads covers only the displayed saved dataset.

@@ -9,6 +9,7 @@ import {
   dateInLeadRange, headcountLabel, leadDateRange, LEAD_PAGE_SIZE, LEAD_RESULT_LIMIT,
   LEAD_ROLES, LEAD_TIMEFRAMES, sourceSearchLink,
   type CompanyLead, type CompanySearchResult, type LeadSourceKind, type LeadTimeframe, type SavedLeadReview,
+  type TenderNotice, type TenderSearchResult,
 } from "@/lib/lead-finder";
 
 const TABS = [
@@ -49,6 +50,9 @@ export function LeadFinder({
   const [showAllReviews, setShowAllReviews] = useState(false);
   const [reviewType, setReviewType] = useState<string>("ALL");
   const [tenderTopics, setTenderTopics] = useState(["Managed IT services", "Cyber security"]);
+  const [tenderResult, setTenderResult] = useState<TenderSearchResult | null>(null);
+  const [tenders, setTenders] = useState<TenderNotice[]>([]);
+  const [tenderError, setTenderError] = useState<string | null>(null);
   const range = leadDateRange(timeframe, asOf);
   const reviewMap = new Map(initialReviews.map((r) => [r.recordKey, r]));
   for (const review of Object.values(localReviews)) reviewMap.set(review.recordKey, review);
@@ -56,6 +60,12 @@ export function LeadFinder({
     (reviewType === "ALL" || review.sourceKind === reviewType) &&
     (review.sourceKind !== "RECRUITMENT" || roles.includes(review.role ?? "")));
   const visibleReviews = sourceReviews.filter((review) => showAllReviews || dateInLeadRange(review.eventDate, range));
+  const availableCompanies = ["ALL", "COMPANY"].includes(reviewType) ? companies.filter((company) => dateInLeadRange(company.incorporatedOn, range)) : [];
+  const availableTenders = ["ALL", "TENDER"].includes(reviewType) ? tenders.filter((notice) => dateInLeadRange(notice.publishedOn, range)) : [];
+  const separateReviews = visibleReviews.filter((review) =>
+    !availableCompanies.some((company) => review.sourceKind === "COMPANY" && review.companyNumber === company.companyNumber) &&
+    !availableTenders.some((notice) => review.sourceKind === "TENDER" && review.reference === notice.id &&
+      review.sourceUrl && ["find-tender.service.gov.uk", "www.find-tender.service.gov.uk"].includes(new URL(review.sourceUrl).hostname)));
   const onSaved = (review: SavedLeadReview) => setLocalReviews((previous) => ({ ...previous, [review.recordKey]: review }));
   const roleQuery = LEAD_ROLES.filter((r) => roles.includes(r.value)).map((r) => r.query).join(" OR ");
   const tenderQuery = tenderTopics.map((topic) => topic === "Managed IT services"
@@ -78,6 +88,7 @@ export function LeadFinder({
         throw new Error(body && typeof body === "object" && "error" in body && typeof body.error === "string"
           ? body.error : `Search failed (HTTP ${response.status}).`);
       }
+
       const data: CompanySearchResult & { reviews: SavedLeadReview[] } = await response.json();
       setResult(data);
       setAsOf(data.criteria.range.to);
@@ -92,6 +103,28 @@ export function LeadFinder({
     }
   }
 
+  async function searchTenders(loadMore = false) {
+    setPending(true);
+    setTenderError(null);
+    if (!loadMore) { setTenders([]); setTenderResult(null); }
+    const params = loadMore && tenderResult?.next ? new URLSearchParams({ next: tenderResult.next }) :
+      new URLSearchParams({ timeframe, topics: tenderTopics.map((topic) => topic === "Managed IT services" ? "managed-it" : "cyber-security").join(",") });
+    try {
+      const response = await fetch(`/api/lead-finder/tenders?${params}`, { cache: "no-store" });
+      if (!response.ok) {
+        const body: unknown = await response.json();
+        throw new Error(body && typeof body === "object" && "error" in body && typeof body.error === "string"
+          ? body.error : `Tender search failed (HTTP ${response.status}).`);
+      }
+      const data: TenderSearchResult = await response.json();
+      setTenderResult(data);
+      setAsOf(data.range.to);
+      setTenders((previous) => [...new Map([...(loadMore ? previous : []), ...data.notices].map((notice) => [notice.id, notice])).values()]);
+    } catch (failure) {
+      setTenderError(failure instanceof Error ? failure.message : "Tender search failed. No new records were added.");
+    } finally { setPending(false); }
+  }
+
   return (
     <div className="space-y-5" data-lead-finder>
       <Section title="Shared timeframe" description="Rolling windows, not disjoint buckets. Dates use Europe/London; seven days includes today plus the previous six calendar dates.">
@@ -99,7 +132,7 @@ export function LeadFinder({
           <Field label="When the event / listing was created" className="min-w-52">
             <NativeSelect value={timeframe} disabled={pending} options={LEAD_TIMEFRAMES} onChange={(e) => {
               const selected = LEAD_TIMEFRAMES.find((p) => p.value === e.target.value);
-              if (selected) { setTimeframe(selected.value); setResult(null); setCompanies([]); setError(null); }
+              if (selected) { setTimeframe(selected.value); setResult(null); setCompanies([]); setError(null); setTenderResult(null); setTenders([]); setTenderError(null); }
             }} />
           </Field>
           <p className="pb-2 text-sm font-semibold text-navy">{range.from} to {range.to}, inclusive (UK dates)</p>
@@ -133,6 +166,7 @@ export function LeadFinder({
             <div className="mt-5 space-y-3">
               <p className="text-sm font-semibold">{companies.length.toLocaleString()} unique companies loaded; {result.totalMatches.toLocaleString()} matches reported by Companies House.</p>
               <p className="text-xs text-muted-foreground">Applied window: {result.criteria.range.from} to {result.criteria.range.to}. SIC: {result.criteria.sicCodes.join(", ") || "all sectors"}. Registry changes can affect later pages; loaded results are deduplicated by company number.</p>
+              {result.fetchedAt ? <p className="text-xs text-muted-foreground">Last fetched: {new Date(result.fetchedAt).toLocaleString("en-GB", { timeZone: "Europe/London" })} (UK time).</p> : null}
               {result.totalMatches > LEAD_RESULT_LIMIT ? <p className="text-sm text-amber-800">Coverage capped at the first {LEAD_RESULT_LIMIT} provider results. Narrow the timeframe or SIC criteria; this is not complete market coverage.</p> : null}
               {result.excludedUndated || result.excludedOutsideWindow || result.excludedSector ? <p className="text-xs text-amber-800">This page excluded {result.excludedUndated} undated, {result.excludedOutsideWindow} out-of-window and {result.excludedSector} non-matching / missing-SIC records. Provider totals may include excluded records.</p> : null}
               {companies.length ? <div className="overflow-x-auto rounded-xl border"><table className="w-full text-left text-xs">
@@ -207,10 +241,29 @@ export function LeadFinder({
       ) : null}
 
       {tab === "TENDER" ? (
-        <Section title="Managed IT and cyber-security public tenders" description="Official free discovery links with manual notice review. No bid submission, paid connector or automatic UK-wide feed.">
+        <Section title="Managed IT and cyber-security public tenders" description="Live on-demand Find a Tender retrieval, plus supplementary official source links. No key, paid connector, bid submission or background schedule.">
           <div className="mb-4 flex flex-wrap gap-4">{["Managed IT services", "Cyber security"].map((topic) => <label key={topic} className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="accent-primary" checked={tenderTopics.includes(topic)} onChange={(e) => setTenderTopics((previous) => e.target.checked ? [...previous, topic] : previous.filter((t) => t !== topic))} />{topic}
+            <input type="checkbox" className="accent-primary" disabled={pending} checked={tenderTopics.includes(topic)} onChange={(e) => {
+              setTenderTopics((previous) => e.target.checked ? [...previous, topic] : previous.filter((t) => t !== topic));
+              setTenderResult(null); setTenders([]); setTenderError(null);
+            }} />{topic}
           </label>)}</div>
+          <Button disabled={pending || !profileAvailable || !tenderTopics.length} onClick={() => void searchTenders()}>
+            {pending ? "Fetching notices..." : "Search / Refresh live tender notices"}
+          </Button>
+          <p className="my-3 text-xs text-muted-foreground">100 source candidates per explicit request, maximum 500 per search. API update-date filters retrieve candidates; the app then checks each original tender release&apos;s publication date against {range.from} to {range.to} and applies the selected topic keywords. Amendments / tender updates and undated notices are excluded, not labelled new. Keyword matches are candidates, not automatically qualified managed-service contracts.</p>
+          {tenderError ? <p role="alert" className="my-3 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800">{tenderError}</p> : null}
+          {tenderResult ? <div className="my-4 space-y-3">
+            <p className="text-sm font-semibold">{tenders.length} matching notices loaded from {tenderResult.scanned} source candidates checked.</p>
+            <p className="text-xs text-muted-foreground">Last fetched: {new Date(tenderResult.fetchedAt).toLocaleString("en-GB", { timeZone: "Europe/London" })} (UK time). Original publication window: {tenderResult.range.from} to {tenderResult.range.to}. No total market count is supplied by this API.</p>
+            <p className="text-xs text-muted-foreground">This page excluded {tenderResult.excludedUndated} undated, {tenderResult.excludedOutsideWindow} out-of-window and {tenderResult.excludedAmendments} amendment / non-original records.</p>
+            {tenderResult.capped ? <p className="text-sm text-amber-800">Candidate coverage capped at 500; more source records exist. Narrow the timeframe. This is not complete UK tender coverage.</p> : tenderResult.next ? <p className="text-xs text-amber-800">Partial coverage: another candidate page is available. Only click to fetch more if needed.</p> : null}
+            {tenders.length ? <div className="grid gap-3 lg:grid-cols-2">{tenders.map((notice) =>
+              <TenderCard key={notice.id} notice={notice} today={asOf} fetchedAt={tenderResult.fetchedAt} onSaved={onSaved} />)}</div>
+              : <EmptyState>No topic/publication-date matches in the candidates checked. This is not proof that no UK tenders exist.</EmptyState>}
+            {tenderResult.next ? <Button variant="outline" disabled={pending} onClick={() => void searchTenders(true)}>Check next 100 candidates</Button> : null}
+            <p className="text-xs text-muted-foreground">Source: Find a Tender / Cabinet Office. Contains public-sector information licensed under the <a className="underline" href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">Open Government Licence v3.0</a>. No contact/person records are retained.</p>
+          </div> : null}
           <div className="flex flex-wrap gap-2">
             <ExternalLink href="https://www.find-tender.service.gov.uk/Search">Find a Tender</ExternalLink>
             <ExternalLink href="https://www.contractsfinder.service.gov.uk/Search">Contracts Finder</ExternalLink>
@@ -222,13 +275,13 @@ export function LeadFinder({
             <ExternalLink href={sourceSearchLink("find-tender.service.gov.uk/Notice", `(${tenderQuery})`)}>Selected topics: Find a Tender search</ExternalLink>
             <ExternalLink href={sourceSearchLink("contractsfinder.service.gov.uk/Notice", `(${tenderQuery})`)}>Selected topics: Contracts Finder search</ExternalLink>
           </div> : null}
-          <p className="my-4 text-xs text-muted-foreground">Publication window: {range.from} to {range.to}; apply it manually on the notice, not the deadline or index date. The official OCDS APIs are available under OGL, but Find a Tender filters update dates and Contracts Finder includes current-stage edits; those are not silently treated as original publication dates here. Check scope: hardware supply is not necessarily managed IT, and physical security is not cyber security. Distinguish open notices, prior information, awards and closed opportunities; confirm deadline time and published currency/value on source.</p>
+          <p className="my-4 text-xs text-muted-foreground">Supplementary external links require manual filtering; only Find a Tender is retrieved automatically here. Check scope: hardware supply is not necessarily managed IT, and physical security is not cyber security. Distinguish open notices, prior information, awards and closed opportunities; confirm deadline time and published currency/value on source.</p>
           {profileAvailable ? <LeadReviewDialog kind="TENDER" today={asOf} onSaved={onSaved} /> : null}
         </Section>
       ) : null}
 
-      <Section title="Saved reviews" description="Most recent 100 saved records for the current staff profile, not a complete discovery dataset or unique UK organisation count. No automatic monitoring; recheck source freshness before using an opportunity.">
-        <Field label="Lead type (actual saved dataset)" className="mb-4 max-w-sm">
+      <Section title="Available and saved leads" description="Actual records loaded on demand plus the most recent 100 saved reviews for this staff profile. All leads is this displayed dataset, not simultaneous scraping or a unique UK organisation count. Matching source identifiers are deduplicated.">
+        <Field label="Lead type (actual available / saved dataset)" className="mb-4 max-w-sm">
           <NativeSelect value={reviewType} onChange={(e) => setReviewType(e.target.value)} options={[
             { value: "ALL", label: "All leads" }, { value: "COMPANY", label: "New companies" },
             { value: "CHARITY", label: "New charities" }, { value: "RECRUITMENT", label: "Recruitment" },
@@ -239,7 +292,16 @@ export function LeadFinder({
           <input type="checkbox" className="accent-primary" checked={showAllReviews} onChange={(e) => setShowAllReviews(e.target.checked)} />
           Also show undated / out-of-window / future reviews (not matches for the selected timeframe)
         </label>
-        {visibleReviews.length ? <div className="grid gap-3 lg:grid-cols-2">{visibleReviews.map((review) => <article key={review.recordKey} className="space-y-2 rounded-xl border bg-white p-4">
+        <div className="mb-3 grid gap-3 lg:grid-cols-2">{availableCompanies.map((company) => <article key={company.companyNumber} className="space-y-2 rounded-xl border bg-white p-4">
+          <h3 className="font-semibold text-navy">{company.name}</h3>
+          <p className="text-xs">New company / Companies House {company.companyNumber}</p>
+          <p className="text-xs">Incorporated: {company.incorporatedOn}; status: {company.status}</p>
+          <p className="text-xs">Employees: {headcountLabel(reviewMap.get(`COMPANY:${company.companyNumber}`))}</p>
+          <ExternalLink href={company.sourceUrl}>Official company source</ExternalLink>
+        </article>)}
+          {availableTenders.map((notice) => <TenderCard key={notice.id} notice={notice} today={asOf} fetchedAt={tenderResult?.fetchedAt ?? ""} onSaved={onSaved} />)}
+        </div>
+        {separateReviews.length ? <div className="grid gap-3 lg:grid-cols-2">{separateReviews.map((review) => <article key={review.recordKey} className="space-y-2 rounded-xl border bg-white p-4">
           <div className="flex flex-wrap items-start justify-between gap-2"><h3 className="font-semibold text-navy">{review.organisationName}</h3><Pill>{review.sourceKind.replaceAll("_", " ").toLowerCase()}</Pill></div>
           {review.title ? <p className="text-sm">{review.title}</p> : null}
           <p className="text-xs">{review.dateBasis.replaceAll("_", " ").toLowerCase()}: {review.eventDate ?? "Unknown / undated"}</p>
@@ -256,10 +318,34 @@ export function LeadFinder({
           <div className="flex flex-wrap gap-2">{review.sourceUrl ? <ExternalLink href={review.sourceUrl}>User-reviewed source</ExternalLink> : null}
             {profileAvailable ? <LeadReviewDialog kind={review.sourceKind} today={asOf} saved={review} onSaved={onSaved} /> : null}
           </div>
-        </article>)}</div> : <EmptyState>No saved reviews match this source and dated window. This does not mean no organisations or opportunities exist.</EmptyState>}
+        </article>)}</div> : !availableCompanies.length && !availableTenders.length ? <EmptyState>No available / saved records match this type and dated window. Search an available source above; this does not mean no organisations or opportunities exist.</EmptyState> : null}
       </Section>
     </div>
   );
+}
+
+function TenderCard({ notice, today, fetchedAt, onSaved }: {
+  notice: TenderNotice; today: string; fetchedAt: string; onSaved: (review: SavedLeadReview) => void;
+}) {
+  const suggested: SavedLeadReview = {
+    recordKey: "", sourceKind: "TENDER", organisationName: notice.buyer, companyNumber: null,
+    title: notice.title, role: null, reference: notice.id, jurisdiction: null, purposes: null,
+    eventDate: notice.publishedOn, dateBasis: "PUBLICATION", effectiveDate: null,
+    sourceUrl: notice.sourceUrl, checkedOn: today, status: notice.status, deadlineDate: notice.deadlineDate,
+    publishedValue: notice.value, headcountKind: "UNKNOWN", headcountMin: null, headcountMax: null, updatedAt: fetchedAt,
+  };
+  return <article className="space-y-2 rounded-xl border bg-white p-4">
+    <h3 className="font-semibold text-navy">{notice.title}</h3>
+    <p className="text-sm">{notice.buyer}</p>
+    <p className="text-xs">Original tender notice {notice.id} / published {notice.publishedOn}</p>
+    <Pill tone={notice.status === "OPEN" ? "good" : "neutral"}>{notice.status.toLowerCase().replaceAll("_", " ")}</Pill>
+    <p className="text-xs">Deadline: {notice.deadlineTimestamp ?? notice.deadlineDate ?? "Not published; recheck source"}</p>
+    <p className="text-xs">Published value: {notice.value ?? "Not published"}</p>
+    <p className="text-xs text-muted-foreground">{notice.matchedTopics.join(", ")}: keyword-matched candidate; verify scope and current status.</p>
+    <div className="flex flex-wrap gap-2"><ExternalLink href={notice.sourceUrl}>Official tender notice</ExternalLink>
+      <LeadReviewDialog kind="TENDER" today={today} suggested={suggested} onSaved={onSaved} />
+    </div>
+  </article>;
 }
 
 function SourceCard({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {

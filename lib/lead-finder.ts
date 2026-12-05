@@ -57,6 +57,32 @@ export function dateInLeadRange(date: string | null | undefined, range: LeadDate
   return !!date && isCalendarDate(date) && date >= range.from && date <= range.to;
 }
 
+export function sourceCalendarDate(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  if (isCalendarDate(value)) return value;
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) ||
+      !isCalendarDate(value.slice(0, 10)) || Number.isNaN(Date.parse(value))) return null;
+  return londonDate(new Date(value));
+}
+
+export function leadWindowUtc(range: LeadDateRange, now = new Date()) {
+  const midnight = (day: string) => {
+    const utc = new Date(`${day}T00:00:00Z`);
+    const name = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London", timeZoneName: "shortOffset",
+    }).formatToParts(utc).find((p) => p.type === "timeZoneName")?.value;
+    const offset = name === "GMT" ? 0 : Number(name?.replace("GMT", ""));
+    if (!Number.isFinite(offset)) throw new LeadInputError("Could not determine the UK date boundary.");
+    return new Date(utc.getTime() - offset * 3600000);
+  };
+  const nextDay = new Date(`${range.to}T00:00:00Z`);
+  nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+  return {
+    from: midnight(range.from).toISOString().slice(0, 19),
+    to: new Date(Math.min(midnight(nextDay.toISOString().slice(0, 10)).getTime() - 1000, now.getTime())).toISOString().slice(0, 19),
+  };
+}
+
 export type CompanySearchCriteria = {
   timeframe: LeadTimeframe;
   sicCodes: string[];
@@ -113,6 +139,38 @@ export type CompanySearchResult = {
   excludedOutsideWindow: number;
   excludedSector: number;
   hasNext: boolean;
+  fetchedAt?: string;
+};
+
+export const TENDER_TOPICS = [
+  { value: "managed-it", label: "Managed IT services" },
+  { value: "cyber-security", label: "Cyber security" },
+] as const;
+export type TenderTopic = (typeof TENDER_TOPICS)[number]["value"];
+export type TenderNotice = {
+  id: string;
+  buyer: string;
+  title: string;
+  publishedOn: string;
+  status: "OPEN" | "CLOSED" | "AWARD" | "PRIOR_INFORMATION" | "UNKNOWN";
+  deadlineDate: string | null;
+  deadlineTimestamp: string | null;
+  value: string | null;
+  sourceUrl: string;
+  matchedTopics: string[];
+};
+export type TenderSearchResult = {
+  notices: TenderNotice[];
+  timeframe: LeadTimeframe;
+  topics: TenderTopic[];
+  range: LeadDateRange;
+  scanned: number;
+  excludedUndated: number;
+  excludedOutsideWindow: number;
+  excludedAmendments: number;
+  next: string | null;
+  capped: boolean;
+  fetchedAt: string;
 };
 
 export type SavedLeadReview = {

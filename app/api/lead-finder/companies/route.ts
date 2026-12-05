@@ -11,7 +11,7 @@ export async function GET(request: Request) {
     const profile = await requireLeadProfile();
     const result = await searchCompaniesHouse(criteria);
     const reviews = await companyLeadReviews(profile.id, result.companies.map((c) => c.companyNumber));
-    return Response.json({ ...result, reviews }, { headers });
+    return Response.json({ ...result, reviews, fetchedAt: new Date().toISOString() }, { headers });
   } catch (error) {
     if (error instanceof CompaniesHouseError) {
       if (error.retryAfterSeconds) headers["Retry-After"] = String(error.retryAfterSeconds);
