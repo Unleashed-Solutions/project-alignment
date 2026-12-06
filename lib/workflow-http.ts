@@ -4,6 +4,7 @@ import { WorkflowError } from "@/lib/workflow-input";
 export async function readWorkflowRequest(
   request: Request,
   makeError: (message: string, status?: number) => Error = (message, status) => new WorkflowError(message, status),
+  maxBytes = 96000,
 ): Promise<unknown> {
   const reader = request.body?.getReader();
   if (!reader) throw makeError("Request body is required.");
@@ -15,7 +16,7 @@ export async function readWorkflowRequest(
       const { done, value } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > 96000) { await reader.cancel(); throw makeError("Request is too large (maximum 96 KB).", 413); }
+      if (bytes > maxBytes) { await reader.cancel(); throw makeError(`Request is too large (maximum ${maxBytes / 1000} KB).`, 413); }
       text += decoder.decode(value, { stream: true });
     }
     text += decoder.decode();

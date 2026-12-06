@@ -8,6 +8,8 @@ import {
   type MarketingDraftRecord, type MarketingDraftSummary,
 } from "@/lib/marketing-drafts";
 import { readMarketingDraft } from "@/lib/workspace-structures";
+import { validateProposalSave } from "@/lib/proposal.server";
+import { WorkflowError } from "@/lib/workflow-input";
 
 const conflict = () => new MarketingError("This draft changed or was finalised elsewhere. Your edits were not saved. Reload the latest version, or explicitly save your edits as a new draft.", 409);
 const missing = () => new MarketingError("Saved draft not found in the available Client scope.", 404);
@@ -73,6 +75,8 @@ export async function saveMarketingDraft(input: unknown) {
         projectLabel = project.name;
       }
     }
+    try { await validateProposalSave(tx, data.fields, data.clientId, data.projectId); }
+    catch (error) { if (error instanceof WorkflowError) throw new MarketingError(error.message, error.status); throw error; }
     const saved = {
       toolKey: data.toolKey, title: data.title, content: JSON.stringify(data.fields),
       clientId: data.clientId, projectId: data.projectId, clientLabel, projectLabel,

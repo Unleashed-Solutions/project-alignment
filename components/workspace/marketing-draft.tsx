@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, Pill, Section } from "@/components/platform/ui";
 import { marketingDraftKey, readMarketingDraft, type MarketingTool } from "@/lib/workspace-structures";
 import { browserMarketingDrafts, parseMarketingSave, type MarketingDraftRecord, type MarketingDraftSummary } from "@/lib/marketing-drafts";
+import { ProposalEditor } from "@/components/workspace/proposal-editor";
+import { ProposalView } from "@/components/workspace/proposal-view";
+import { PROPOSAL_FIELD, readNativeProposal } from "@/lib/proposal";
 
 export function MarketingDraft({ tool, clients, projects, personKey, initialDraft, initialList }: {
   tool: MarketingTool; clients: { id: string; name: string; parentAccountId: string | null }[];
@@ -64,7 +67,7 @@ export function MarketingDraft({ tool, clients, projects, personKey, initialDraf
     setError(""); setMessage(""); setPending(true);
     try {
       const data = parseMarketingSave({ id: asNew ? null : draft?.id ?? null, revision: asNew ? null : draft?.revision ?? null, toolKey: tool.key, title, clientId, projectId, fields });
-      const record = await responseDraft(await fetch("/api/marketing-drafts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }));
+      const record = await responseDraft(await fetch("/api/marketing-drafts", { method: "POST", headers: { "Content-Type": "application/json", ...(fields[PROPOSAL_FIELD] ? { "X-Align-Proposal-Assembly": "1" } : {}) }, body: JSON.stringify(data) }));
       if (record) { applySavedRecord(record); setMessage("Saved in the app. This draft is shared with current all-access users; no external service was called."); }
     } catch (failure) { setError(failure instanceof Error && failure.name !== "TypeError" ? failure.message : "Could not save the app draft. Your fields are still here; check the local server."); }
     finally { setPending(false); }
@@ -110,7 +113,7 @@ export function MarketingDraft({ tool, clients, projects, personKey, initialDraf
       if (!saved) { setMessage("No saved browser draft for this person, tool and account. Your current fields were not changed."); return; }
       const recovered = readMarketingDraft(saved, fieldKeys);
       const copy = browserMarketingDrafts(localStorage, tool.key).find((entry) => entry.key === selectedKey);
-      setFields(recovered); setPreview(null); setDirty(true); setDraft(null); setSelectedId(""); setProjectId(""); setConflict(false);
+      setFields(recovered); setPreview(null); setDirty(true); setDraft(null); setSelectedId(""); setProjectId(recovered[PROPOSAL_FIELD] ? readNativeProposal(recovered[PROPOSAL_FIELD]).quote?.projectId ?? "" : ""); setConflict(false);
       if (copy) setClientId(copy.clientId);
       setMessage("Loaded a browser copy as an unsaved new app draft. Enter a title and explicitly Save in app to import it. The browser copy is unchanged.");
     } catch {
@@ -136,7 +139,7 @@ export function MarketingDraft({ tool, clients, projects, personKey, initialDraf
       <header className="rounded-2xl bg-navy p-6 text-white">
         <h1 className="text-3xl font-black text-white">{tool.title}</h1>
         <p className="mt-3 text-sm text-white/75">{tool.description}</p>
-        <p className="mt-3 text-xs text-brand-cyan">Manual draft only. No AI generation, sending, posting or document connection.</p>
+        <p className="mt-3 text-xs text-brand-cyan">{tool.key === "proposals" ? "Rule-based master assembly and your manual inputs. No AI generation, sending or external connection." : "Manual draft only. No AI generation, sending, posting or document connection."}</p>
       </header>
       <Section title="Shared saved drafts" description="Latest 100 versions for this tool, visible to current all-access users. Creator is display attribution, not authentication or a privacy boundary.">
         <select aria-label="Saved app draft" value={selectedId} onChange={(event) => setSelectedId(event.target.value)} className="h-11 w-full rounded-xl border bg-background px-3">
@@ -170,10 +173,11 @@ export function MarketingDraft({ tool, clients, projects, personKey, initialDraf
         </label> : null}
         {finalised ? <p className="mt-3 text-xs text-muted-foreground">Captured context: {draft.clientLabel ?? "General proposal"}{draft.projectLabel ? ` / ${draft.projectLabel}` : ""}. Finalised is not sent, accepted, approved or won.</p> : <p className="mt-3 text-xs text-muted-foreground">Current fields are retained when changing context; the related project is reset. Re-select unavailable references before saving.</p>}
       </Section>
-      {tool.sections.map((section) => (
+      {tool.key === "proposals" ? <ProposalEditor raw={fields[PROPOSAL_FIELD]} clientId={clientId} projectId={projectId} readOnly={!!finalised} onChange={value => { setFields(current => ({ ...current, [PROPOSAL_FIELD]: value })); setPreview(null); setDirty(true); }} /> : null}
+      {tool.sections.filter(section => section.fields.some(field => !field.hidden) && (!fields[PROPOSAL_FIELD] || section.fields.some(field => !field.hidden && fields[field.key]?.trim()))).map((section) => (
         <Section key={section.title} title={section.title}>
           <div className="grid gap-4 md:grid-cols-2">
-            {section.fields.map((field) => (
+            {section.fields.filter(field => !field.hidden).map((field) => (
               <label key={field.key} className="block text-sm font-semibold">{field.label}
                 <textarea rows={4} maxLength={10000} readOnly={finalised} value={fields[field.key] ?? ""} onChange={(event) => { setFields((current) => ({ ...current, [field.key]: event.target.value })); setDirty(true); }} className="mt-2 block w-full rounded-xl border bg-background p-3 font-normal" />
                 {field.hint ? <span className="mt-1 block text-xs font-normal text-muted-foreground">{field.hint}</span> : null}
@@ -187,6 +191,7 @@ export function MarketingDraft({ tool, clients, projects, personKey, initialDraf
         {tool.key === "proposals" && draft ? <Button variant="outline" disabled={pending || (!finalised && dirty)} onClick={() => workflow(finalised ? "revise" : "finalise")}>{finalised ? "Revise as new draft" : "Finalise saved proposal"}</Button> : null}
         <Button variant="outline" disabled={!populated} onClick={() => setPreview({ ...fields })}>Preview my draft</Button>
         {draft ? <Link className="text-sm font-semibold underline" href={`/marketing/drafts/${draft.id}`}>Saved / print-friendly view</Link> : null}
+        {draft && fields[PROPOSAL_FIELD] ? <a className={`text-sm font-semibold underline ${dirty ? "pointer-events-none opacity-50" : ""}`} aria-disabled={dirty} href={`/api/marketing-drafts/${draft.id}/powerpoint`}>Download saved native PowerPoint</a> : null}
         <Pill tone={dirty ? "warning" : "neutral"}>{dirty ? "Unsaved app edits" : draft?.status ?? "New unsaved draft"}</Pill>
       </div>
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
@@ -207,9 +212,9 @@ export function MarketingDraft({ tool, clients, projects, personKey, initialDraf
       </Section>
       {preview ? <Section title="Your manual draft preview" description="An explicit snapshot of your own text, not AI-generated content. Preview again after editing.">
         <p className="mb-4 text-sm font-semibold">{clients.find((client) => client.id === clientId)?.name ?? "General marketing draft"}</p>
-        <div className="space-y-4">{tool.sections.flatMap((section) => section.fields).filter((field) => preview[field.key]?.trim()).map((field) => (
+        {preview[PROPOSAL_FIELD] ? <><p className="mb-3 text-xs">Web / print summary. Download saved native PowerPoint for the actual approved master slide layouts.</p><ProposalView data={readNativeProposal(preview[PROPOSAL_FIELD])} /></> : <div className="space-y-4">{tool.sections.flatMap((section) => section.fields).filter((field) => !field.hidden && preview[field.key]?.trim()).map((field) => (
           <div key={field.key}><h3 className="text-sm font-semibold">{field.label}</h3><p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{preview[field.key]}</p></div>
-        ))}</div>
+        ))}</div>}
       </Section> : <EmptyState>Fill in your own brief, then choose Preview my draft. No generated copy is provided.</EmptyState>}
     </div>
   );

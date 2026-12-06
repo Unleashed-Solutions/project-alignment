@@ -1,10 +1,13 @@
-export type DraftField = { key: string; label: string; hint?: string };
+import { PROPOSAL_FIELD, PROPOSAL_LIMIT } from "@/lib/proposal";
+
+export type DraftField = { key: string; label: string; hint?: string; hidden?: boolean };
 export type MarketingTool = { key: string; title: string; description: string; sections: { title: string; fields: DraftField[] }[] };
 
 export const MARKETING_TOOLS: MarketingTool[] = [
   {
     key: "proposals", title: "Sales proposal builder", description: "Structure the client brief, service scope and commercial assumptions.",
     sections: [
+      { title: "Master slide assembly", fields: [{ key: PROPOSAL_FIELD, label: "Versioned native proposal", hidden: true }] },
       { title: "Client brief", fields: [{ key: "context", label: "Business context and audience" }, { key: "outcomes", label: "Desired outcomes and success measures" }] },
       { title: "Proposed scope", fields: [{ key: "services", label: "Services, deliverables and responsibilities" }, { key: "evidence", label: "Supporting audit / evidence references", hint: "Use verified references; no automatic audit-content generation is connected." }] },
       { title: "Commercial outline", fields: [{ key: "investment", label: "Costs, assumptions and exclusions" }, { key: "pricing", label: "User-entered pricing (optional)", hint: "State amounts, currency, recurring / one-off basis and tax assumptions. No prices are generated or copied automatically." }, { key: "timing", label: "Timescale and next steps" }] },
@@ -57,7 +60,7 @@ export function readMarketingDraft(raw: string, fieldKeys: string[]): Record<str
   const fields: Record<string, string> = {};
   for (const key of fieldKeys) {
     const value = record[key];
-    if (value !== undefined && (typeof value !== "string" || value.length > 10000)) throw new Error("Invalid saved draft field.");
+    if (value !== undefined && (typeof value !== "string" || value.length > (key === PROPOSAL_FIELD ? PROPOSAL_LIMIT : 10000))) throw new Error("Invalid saved draft field.");
     if (typeof value === "string") fields[key] = value;
   }
   return fields;

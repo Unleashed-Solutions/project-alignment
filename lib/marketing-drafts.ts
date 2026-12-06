@@ -1,6 +1,9 @@
 import { MARKETING_TOOLS, readMarketingDraft } from "@/lib/workspace-structures";
+import { PROPOSAL_FIELD, readNativeProposal } from "@/lib/proposal";
+import { WorkflowError } from "@/lib/workflow-input";
 
 export const MAX_MARKETING_BODY_BYTES = 96000;
+export const MAX_NATIVE_PROPOSAL_BODY_BYTES = 1000000;
 export class MarketingError extends Error {
   constructor(message: string, public status = 400) { super(message); }
 }
@@ -54,11 +57,19 @@ export function parseMarketingSave(input: unknown): MarketingSave {
   if (Object.keys(incoming).some((key) => !keys.includes(key))) throw new MarketingError("The draft contains fields not supported by this tool.");
   let fields: Record<string, string>;
   try { fields = readMarketingDraft(JSON.stringify(incoming), keys); }
-  catch { throw new MarketingError("Draft fields must be text of at most 10,000 characters each."); }
+  catch { throw new MarketingError(incoming[PROPOSAL_FIELD] !== undefined ? "Native assembly must be at most 750,000 characters; other draft fields must be text of at most 10,000 characters." : "Draft fields must be text of at most 10,000 characters each."); }
   if (!Object.values(fields).some((value) => value.trim())) throw new MarketingError("Add some user-authored draft content before saving.");
   const clientId = nullableId(data.clientId);
   const projectId = nullableId(data.projectId);
   if (projectId && (tool.key !== "proposals" || !clientId)) throw new MarketingError("Only a Client-associated proposal can reference a project.");
+  if (fields[PROPOSAL_FIELD]) {
+    try {
+      const native = readNativeProposal(fields[PROPOSAL_FIELD]);
+      if (native.clientId !== clientId || native.quote && native.quote.projectId !== projectId) throw new MarketingError("The native proposal belongs to another Client / project. Keep its original context or start a new draft.");
+    } catch (error) { if (error instanceof WorkflowError) throw new MarketingError(error.message, error.status); throw error; }
+  }
+  const limit = fields[PROPOSAL_FIELD] ? MAX_NATIVE_PROPOSAL_BODY_BYTES : MAX_MARKETING_BODY_BYTES;
+  if (new TextEncoder().encode(JSON.stringify(data)).byteLength > limit) throw new MarketingError("The draft exceeds its supported request size.", 413);
   const values = { toolKey: tool.key, title: data.title.trim(), clientId, projectId, fields };
   return id ? { ...values, id, revision: marketingRevision(data.revision) } : { ...values, id: null, revision: null };
 }

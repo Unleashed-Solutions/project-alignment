@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { MarketingDraftRecord } from "@/lib/marketing-drafts";
 
-export function MarketingDocumentActions({ draft }: { draft: MarketingDraftRecord }) {
+export function MarketingDocumentActions({ draft }: { draft: Pick<MarketingDraftRecord, "id" | "toolKey" | "status" | "revision"> & { nativePowerpoint: boolean } }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -23,6 +23,7 @@ export function MarketingDocumentActions({ draft }: { draft: MarketingDraftRecor
   return <div className="space-y-3 print:hidden">
     <div className="flex flex-wrap gap-3">
       <Button variant="outline" onClick={() => window.print()}>Print view</Button>
+      {draft.nativePowerpoint ? <a href={`/api/marketing-drafts/${draft.id}/powerpoint`} className="rounded-xl border px-4 py-2 text-sm font-semibold">Download native PowerPoint</a> : null}
       {draft.status === "DRAFT" ? <Link className="rounded-xl border px-4 py-2 text-sm font-semibold" href={`/marketing/${draft.toolKey}?draft=${draft.id}`}>Edit saved draft</Link> : draft.toolKey === "proposals" ? <Button disabled={pending} onClick={revise}>Revise as new draft</Button> : null}
       <Link className="rounded-xl border px-4 py-2 text-sm font-semibold" href="/marketing">Marketing overview</Link>
     </div>
