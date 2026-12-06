@@ -7,6 +7,10 @@ import { getPlatformScope } from "@/lib/platform-scope";
 import { summarisePipeline } from "@/lib/pipeline";
 import { HEALTH_STATUS, OPEN_STAGES } from "@/lib/platform-constants";
 import { prisma } from "@/lib/prisma";
+import { DashboardVisuals } from "@/components/workspace/dashboard-visuals";
+import { deskVisuals, managedProvisionVisual, pipelineVisuals, topVisualRows, visualCounts } from "@/lib/dashboard-visuals";
+import { listServiceTickets } from "@/lib/service-desk.server";
+import { listMarketingDrafts } from "@/lib/marketing-drafts.server";
 
 export default async function Homepage() {
   const [identity, scope, parents] = await Promise.all([getWorkspaceIdentity(), getPlatformScope(), getAvailableParentAccounts()]);
@@ -30,6 +34,21 @@ export default async function Homepage() {
     prisma.projectTask.count({ where: { project: projectWhere, status: { not: "DONE" } } }),
   ]);
   const focus = identity?.person.focus;
+  const [projectGroups, taskGroups, deskTickets, marketingDrafts] = await Promise.all([
+    prisma.project.groupBy({ by: ["status"], where: projectWhere, _count: true }),
+    prisma.projectTask.groupBy({ by: ["status"], where: { project: projectWhere }, _count: true }),
+    focus === "service-desk" ? listServiceTickets() : Promise.resolve([]),
+    identity?.workstream === "marketing" ? listMarketingDrafts() : Promise.resolve([]),
+  ]);
+  const charts = identity?.workstream === "marketing"
+    ? [{ title: "Loaded Marketing lifecycle", note: "Latest up to 100 accessible saved versions, not sent/generated content.", rows: visualCounts(marketingDrafts.map(draft => draft.status)), kind: "donut" as const },
+      { title: "Loaded content tools", note: "Same loaded retained versions, including demo records and revisions.", rows: visualCounts(marketingDrafts.map(draft => draft.toolKey)) }]
+    : focus === "service-desk" ? deskVisuals(deskTickets)
+    : focus === "technology" ? [{ title: "Portfolio delivery status", note: "All accessible Client/Parent projects, not only the ten-item list.", kind: "donut" as const, rows: projectGroups.map(group => ({ label: group.status.replaceAll("_", " "), value: group._count })) },
+      { title: "Portfolio task status", note: "All tasks of those scoped projects. Current status, not an inferred trend.", rows: taskGroups.map(group => ({ label: group.status.replaceAll("_", " "), value: group._count })) }]
+    : focus === "client-excellence" ? [managedProvisionVisual(summary.accounts), { title: "Stored Client health", note: "Latest stored snapshots, including labelled demo snapshots; not live monitoring. Missing remains unknown.", kind: "donut" as const, rows: visualCounts(summary.accounts.map(account => account.visibility?.overall ?? "UNKNOWN")) }]
+    : focus === "executive" ? [pipelineVisuals(summary.pipeline)[1], { title: "Recorded inventory flags", note: "Current observed flags, not a complete risk register. Other groups retain their total.", rows: topVisualRows(summary.accounts.map(account => ({ label: account.name, value: account.flaggedItems }))) }]
+    : pipelineVisuals(summary.pipeline);
   const pipeline = summarisePipeline(summary.pipeline);
   const flagged = summary.accounts.filter((account) => account.flaggedItems > 0).sort((left, right) => right.flaggedItems - left.flaggedItems);
   const flags = flagged.reduce((sum, account) => sum + account.flaggedItems, 0);
@@ -60,6 +79,8 @@ export default async function Homepage() {
       </header>
       <h2 className="text-xl font-bold" data-workspace-focus={focus ?? "unselected"}>{focusTitle}</h2>
       <div className="grid gap-4 md:grid-cols-3">{metrics.map((metric) => <div key={metric.label} className="rounded-2xl border bg-card p-5"><p className="text-xs font-semibold text-muted-foreground">{metric.label}</p><p className="mt-2 text-2xl font-black">{metric.value}</p></div>)}</div>
+      <p className="text-xs text-muted-foreground">Visuals use all accessible Clients and scoped Parent projects, not only the short lists below. {scope.clientIds.includes("align-iq-master-test") ? "MASTER TEST synthetic records are included." : ""} No live-provider or realised-benefit trend is inferred.</p>
+      <DashboardVisuals charts={charts} />
 
       {focus === "executive" || focus === "technology" ? <Section title={focus === "executive" ? "Portfolio priorities: recorded inventory flags" : "Technology focus: recorded inventory flags"} description="Existing inventory flags, not newly inferred risks or automated recommendations. Open a Client to inspect the evidence.">
         {flagged.length ? <div className="space-y-2">{flagged.slice(0, 8).map((account) => <Link className="flex justify-between gap-4 rounded-xl border p-3 text-sm hover:border-brand-cyan" key={account.id} href={`/clients/${account.id}`}><span>{account.name}</span><Pill tone="warning">{account.flaggedItems} flags</Pill></Link>)}</div> : <EmptyState>No recorded inventory flags in the visible accounts.</EmptyState>}

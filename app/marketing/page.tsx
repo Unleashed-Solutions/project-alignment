@@ -7,6 +7,8 @@ import Link from "next/link";
 import { MetricCard } from "@/components/dashboard/focused-dashboard";
 import { DashboardScope, SectionFunctions } from "@/components/workspace/section-dashboard";
 import { getSectionDashboardScope } from "@/lib/section-dashboard-scope";
+import { DashboardVisuals } from "@/components/workspace/dashboard-visuals";
+import { visualCounts } from "@/lib/dashboard-visuals";
 
 export default async function MarketingPage({ searchParams }: { searchParams: Promise<{ client?: string }> }) {
   const query=await searchParams, scope=await getSectionDashboardScope(query.client);
@@ -15,6 +17,7 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
     <StructureIndex title="Marketing" description="Write your own briefs, explicitly save shared drafts in the app and retain old browser copies. Proposals can be finalised as in-app snapshots and revised as new drafts; nothing is sent or published. AI, knowledge sources and external connections remain deferred." basePath="/marketing" entries={MARKETING_TOOLS} />
     <DashboardScope scope={scope} />
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><MetricCard label="Loaded saved drafts" value={drafts.length} detail="Latest up to 100 accessible records; filtered by Client" /><MetricCard label="Draft proposals" value={drafts.filter(d=>d.toolKey==="proposals"&&d.status==="DRAFT").length} /><MetricCard label="Finalised proposal snapshots" value={drafts.filter(d=>d.toolKey==="proposals"&&d.status==="FINALISED").length} detail="Not sent / accepted / won" /><MetricCard label="Other content drafts" value={drafts.filter(d=>d.toolKey!=="proposals").length} detail="Email / LinkedIn / collateral; manual only" /></div>
+    <DashboardVisuals charts={[{ title: "Loaded draft lifecycle", note: "Latest up to 100 accessible saved versions in this Client filter, not all-time document activity. Finalised is not sent.", kind: "donut", rows: visualCounts(drafts.map(draft => draft.status)) }, { title: "Saved content by tool", note: "Same loaded versions, including retained revisions. No generated/sent/email campaign counts.", rows: visualCounts(drafts.map(draft => MARKETING_TOOLS.find(tool => tool.key === draft.toolKey)?.title ?? draft.toolKey)) }]} />
     <MarketingSavedList drafts={drafts} />
     <Section title="Pre-sales / project handover" description="User-authored Scope of Works, planned engineer/task/time allocation and an explicit duplicate-safe handover. No generated scope or automatic sale-won change."><Link href="/marketing/scopes" className="font-semibold underline">Open Scope of Works</Link></Section>
     <div id="connections"><Section title="Connections / Knowledge sources to connect" description="Pending checklist only. No connections, accounts, downloads, OAuth or generation are being activated.">

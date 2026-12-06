@@ -12,6 +12,8 @@ import { PIPELINE_STAGE } from "@/lib/platform-constants";
 import { getSectionDashboardScope } from "@/lib/section-dashboard-scope";
 import { DashboardScope, SectionFunctions } from "@/components/workspace/section-dashboard";
 import { commercialTotals } from "@/lib/commercial";
+import { DashboardVisuals } from "@/components/workspace/dashboard-visuals";
+import { pipelineVisuals } from "@/lib/dashboard-visuals";
 
 export default async function AllClientPipelinePage({ searchParams }: { searchParams: Promise<{ stage?: string; client?: string }> }) {
   const { stage = "", client } = await searchParams;
@@ -47,6 +49,7 @@ export default async function AllClientPipelinePage({ searchParams }: { searchPa
       <form className="flex flex-wrap items-center gap-3"><input type="hidden" name="client" value={scope.clientId??"all"} /><label className="text-sm font-semibold">Stage <select name="stage" aria-label="Opportunity stage filter" defaultValue={stage} className="rounded border bg-background p-2"><option value="">All stages</option>{PIPELINE_STAGE.list.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select></label><button type="submit" className="rounded border px-3 py-2 text-sm">Apply stage filter</button><Link href="/reports?section=SALES" className="text-sm underline">Sales reports</Link></form>
       {stage && !PIPELINE_STAGE.values.some((value) => value === stage) && <p role="alert">Unknown stage. Select a valid stage or All stages.</p>}
       <PipelineSummary rows={visibleRows} />
+      <DashboardVisuals charts={pipelineVisuals(visibleRows)} />
       <PipelineBoard rows={rows} showClient clients={clients} stageFilter={stage} />
       <Section title="By client" description="Where the pipeline sits.">
         <div className="-m-4 overflow-x-auto">
