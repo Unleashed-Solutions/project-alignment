@@ -24,7 +24,7 @@ async function main() {
 
   await prisma.userProfile.create({
     data: {
-      name: "Chris Burgess",
+      name: "Example Executive",
       email: "ceo@projectalignment.local",
       role: "CEO",
     },

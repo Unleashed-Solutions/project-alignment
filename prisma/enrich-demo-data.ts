@@ -2217,7 +2217,7 @@ async function enrichTestClient(clientId: string, config: (typeof TEST_CLIENT_CO
       userCount: config.users,
       mailboxCount: config.mailboxes,
       auditDate: daysFromNow(-380),
-      auditor: "Chris Burgess",
+      auditor: "Example Auditor",
       notes: `${config.vertical} demo account enriched for reporting and before/after examples.`,
     },
   });
