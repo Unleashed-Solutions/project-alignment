@@ -14,7 +14,14 @@ export function filterServiceTickets(tickets: TicketView[], query: URLSearchPara
   return tickets.filter((t) => (!get("client") || get("client") === "all" || t.clientId === get("client")) && (!get("priority") || t.priority === get("priority")) &&
     (!get("status") || t.status === get("status")) && (!get("kind") || t.kind === get("kind")) &&
     (!get("route") || ticketRoute(t) === get("route")) && (!get("line") || (t.kind !== "CHANGE" && (t.supportLine ?? "UNASSIGNED") === get("line"))) &&
-    (!get("missed") || !!t.sla.breachedAt) && (!get("resolutionMissed") || !!t.resolution?.breachedAt) && (!get("open") || t.status !== "CLOSED") && (!get("unassigned") || !t.engineerKey));
+    (!get("missed") || !!t.sla.breachedAt) && (!get("resolutionMissed") || !!t.resolution?.breachedAt) && (!get("open") || t.status !== "CLOSED") &&     (!get("unassigned") || !t.engineerKey) && (!get("assigned") || !!t.engineerKey) &&
+        (!get("awaitingResponse") || !t.firstResponseAt) && (!get("responded") || !!t.firstResponseAt));
+}
+export function serviceTicketPage<T extends { id: string; createdAt: string }>(tickets: T[], sort: "newest" | "oldest" = "newest", requestedPage = 1) {
+  const ordered = [...tickets].sort((a,b)=>(Date.parse(a.createdAt)-Date.parse(b.createdAt))*(sort==="oldest"?1:-1)||a.id.localeCompare(b.id));
+  const pages=Math.max(1,Math.ceil(ordered.length/25));
+  const page=Math.min(pages,Math.max(1,Number.isSafeInteger(requestedPage)?requestedPage:1));
+  return {items:ordered.slice((page-1)*25,page*25),page,pages,total:ordered.length};
 }
 export const TICKET_STATUSES = ["UNTRIAGED", "TRIAGED", "CUSTOMER_CONTACTED", "IN_PROGRESS", "WAITING_CLIENT_INFO", "CLOSED"] as const;
 export type SlaRecord = {
@@ -82,5 +89,5 @@ export type TicketSla = ReturnType<typeof responseSla>;
 export type TicketView = {
   id: string; clientId: string; clientLabel: string; subject: string; description: string; contactName: string | null; contactEmail: string | null;
   kind: string; supportLine: string | null; status: string; priority: string | null; engineerKey: string | null; engineerLabel: string | null; problemId: string | null;
-  triagedAt: string | null; firstResponseAt: string | null; revision: number; sla: TicketSla; resolution?: ClockSnapshot; calculatedAt: string;
+  createdAt: string; triagedAt: string | null; firstResponseAt: string | null; revision: number; sla: TicketSla; resolution?: ClockSnapshot; calculatedAt: string;
 };

@@ -10,6 +10,7 @@ import {
 import { readMarketingDraft } from "@/lib/workspace-structures";
 import { validateProposalSave } from "@/lib/proposal.server";
 import { WorkflowError } from "@/lib/workflow-input";
+import { masterTestLabel } from "@/lib/master-test-presentation";
 
 const conflict = () => new MarketingError("This draft changed or was finalised elsewhere. Your edits were not saved. Reload the latest version, or explicitly save your edits as a new draft.", 409);
 const missing = () => new MarketingError("Saved draft not found in the available Client scope.", 404);
@@ -19,8 +20,8 @@ function where(clientIds: string[]): Prisma.MarketingDraftWhereInput {
 }
 function summary(row: Omit<MarketingDraft, "content">): MarketingDraftSummary {
   return {
-    id: row.id, toolKey: row.toolKey, title: row.title, clientId: row.clientId, projectId: row.projectId,
-    clientLabel: row.clientLabel, projectLabel: row.projectLabel, ownerLabel: row.ownerLabel,
+    id: row.id, toolKey: row.toolKey, title: masterTestLabel(row.clientId,row.title), clientId: row.clientId, projectId: row.projectId,
+    clientLabel: row.clientLabel, projectLabel: row.projectLabel, ownerLabel: row.ownerLabel ? masterTestLabel(row.clientId,row.ownerLabel) : null,
     status: row.status, revision: row.revision, basedOnId: row.basedOnId,
     createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString(), finalisedAt: row.finalisedAt?.toISOString() ?? null,
   };
@@ -34,12 +35,12 @@ async function context() {
   return { ...scope, attribution: identity?.person.name ?? scope.actorName };
 }
 
-export async function listMarketingDrafts(toolKey?: string, clientId?: string) {
+export async function listMarketingDrafts(toolKey?: string, clientId?: string, limit: number | null = 100) {
   if (toolKey) marketingTool(toolKey);
   const scope = await getPlatformScope();
   if (clientId && !scope.clientIds.includes(clientId)) throw new MarketingError("Client is unavailable in the permitted scope.", 403);
   const rows = await prisma.marketingDraft.findMany({
-    where: { ...where(scope.clientIds), ...(toolKey ? { toolKey } : {}), ...(clientId ? {clientId} : {}) }, take: 100, orderBy: { updatedAt: "desc" },
+    where: { ...where(scope.clientIds), ...(toolKey ? { toolKey } : {}), ...(clientId ? {clientId} : {}) }, take: limit ?? undefined, orderBy: { updatedAt: "desc" },
     select: { id: true, toolKey: true, title: true, clientId: true, projectId: true, clientLabel: true, projectLabel: true, ownerLabel: true, status: true, revision: true, basedOnId: true, createdAt: true, updatedAt: true, finalisedAt: true },
   });
   return rows.map(summary);

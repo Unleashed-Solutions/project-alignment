@@ -3,6 +3,7 @@ import { SERVICES, PIPELINE_STAGE } from "@/lib/platform-constants";
 import { managedProvision, type ServiceState } from "@/lib/client-service-state";
 import type { PipelineRow } from "@/lib/pipeline";
 import type { TicketView } from "@/lib/service-desk";
+import { ticketRoute, ticketRouteLabel } from "@/lib/service-desk";
 import { actualTotals, comparableActualBaseline, type ActualFacts } from "@/lib/renewals-profitability";
 import { WorkflowError } from "@/lib/workflow-input";
 
@@ -60,7 +61,7 @@ export function deskVisuals(tickets: ClockTicket[]): DashboardVisual[] {
   const resolution = tickets.map(ticket => outcome(ticket.resolution?.state, ticket.resolution?.breachedAt, true));
   const labels = ["Completed within target", "Missed / retained breach", "Ongoing", "Not started", "Unknown / calendar needed"];
   return [{ title: "Open ticket priority", note: "Current open tickets; untriaged priority remains a separate category.", kind: "donut", rows: visualCounts(open.map(ticket => ticket.priority ?? "Untriaged")) },
-    { title: "Open routing queues", note: "Routing is independent of priority. Closed tickets excluded.", rows: visualCounts(open.map(ticket => ticket.kind === "CHANGE" ? "Change" : ticket.supportLine === "FIRST" ? "1st line" : ticket.supportLine === "SECOND" ? "2nd line" : ticket.supportLine === "THIRD" ? "3rd line" : "New / unrouted")) },
+    { title: "Open tickets by support queue", note: "1st, 2nd and 3rd line are ticket routing, not engineer assignment. New/unrouted and Change are separate; closed excluded.", rows: ["NEW", "FIRST", "SECOND", "THIRD", "CHANGE"].map(route => ({ label: ticketRouteLabel(route), value: open.filter(ticket => ticketRoute(ticket) === route).length })) },
     { title: "Response vs INTERNAL resolution", note: "All scoped tickets. Response is the configured customer SLA; resolution is internal, not a client promise. Retained breaches stay missed.", valueLabel: "Response", comparisonLabel: "Internal resolution",
       rows: labels.map(label => ({ label, value: response.filter(value => value === label).length, comparison: resolution.filter(value => value === label).length })) }];
 }

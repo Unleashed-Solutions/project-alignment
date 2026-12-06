@@ -5,12 +5,13 @@ import { getPlatformScope } from "@/lib/platform-scope";
 import { assignedEngineer, getWorkflowContext } from "@/lib/workflow-context.server";
 import { WorkflowError, workflowId, workflowObject, workflowRevision } from "@/lib/workflow-input";
 import { assertScopeHandover, parseScopeContent, parseScopeSave, type ScopeRecord } from "@/lib/scopes-of-work";
+import { masterTestLabel } from "@/lib/master-test-presentation";
 
 function scoped(clientIds: string[]): Prisma.ScopeOfWorkWhereInput { return { OR: [{ clientId: null }, { clientId: { in: clientIds } }] }; }
 const conflict = () => new WorkflowError("This scope changed or was handed over elsewhere. Your edits were not saved. Reload the latest scope.", 409);
 const missing = () => new WorkflowError("Scope not found in the available Client scope.", 404);
 function record(row: ScopeOfWork): ScopeRecord {
-  return { ...row, content: parseScopeContent(JSON.parse(row.content), true), handedOverAt: row.handedOverAt?.toISOString() ?? null, updatedAt: row.updatedAt.toISOString() };
+  return { ...row, title:masterTestLabel(row.clientId,row.title), ownerLabel:row.ownerLabel ? masterTestLabel(row.clientId,row.ownerLabel) : row.ownerLabel, content: parseScopeContent(JSON.parse(row.content), true), handedOverAt: row.handedOverAt?.toISOString() ?? null, updatedAt: row.updatedAt.toISOString() };
 }
 async function clientReference(tx: Prisma.TransactionClient, id: string | null, opportunityId: string | null, clientIds: string[]) {
   if (!id) return null;

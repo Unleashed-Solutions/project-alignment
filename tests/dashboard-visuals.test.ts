@@ -33,6 +33,10 @@ test("desk charts keep closed/history response and internal resolution independe
   ]);
   assert.equal(charts[0].rows.reduce((sum, row) => sum + row.value!, 0), 2);
   assert.equal(charts[1].rows.reduce((sum, row) => sum + row.value!, 0), 2);
+  assert.deepEqual(charts[1].rows.map(row=>row.label),["New / unrouted","1st line","2nd line","3rd line","Change"]);
+  const change = deskVisuals([{status:"TRIAGED",priority:"P1",kind:"CHANGE",supportLine:"FIRST",sla:clock("PAUSED")}])[1];
+  assert.equal(change.rows.find(row=>row.label==="Change")?.value,1);
+  assert.equal(change.rows.find(row=>row.label==="1st line")?.value,0);
   const outcomes = charts[2].rows;
   assert.equal(outcomes.reduce((sum, row) => sum + row.value!, 0), 3);
   assert.equal(outcomes.reduce((sum, row) => sum + row.comparison!, 0), 3);

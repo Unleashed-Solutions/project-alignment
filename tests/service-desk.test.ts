@@ -53,7 +53,7 @@ test("line / Change routing is independent of triage and engineer; Client and mi
   const record = { triagedAt: at("2026-12-07T09:00:00Z"), slaTargetMinutes: 15, firstResponseAt: null, responseMinutes: null, breachedAt: null };
   const now = at("2026-12-07T10:00:00Z");
   const ticket = (id: string, supportLine: string | null, extra: Partial<TicketView> = {}): TicketView => ({
-    id, supportLine, clientId: "demo-client", clientLabel: "Demo", subject: "Demo", description: "Demo", contactName: null, contactEmail: null,
+    id, createdAt:record.triagedAt.toISOString(), supportLine, clientId: "demo-client", clientLabel: "Demo", subject: "Demo", description: "Demo", contactName: null, contactEmail: null,
     kind: "INCIDENT", status: "TRIAGED", priority: "P1", engineerKey: "demo-engineer", engineerLabel: "Demo engineer", problemId: null,
     triagedAt: record.triagedAt.toISOString(), firstResponseAt: null, revision: 1, calculatedAt: now.toISOString(), sla: responseSla(record, now), ...extra,
   });
@@ -66,6 +66,9 @@ test("line / Change routing is independent of triage and engineer; Client and mi
   assert.deepEqual(filterServiceTickets(rows, new URLSearchParams("client=demo-client&line=FIRST&missed=1")).map((t) => t.id), ["first", "late", "retained"]);
   assert.deepEqual(filterServiceTickets(rows, new URLSearchParams("client=demo-client&route=CHANGE")).map((t) => t.id), ["change"]);
   assert.deepEqual(filterServiceTickets(rows, new URLSearchParams("client=demo-client&route=FIRST&missed=1&open=1")).map((t) => t.id), ["first", "retained"]);
+  assert.deepEqual(filterServiceTickets(rows,new URLSearchParams("client=demo-client&open=1&assigned=1&awaitingResponse=1")).map(t=>t.id),["new","first","second","change","retained"]);
+  assert.equal(filterServiceTickets(rows,new URLSearchParams("client=demo-client&open=1&responded=1")).length,0);
+  assert.deepEqual(filterServiceTickets([...rows,ticket("unassigned",null,{engineerKey:null})],new URLSearchParams("client=demo-client&open=1&unassigned=1&awaitingResponse=1")).map(t=>t.id),["unassigned"]);
   assert.equal(late.sla.state, "RESPONDED");
   assert.equal(retained.sla.state, "RUNNING");
   assert.equal(onTime.sla.breachedAt, null);

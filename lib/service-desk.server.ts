@@ -12,7 +12,7 @@ const conflict = () => new WorkflowError("This ticket changed elsewhere. Your ac
 const missing = () => new WorkflowError("Ticket not found in the available Client scope.", 404);
 function view(row: ServiceTicket, now = new Date(), resolution: ResolutionRecord | null = null): TicketView {
   const internal = resolutionSla(resolution, now);
-  return { ...row, triagedAt: row.triagedAt?.toISOString() ?? null, firstResponseAt: row.firstResponseAt?.toISOString() ?? null, sla: responseSla(row, now), resolution: !row.triagedAt ? { ...internal, state: "UNTRIAGED", error: null } : internal, calculatedAt: now.toISOString() };
+  return { ...row, createdAt:row.createdAt.toISOString(), triagedAt: row.triagedAt?.toISOString() ?? null, firstResponseAt: row.firstResponseAt?.toISOString() ?? null, sla: responseSla(row, now), resolution: !row.triagedAt ? { ...internal, state: "UNTRIAGED", error: null } : internal, calculatedAt: now.toISOString() };
 }
 async function scopedClient(tx: Prisma.TransactionClient, id: string, clientIds: string[]) {
   const client = await tx.client.findFirst({ where: { id, AND: { id: { in: clientIds } } }, select: { name: true, isParentRecord: true, parentAccount: { select: { name: true } } } });

@@ -1,6 +1,15 @@
 import { ticketRoute, type TicketView } from "@/lib/service-desk";
+type ResponseWorkTicket = Pick<TicketView, "status" | "engineerKey" | "firstResponseAt"> & { sla: Pick<TicketView["sla"], "state" | "dueAt"> };
+export function deskResponseWork<T extends ResponseWorkTicket>(tickets: T[]) {
+  const open = tickets.filter(ticket => ticket.status !== "CLOSED");
+  const awaiting = open.filter(ticket => !ticket.firstResponseAt);
+  const assigned = awaiting.filter(ticket => ticket.engineerKey).sort((a, b) =>
+    Number(b.sla.state === "BREACHED") - Number(a.sla.state === "BREACHED") ||
+    ((a.sla.dueAt ?? "") === (b.sla.dueAt ?? "") ? 0 : (a.sla.dueAt ? Date.parse(a.sla.dueAt) : Infinity) - (b.sla.dueAt ? Date.parse(b.sla.dueAt) : Infinity)));
+  return { assigned, responded: open.filter(ticket => ticket.firstResponseAt), unassigned: awaiting.filter(ticket => !ticket.engineerKey) };
+}
 type DashboardTicket = Pick<TicketView,"status"|"kind"|"supportLine"|"engineerKey"|"engineerLabel"> & {sla:Pick<TicketView["sla"],"state"|"breachedAt">};
-export function deskDashboardMetrics(tickets: DashboardTicket[]) {
+export function deskDashboardMetrics<T extends DashboardTicket>(tickets: T[]) {
   const open = tickets.filter((t) => t.status !== "CLOSED");
   const workload = new Map<string, { key: string; label: string; open: number; overdue: number }>();
   for (const t of open) { const key = t.engineerKey ?? "unassigned"; const row = workload.get(key) ?? { key, label: t.engineerLabel ?? "Unassigned", open: 0, overdue: 0 }; row.open++; if (t.sla.state === "BREACHED") row.overdue++; workload.set(key,row); }
